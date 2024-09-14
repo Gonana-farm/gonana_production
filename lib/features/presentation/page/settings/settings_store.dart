@@ -87,33 +87,34 @@ class _StoreState extends State<Store> {
                   ),
                 ),
                 onPressed: () async {
-                  print(BVNisSubmited);
-                  SharedPreferences prefs =
-                      await SharedPreferences.getInstance();
-                  BVNisSubmited = prefs.getBool('bvnSubmission');
-                  if ((userController.userModel.value.virtualAccountNumber !=
-                          null) &&
-                      (userController.userModel != null ||
-                          userController.userModel.value.country != null &&
-                              !userController.userModel.value.country!
-                                  .contains("Nigeria"))) {
-                    Get.to(() => AddProduct());
-                  } else if (((userController
-                                  .userModel.value.virtualAccountNumber ==
-                              null) &&
-                          BVNisSubmited != null) ||
-                      (userController.userModel != null &&
-                          userController.userModel.value.country != null &&
-                          !userController.userModel.value.country!
-                              .contains("Nigeria"))) {
-                    if (BVNisSubmited!) {
-                      ErrorSnackbar.show(
-                          context, "Your BVN is awaiting verification");
-                    } else {
-                      ErrorSnackbar.show(context,
-                          "Please kindly go to verifications and submit your BVN for verification to create your virtual account ");
-                    }
-                  }
+                  Get.to(() => AddProduct());
+                  // print(BVNisSubmited);
+                  // SharedPreferences prefs =
+                  //     await SharedPreferences.getInstance();
+                  // BVNisSubmited = prefs.getBool('bvnSubmission');
+                  // if ((userController.userModel.value.virtualAccountNumber !=
+                  //         null) &&
+                  //     (userController.userModel != null ||
+                  //         userController.userModel.value.country != null &&
+                  //             !userController.userModel.value.country!
+                  //                 .contains("Nigeria"))) {
+                  //   Get.to(() => AddProduct());
+                  // } else if (((userController
+                  //                 .userModel.value.virtualAccountNumber ==
+                  //             null) &&
+                  //         BVNisSubmited != null) ||
+                  //     (userController.userModel != null &&
+                  //         userController.userModel.value.country != null &&
+                  //         !userController.userModel.value.country!
+                  //             .contains("Nigeria"))) {
+                  //   if (BVNisSubmited!) {
+                  //     ErrorSnackbar.show(
+                  //         context, "Your BVN is awaiting verification");
+                  //   } else {
+                  //     ErrorSnackbar.show(context,
+                  //         "Please kindly go to verifications and submit your BVN for verification to create your virtual account ");
+                  //   }
+                  // }
                 },
                 child: const Center(
                   child: Row(

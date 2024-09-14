@@ -217,50 +217,56 @@ class _CartPageState extends State<CartPage> {
                                     const EdgeInsets.symmetric(horizontal: 8.0),
                                 child: GestureDetector(
                                   onTap: () async {
-                                    SharedPreferences prefs =
-                                        await SharedPreferences.getInstance();
-                                    BVNisSubmited =
-                                        prefs.getBool('bvnSubmission');
-                                    if ((userController.userModel.value
-                                                .virtualAccountNumber !=
-                                            null) ||
-                                        (userController.userModel != null &&
-                                            userController
-                                                    .userModel.value.country !=
-                                                null &&
-                                            !userController
-                                                .userModel.value.country!
-                                                .contains("Nigeria"))) {
-                                      setState(() {
-                                        isLoading = true;
-                                      });
-                                      setState(() {
-                                        isLoading = false;
-                                      });
-                                      for (var product in checkedItems) {
-                                        orderList.add(Order(
-                                            id: "${product.id}",
-                                            units: product.unit));
-                                      }
-                                      if (checkedItems.isNotEmpty &&
-                                          (userController.userModel.value
-                                                  .virtualAccountNumber !=
-                                              null) &&
-                                          BVNisSubmited != null) {
-                                        Get.to(() => const AddressCourier());
-                                      }
-                                    } else if ((userController.userModel.value
-                                                .virtualAccountNumber ==
-                                            null) &&
-                                        BVNisSubmited != null) {
-                                      if (BVNisSubmited!) {
-                                        ErrorSnackbar.show(context,
-                                            "Your BVN is awaiting verification");
-                                      } else {
-                                        ErrorSnackbar.show(context,
-                                            "Please kindly go to verifications and submit your BVN for verification to create your virtual account ");
-                                      }
+                                    for (var product in checkedItems) {
+                                      orderList.add(Order(
+                                          id: "${product.id}",
+                                          units: product.unit));
                                     }
+                                    Get.to(() => const AddressCourier());
+                                    // SharedPreferences prefs =
+                                    //     await SharedPreferences.getInstance();
+                                    // BVNisSubmited =
+                                    //     prefs.getBool('bvnSubmission');
+                                    // if ((userController.userModel.value
+                                    //             .virtualAccountNumber !=
+                                    //         null) ||
+                                    //     (userController.userModel != null &&
+                                    //         userController
+                                    //                 .userModel.value.country !=
+                                    //             null &&
+                                    //         !userController
+                                    //             .userModel.value.country!
+                                    //             .contains("Nigeria"))) {
+                                    //   setState(() {
+                                    //     isLoading = true;
+                                    //   });
+                                    //   setState(() {
+                                    //     isLoading = false;
+                                    //   });
+                                    //   for (var product in checkedItems) {
+                                    //     orderList.add(Order(
+                                    //         id: "${product.id}",
+                                    //         units: product.unit));
+                                    //   }
+                                    //   if (checkedItems.isNotEmpty &&
+                                    //       (userController.userModel.value
+                                    //               .virtualAccountNumber !=
+                                    //           null) &&
+                                    //       BVNisSubmited != null) {
+                                    //     Get.to(() => const AddressCourier());
+                                    //   }
+                                    // } else if ((userController.userModel.value
+                                    //             .virtualAccountNumber ==
+                                    //         null) &&
+                                    //     BVNisSubmited != null) {
+                                    //   if (BVNisSubmited!) {
+                                    //     ErrorSnackbar.show(context,
+                                    //         "Your BVN is awaiting verification");
+                                    //   } else {
+                                    //     ErrorSnackbar.show(context,
+                                    //         "Please kindly go to verifications and submit your BVN for verification to create your virtual account ");
+                                    //   }
+                                    // }
                                   },
                                   child: Container(
                                     width: MediaQuery.of(context).size.width *
