@@ -389,7 +389,7 @@ class _SendPasscodeState extends State<SendPasscode> {
                         );
                       } else {
                         log("Failed Transaction");
-                        ErrorSnackbar.show(context, 'Transaction Failed');
+                        // ErrorSnackbar.show(context, 'Transaction Failed');
                       }
                     } else {}
                   },

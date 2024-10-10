@@ -62,7 +62,7 @@ android {
         multiDexEnabled true
 //        targetSdkVersion flutter.targetSdkVersion
         targetSdkVersion 34
-        versionCode 24
+        versionCode 25
         versionName "Version 9.5"
     }
 

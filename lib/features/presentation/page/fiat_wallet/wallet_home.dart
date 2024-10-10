@@ -233,199 +233,156 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                                     MediaQuery.of(context).size.height * 0.12),
                             child: ListView.builder(
                               controller: scrollController,
-                              itemCount: transactionController
-                                  .transactionModel!.value.transactions!.length,
+                              itemCount: transactionController.transactionModel?.value.transactions?.length ?? 0,
                               itemBuilder: (context, index) {
-                                // Build and return your transaction item widget here
-                                final reversedIndex = (transactionController
-                                            .transactionModel!
-                                            .value
-                                            .transactions!
-                                            .length -
-                                        1) -
-                                    index;
+                                // Calculate the reversed index
+                                final transactions = transactionController.transactionModel?.value.transactions ?? [];
+                                final reversedIndex = (transactions.length - 1) - index;
+
+                                // Ensure the index is within bounds
+                                if (reversedIndex < 0 || reversedIndex >= transactions.length) {
+                                  return Container(); // Return an empty container if index is out of range
+                                }
+
+                                // Build and return your transaction item widget
                                 return FutureBuilder<void>(
                                   future: getBalance(),
                                   builder: (context, snapshot) {
-                                    if (snapshot.connectionState ==
-                                        ConnectionState.done) {
-                                      // Build your UI here
-                                      return Obx(() {
-                                        return transactionController
-                                                    .transactionModel!
-                                                    .value
-                                                    .transactions![
-                                                        reversedIndex]!
-                                                    .transactions!
-                                                    .type ==
-                                                "DEBIT"
+                                    if (snapshot.connectionState == ConnectionState.done) {
+
+                                        // Safely access the transaction and handle null values
+                                        final transaction = transactions[reversedIndex]?.transactions;
+                                        if (transaction == null) return Container();
+
+                                        return transaction.type == "DEBIT"
                                             ? Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 10,
-                                                        vertical: 8),
-                                                child: Container(
-                                                    height: 56,
-                                                    // width: 342,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              5),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                          child: Container(
+                                            height: 56,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                SvgPicture.asset('assets/svgs/debit_icon.svg'),
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      '${transaction.time ?? ""}',
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: Color(0xff5F5E5E),
+                                                      ),
                                                     ),
-                                                    child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceEvenly,
-                                                        children: [
-                                                          SvgPicture.asset(
-                                                              'assets/svgs/debit_icon.svg'),
-                                                          Column(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                Obx(() {
-                                                                  return Text(
-                                                                      '${transactionController.transactionModel!.value.transactions![reversedIndex].transactions!.time}',
-                                                                      style: const TextStyle(
-                                                                          fontSize:
-                                                                              10,
-                                                                          fontWeight: FontWeight
-                                                                              .w400,
-                                                                          color:
-                                                                              Color(0xff5F5E5E)));
-                                                                })
-                                                              ]),
-                                                          Column(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                const Text(
-                                                                    'Debit',
-                                                                    style: TextStyle(
-                                                                        fontSize:
-                                                                            12,
-                                                                        fontWeight:
-                                                                            FontWeight
-                                                                                .w600,
-                                                                        color:
-                                                                            redColor)),
-                                                                Obx(() {
-                                                                  return Text(
-                                                                      '₦ ${transactionController.transactionModel!.value.transactions![reversedIndex]!.transactions!.amountSettled}',
-                                                                      style: const TextStyle(
-                                                                          fontSize:
-                                                                              11,
-                                                                          fontWeight: FontWeight
-                                                                              .w600,
-                                                                          color:
-                                                                              Colors.black));
-                                                                }),
-                                                              ])
-                                                        ])))
-                                            : Obx(() {
-                                                return transactionController
-                                                            .transactionModel!
-                                                            .value
-                                                            .transactions![
-                                                                reversedIndex]!
-                                                            .transactions!
-                                                            .type ==
-                                                        "CREDIT"
-                                                    ? Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 8),
-                                                        child: Container(
-                                                            height: 56,
-                                                            width: 342,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color:
-                                                                  Colors.white,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          5),
-                                                            ),
-                                                            child: Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceEvenly,
-                                                                children: [
-                                                                  SvgPicture.asset(
-                                                                      'assets/svgs/credit_icon.svg'),
-                                                                  Column(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .center,
-                                                                      children: [
-                                                                        Obx(() {
-                                                                          return Text(
-                                                                              '${transactionController.transactionModel!.value.transactions![reversedIndex]!.transactions!.time}',
-                                                                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: Color(0xff5F5E5E)));
-                                                                        })
-                                                                      ]),
-                                                                  Column(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .center,
-                                                                      children: [
-                                                                        const Text(
-                                                                            'Credit',
-                                                                            style: TextStyle(
-                                                                                fontSize: 12,
-                                                                                fontWeight: FontWeight.w600,
-                                                                                color: greenColor)),
-                                                                        Obx(() {
-                                                                          return Text(
-                                                                              '₦ ${transactionController.transactionModel!.value.transactions![reversedIndex]!.transactions!.amountSettled}',
-                                                                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black));
-                                                                        }),
-                                                                      ])
-                                                                ])))
-                                                    : Container();
-                                              });
-                                      });
+                                                  ],
+                                                ),
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    const Text(
+                                                      'Debit',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Colors.red,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '₦ ${transaction.amountSettled}',
+                                                      style: const TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        )
+                                            : transaction.type == "CREDIT"
+                                            ? Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                          child: Container(
+                                            height: 56,
+                                            width: 342,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                SvgPicture.asset('assets/svgs/credit_icon.svg'),
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      '${transaction.time ?? ""}',
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: Color(0xff5F5E5E),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    const Text(
+                                                      'Credit',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Colors.green,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '₦ ${transaction.amountSettled}',
+                                                      style: const TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        )
+                                            : Container();
+
                                     } else if (snapshot.hasError) {
                                       return Center(
                                         child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
                                           children: [
-                                            sizeVer(MediaQuery.of(context)
-                                                    .size
-                                                    .height *
-                                                0.05),
-                                            SvgPicture.asset(
-                                              "assets/svgs/empty_product.svg",
-                                              width: 189.71,
-                                              height: 156.03,
-                                            ),
+                                            SizedBox(height: MediaQuery.of(context).size.height * 0.05),
+                                            SvgPicture.asset("assets/svgs/empty_product.svg", width: 189.71, height: 156.03),
                                             const Text(
                                               'ERROR',
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 color: Colors.black,
                                                 fontSize: 24,
-                                                fontFamily: 'Proxima Nova',
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
-                                            sizeVer(10),
+                                            SizedBox(height: 10),
                                             const Text(
                                               'AN ERROR OCCURRED, TRY AGAIN LATER',
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 color: Colors.black,
                                                 fontSize: 14,
-                                                fontFamily: 'Proxima Nova',
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
@@ -434,11 +391,12 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                                       );
                                     } else {
                                       return Center(
-                                          child: Container(
-                                              height: 50,
-                                              width: 50,
-                                              child:
-                                                  CircularProgressIndicator()));
+                                        child: Container(
+                                          height: 50,
+                                          width: 50,
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      );
                                     }
                                   },
                                 );

@@ -102,7 +102,7 @@ class _SendChartState extends State<SendChart> {
                                       fontSize: 35,
                                       fontWeight: FontWeight.w600))
                               : Text(
-                                  'CCD ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 0)}',
+                                  'CCD ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 1)}',
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 35,

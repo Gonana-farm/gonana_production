@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:intl/intl.dart';
+
 GetTransactionModel getTransactionModelFromJson(String str) =>
     GetTransactionModel.fromJson(json.decode(str));
 
@@ -77,8 +79,8 @@ class Transaction {
 class Transactions {
   String? sessionId;
   String? type;
-  int? amountSent;
-  int? amountSettled;
+  dynamic amountSent;
+  dynamic amountSettled;
   DateTime? time;
   String? id;
   String? narration;
@@ -94,14 +96,27 @@ class Transactions {
   });
 
   factory Transactions.fromJson(Map<String, dynamic> json) => Transactions(
-        sessionId: json["Session_id"],
-        type: json["Type"],
-        amountSent: json["AmountSent"],
-        amountSettled: json["AmountSettled"],
-        time: json["Time"] == null ? null : DateTime.parse(json["Time"]),
-        id: json["_id"],
-        narration: json["narration"],
-      );
+    sessionId: json["Session_id"],
+    type: json["Type"],
+    amountSent: json["AmountSent"],
+    amountSettled: json["AmountSettled"],
+    time: parseDateTime(json["Time"]),
+    id: json["_id"],
+    narration: json["narration"],
+  );
+
+  static DateTime? parseDateTime(String? dateTimeString) {
+    try {
+      if (dateTimeString != null) {
+        final DateFormat format = DateFormat("dd/MM/yyyy, HH:mm:ss");
+        return format.parse(dateTimeString);
+      }
+      return null;
+    } catch (e) {
+      print("Error parsing date: $dateTimeString");
+      return null;
+    }
+  }
 
   Map<String, dynamic> toJson() => {
         "Session_id": sessionId,
