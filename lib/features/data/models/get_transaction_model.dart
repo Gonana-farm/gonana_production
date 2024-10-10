@@ -1,7 +1,3 @@
-// To parse this JSON data, do
-//
-//     final getTransactionModel = getTransactionModelFromJson(jsonString);
-
 import 'dart:convert';
 
 import 'package:intl/intl.dart';
@@ -27,15 +23,15 @@ class GetTransactionModel {
         transactions: json["transactions"] == null
             ? []
             : List<Transaction>.from(
-                json["transactions"]!.map((x) => Transaction.fromJson(x))),
+            json["transactions"]!.map((x) => Transaction.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
-        "success": success,
-        "transactions": transactions == null
-            ? []
-            : List<dynamic>.from(transactions!.map((x) => x.toJson())),
-      };
+    "success": success,
+    "transactions": transactions == null
+        ? []
+        : List<dynamic>.from(transactions!.map((x) => x.toJson())),
+  };
 }
 
 class Transaction {
@@ -54,26 +50,26 @@ class Transaction {
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) => Transaction(
-        id: json["_id"],
-        userId: json["userId"],
-        transactions: json["transactions"] == null
-            ? null
-            : Transactions.fromJson(json["transactions"]),
-        createdAt: json["createdAt"] == null
-            ? null
-            : DateTime.parse(json["createdAt"]),
-        updatedAt: json["updatedAt"] == null
-            ? null
-            : DateTime.parse(json["updatedAt"]),
-      );
+    id: json["_id"],
+    userId: json["userId"],
+    transactions: json["transactions"] == null
+        ? null
+        : Transactions.fromJson(json["transactions"]),
+    createdAt: json["createdAt"] == null
+        ? null
+        : DateTime.parse(json["createdAt"]),
+    updatedAt: json["updatedAt"] == null
+        ? null
+        : DateTime.parse(json["updatedAt"]),
+  );
 
   Map<String, dynamic> toJson() => {
-        "_id": id,
-        "userId": userId,
-        "transactions": transactions?.toJson(),
-        "createdAt": createdAt?.toIso8601String(),
-        "updatedAt": updatedAt?.toIso8601String(),
-      };
+    "_id": id,
+    "userId": userId,
+    "transactions": transactions?.toJson(),
+    "createdAt": createdAt?.toIso8601String(),
+    "updatedAt": updatedAt?.toIso8601String(),
+  };
 }
 
 class Transactions {
@@ -100,31 +96,18 @@ class Transactions {
     type: json["Type"],
     amountSent: json["AmountSent"],
     amountSettled: json["AmountSettled"],
-    time: parseDateTime(json["Time"]),
+    time: json["Time"] == null ? null : DateTime.parse(json["Time"]),
     id: json["_id"],
     narration: json["narration"],
   );
 
-  static DateTime? parseDateTime(String? dateTimeString) {
-    try {
-      if (dateTimeString != null) {
-        final DateFormat format = DateFormat("dd/MM/yyyy, HH:mm:ss");
-        return format.parse(dateTimeString);
-      }
-      return null;
-    } catch (e) {
-      print("Error parsing date: $dateTimeString");
-      return null;
-    }
-  }
-
   Map<String, dynamic> toJson() => {
-        "Session_id": sessionId,
-        "Type": type,
-        "AmountSent": amountSent,
-        "AmountSettled": amountSettled,
-        "Time": time?.toIso8601String(),
-        "_id": id,
-        "narration": narration,
-      };
+    "Session_id": sessionId,
+    "Type": type,
+    "AmountSent": amountSent,
+    "AmountSettled": amountSettled,
+    "Time": time?.toIso8601String(),
+    "_id": id,
+    "narration": narration,
+  };
 }

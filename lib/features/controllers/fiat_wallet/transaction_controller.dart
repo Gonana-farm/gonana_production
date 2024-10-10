@@ -207,12 +207,14 @@ class TransactionController extends GetxController {
           "api/transaction/user-transactions?limit=$transactionLimit&page=$transactionPage");
       final response = jsonDecode(responseBody.body);
       print("Wallet transactions got here");
-      if (responseBody.statusCode == 200) {;
+      if (responseBody.statusCode == 200) {
+        print(response);
         transactionModel.value =
             Transaction.getTransactionModelFromJson(responseBody.body);
-        print(
-            "Wallet transactions | || ${transactionModel!.value.transactions![0].transactions!.amountSettled}");
-        return true;
+        // print(
+        //     "Wallet transactions | || ${transactionModel!.value.transactions![0].transactions!.amountSettled}");
+        //
+         return true;
       } else {
         print("Wallet transactions got here again (error)");
         print(response);

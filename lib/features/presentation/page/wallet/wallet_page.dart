@@ -80,8 +80,12 @@ class _WalletPageState extends State<WalletPage> {
     getBVNStatus();
   }
 
-  List icons = ["ccd", "eth", "gona_logo"];
-  List text = ["CCD", "ETH", "Gonana wallet"];
+  List icons = ["ccd",
+    // "eth",
+    "gona_logo"];
+  List text = ["CCD",
+    // "ETH",
+    "Gonana wallet"];
   List<Widget> nextPage = [
     SendChart(coin: Coin.CCD),
     SendChart(coin: Coin.ETH),
@@ -116,12 +120,12 @@ class _WalletPageState extends State<WalletPage> {
   Widget build(BuildContext context) {
     List amountInNaira = [
       "NGN ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInNgn) ?? 0}",
-      "NGN ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInNgn) ?? 0}",
+      // "NGN ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInNgn) ?? 0}",
       "NGN ${formatAmount(transactionController.balanceModel.value.balance) ?? 0}"
     ];
     List amountInCrypto = [
       "CCD ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 0)}",
-      "ETH ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? 0)}",
+      // "ETH ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? 0)}",
       ""
     ];
 
