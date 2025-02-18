@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to save the receipt.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Gonana</string>
 	<key>CFBundleExecutable</key>
@@ -16,6 +18,10 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>Gonana</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload images.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take pictures.</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -40,13 +46,15 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Using face id?</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs access to location when in the background.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location when open.</string>
+	<string>Face id is required for login and payments?</string>
+	<key>NSCameraUsageDescription</key>
+    <string>This app needs access to your camera so you can take pictures of your products you want to upload.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>This app needs access to your location so we can farmers close by in your area.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app needs access to your location so we can set a state for your product.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Access to photos is required to pick images.</string>
+	<string>Access to photos is required to pick images for profile picture.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

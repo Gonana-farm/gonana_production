@@ -45,6 +45,7 @@ class CryptoPayController extends GetxController {
         print('Order ID: ${item.id}');
         print('Units: ${item.units}');
       }
+      print(coin);
       var res = await NetworkApi().authPostData(data,
           coin == Coin.ETH ? ApiRoute.ethPlaceOrder : ApiRoute.ccdPlaceOrder);
       var response = jsonDecode(res.body);

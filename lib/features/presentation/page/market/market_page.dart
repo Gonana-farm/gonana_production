@@ -181,35 +181,44 @@ class _MarketPageState extends State<MarketPage> {
                                     Positioned(
                                       bottom: 0,
                                       right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              final notifications =
-                                                  notificationController
-                                                          .notificationModel
-                                                          ?.value
-                                                          ?.data ??
-                                                      [];
-                                              final totalLength =
-                                                  notifications.length;
-                                              return Text(
-                                                '$totalLength',
-                                                style: TextStyle(
-                                                  color: primaryColor,
+                                      child: (notificationController
+                                                      .notificationModel
+                                                      ?.value
+                                                      ?.data
+                                                      ?.length ??
+                                                  0) ==
+                                              0
+                                          ? Container()
+                                          : Container(
+                                              // width: 15,
+                                              // height: 15,
+                                              decoration: BoxDecoration(
+                                                color: Colors.red[500],
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(3.0),
+                                                child: Center(
+                                                  child: Obx(() {
+                                                    final notifications =
+                                                        notificationController
+                                                                .notificationModel
+                                                                ?.value
+                                                                ?.data ??
+                                                            [];
+                                                    final totalLength =
+                                                        notifications.length;
+                                                    return Text(
+                                                      '$totalLength',
+                                                      style: TextStyle(
+                                                        color: primaryColor,
+                                                      ),
+                                                    );
+                                                  }),
                                                 ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ),
+                                              ),
+                                            ),
                                     ),
                                   ],
                                 ),
@@ -228,41 +237,57 @@ class _MarketPageState extends State<MarketPage> {
                                     Positioned(
                                       bottom: 0,
                                       right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              final orders = orderController
-                                                      .getOrderModel
-                                                      ?.value
-                                                      ?.data ??
-                                                  [];
-                                              final outgoingOrders =
-                                                  orderController
+                                      child: (orderController
+                                                          .getOrderModel
+                                                          ?.value
+                                                          ?.data
+                                                          ?.length ??
+                                                      0) +
+                                                  (orderController
                                                           .getOutGoingOrderModel
                                                           ?.value
-                                                          ?.data ??
-                                                      [];
-                                              final totalLength =
-                                                  orders.length +
-                                                      outgoingOrders.length;
-                                              return Text(
-                                                '$totalLength',
-                                                style: TextStyle(
-                                                  color: primaryColor,
+                                                          ?.data
+                                                          ?.length ??
+                                                      0) ==
+                                              0
+                                          ? Container()
+                                          : Container(
+                                              // width: 15,
+                                              // height: 15,
+                                              decoration: BoxDecoration(
+                                                color: Colors.red[500],
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(3.0),
+                                                child: Center(
+                                                  child: Obx(() {
+                                                    final orders =
+                                                        orderController
+                                                                .getOrderModel
+                                                                ?.value
+                                                                ?.data ??
+                                                            [];
+                                                    final outgoingOrders =
+                                                        orderController
+                                                                .getOutGoingOrderModel
+                                                                ?.value
+                                                                ?.data ??
+                                                            [];
+                                                    final totalLength = orders
+                                                            .length +
+                                                        outgoingOrders.length;
+                                                    return Text(
+                                                      '$totalLength',
+                                                      style: TextStyle(
+                                                        color: primaryColor,
+                                                      ),
+                                                    );
+                                                  }),
                                                 ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ),
+                                              ),
+                                            ),
                                     ),
                                   ],
                                 ),
@@ -278,38 +303,44 @@ class _MarketPageState extends State<MarketPage> {
                                         height: 40,
                                         width: 40,
                                         "assets/svgs/cart.svg"),
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              return Text(
-                                                cartController
-                                                            .cartModel!
-                                                            .value
-                                                            .products!
-                                                            .isNotEmpty ||
-                                                        cartController
-                                                                .cartModel! ==
-                                                            null
-                                                    ? "${cartController.cartModel!.value.products!.length}"
-                                                    : "",
-                                                style: const TextStyle(
-                                                  color: primaryColor,
+                                    Obx(
+                                      () => Positioned(
+                                        bottom: 0,
+                                        right: 0,
+                                        child: (cartController.cartModel?.value
+                                                        .products?.length ??
+                                                    0) ==
+                                                0
+                                            ? Container()
+                                            : Container(
+                                                // width: 15,
+                                                // height: 15,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.red[500],
+                                                  shape: BoxShape.circle,
                                                 ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.all(3.0),
+                                                  child: Center(
+                                                    child: Obx(() {
+                                                      return Text(
+                                                        cartController
+                                                                    .cartModel!
+                                                                    .value
+                                                                    .products!
+                                                                    .length !=
+                                                                null
+                                                            ? "${cartController.cartModel!.value.products!.length}"
+                                                            : "",
+                                                        style: const TextStyle(
+                                                          color: primaryColor,
+                                                        ),
+                                                      );
+                                                    }),
+                                                  ),
+                                                ),
+                                              ),
                                       ),
                                     ),
                                   ],
@@ -318,7 +349,7 @@ class _MarketPageState extends State<MarketPage> {
                             ],
                           ),
                         ),
-                        sizeVer(15.0),
+                        sizeVer(MediaQuery.of(context).size.height * 0.02),
                         SearchWidget(
                           controller: searchController,
                           onChanged: (String sumn) async {
@@ -370,7 +401,7 @@ class _MarketPageState extends State<MarketPage> {
                                       .discountMarketModel?.data!.length ==
                                   0
                               ? 0
-                              : 190,
+                              : MediaQuery.of(context).size.height * 0.2,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
                             itemCount: marketController
@@ -472,7 +503,7 @@ class _MarketPageState extends State<MarketPage> {
                                       .discountMarketModel?.data!.length ==
                                   0
                               ? MediaQuery.of(context).size.height * 0.72
-                              : MediaQuery.of(context).size.height * 0.31,
+                              : MediaQuery.of(context).size.height * 0.65,
                           child: Column(
                             children: [
                               Expanded(
@@ -707,6 +738,7 @@ class _BuyNowCardState extends State<BuyNowCard> {
     var productModel = marketController.marketModel.value.data;
     return InkWell(
       onTap: () {
+        print(productModel![widget.index].product!.address![0].address);
         Get.to(() => BuyNowPage(
               index: widget.index,
               productModel: productModel![widget.index],

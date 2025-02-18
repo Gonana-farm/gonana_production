@@ -117,7 +117,7 @@ class _SendPasscodeState extends State<SendCryptoPasscode> {
                         passCode, context);
                     if (created) {
                       bool isSuccess = await transactionController.sendToken(
-                          amount, walletAddress, widget.withdraw, widget.coin == Coin.ETH ? Coin.ETH: Coin.CCD, context);
+                          amount, walletAddress, widget.withdraw, widget.coin == Coin.ETH ? Coin.ETH : widget.coin == Coin.GN ? Coin.GN : Coin.CCD, context);
                       print(amount);
                       print(walletAddress);
                       if (isSuccess) {

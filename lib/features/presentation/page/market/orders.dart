@@ -9,10 +9,12 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/controllers/order/order_controller.dart';
 import 'package:gonana/features/data/models/get_order_model.dart';
 import 'package:gonana/features/presentation/page/market/cart_page.dart';
+import 'package:gonana/features/presentation/page/messages/message.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../../../consts.dart';
 import '../home.dart';
+import '../messages/chat_messaging.dart';
 
 class Orders extends StatefulWidget {
   const Orders({Key? key}) : super(key: key);
@@ -137,7 +139,6 @@ class _OrdersState extends State<Orders> {
                                                   (BuildContext context,
                                                       int index) {
                                                 log("UI status: ${orderController.getOrderModel.value.data![index].status}");
-                                                print(index);
 
                                                 return Padding(
                                                   padding: const EdgeInsets
@@ -157,9 +158,13 @@ class _OrdersState extends State<Orders> {
                                                               SizedBox(
                                                                   width: 129,
                                                                   height: 108,
-                                                                  child: Image
-                                                                      .network(
-                                                                          "${orderController.getOrderModel.value.data![index].image![0]}")),
+                                                                  child: Image.network(orderController
+                                                                          .getOrderModel
+                                                                          .value
+                                                                          .data?[
+                                                                              index]
+                                                                          .image?[0] ??
+                                                                      "")),
                                                               Flexible(
                                                                 child: Padding(
                                                                   padding:
@@ -218,16 +223,34 @@ class _OrdersState extends State<Orders> {
                                                                           //     : Container()
                                                                         ],
                                                                       ),
-                                                                      Text(
-                                                                        'X${orderController.getOrderModel.value.data![index].quantity}',
-                                                                        overflow:
-                                                                            TextOverflow.ellipsis,
-                                                                        style: TextStyle(
-                                                                            fontSize:
-                                                                                12,
-                                                                            fontWeight:
-                                                                                FontWeight.w400,
-                                                                            color: Color(0xff444444)),
+                                                                      Padding(
+                                                                        padding: const EdgeInsets
+                                                                            .symmetric(
+                                                                            vertical:
+                                                                                0.0),
+                                                                        child:
+                                                                            Row(
+                                                                          mainAxisAlignment:
+                                                                              MainAxisAlignment.spaceBetween,
+                                                                          children: [
+                                                                            Text(
+                                                                              'X${orderController.getOrderModel.value.data![index].quantity}',
+                                                                              overflow: TextOverflow.ellipsis,
+                                                                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xff444444)),
+                                                                            ),
+                                                                            orderController.getOrderModel.value.data![index].status != "completed"
+                                                                                ? IconButton(
+                                                                                    onPressed: () {
+                                                                                      Get.to(() => ChatScreen(
+                                                                                            recipientId: orderController.getOrderModel.value.data?[index].farmerId ?? "",
+                                                                                            channel: orderController.getOrderModel.value.data?[index].shipbubbleId ?? "",
+                                                                                            userId: orderController.getOrderModel.value.data?[index].customerId ?? "",
+                                                                                          ));
+                                                                                    },
+                                                                                    icon: Icon(Icons.message_outlined))
+                                                                                : Container()
+                                                                          ],
+                                                                        ),
                                                                       ),
                                                                       Text(
                                                                         '${orderController.getOrderModel.value.data![index].productDescription}',
@@ -243,15 +266,16 @@ class _OrdersState extends State<Orders> {
                                                                       SizedBox(
                                                                           height:
                                                                               10),
-                                                                      Text(
-                                                                        "NGN ${orderController.getOrderModel.value.data![index].productAmount}",
-                                                                        style: TextStyle(
-                                                                            fontSize:
-                                                                                16,
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                            color: Color(0xff29844B)),
-                                                                      ),
+                                                                      orderController.getOrderModel.value.data![index].paymentMethod ==
+                                                                              "CCD"
+                                                                          ? Text(
+                                                                              "CCD ${orderController.getOrderModel.value.data![index].productAmount}",
+                                                                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xff29844B)),
+                                                                            )
+                                                                          : Text(
+                                                                              "NGN ${orderController.getOrderModel.value.data![index].productAmount}",
+                                                                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xff29844B)),
+                                                                            ),
                                                                       //                                                                   Row(
                                                                       //                                                                     mainAxisAlignment:
                                                                       //                                                                         MainAxisAlignment
@@ -371,7 +395,7 @@ class _OrdersState extends State<Orders> {
                                                                                                       var success = await orderController.complain(orderController.getOrderModel.value.data![index].id, context);
                                                                                                       if (success["statusCode"] == 201) {
                                                                                                         setState(() {
-                                                                                                          response = success["message"];
+                                                                                                          response = "Complain sent successfully";
                                                                                                           isLoadingComplain = false;
                                                                                                         });
                                                                                                         // Navigator.pop(context);
@@ -382,6 +406,9 @@ class _OrdersState extends State<Orders> {
                                                                                                         });
                                                                                                         // Navigator.pop(context);
                                                                                                       }
+                                                                                                      Future.delayed(const Duration(milliseconds: 1500), () {
+                                                                                                        Navigator.pop(context);
+                                                                                                      });
                                                                                                     },
                                                                                                     isLoading: isLoadingComplain)),
                                                                                             // Padding(
@@ -462,17 +489,20 @@ class _OrdersState extends State<Orders> {
                                                                                                 var success = await orderController.confirmOrderReceived(orderController.getOrderModel.value.data![index].id, context);
                                                                                                 if (success["statusCode"] == 201) {
                                                                                                   setState(() {
-                                                                                                    response = "Item confirmation sent successfully";
+                                                                                                    response = "Order received confirmation sent";
                                                                                                     isLoadingReceived = false;
                                                                                                   });
                                                                                                   // Navigator.pop(context);
                                                                                                 } else {
                                                                                                   setState(() {
-                                                                                                    response = "Something went wrong, try again later";
+                                                                                                    response = success["message"];
                                                                                                     isLoadingReceived = false;
                                                                                                   });
                                                                                                   // Navigator.pop(context);
                                                                                                 }
+                                                                                                Future.delayed(const Duration(milliseconds: 1500), () {
+                                                                                                  Navigator.pop(context);
+                                                                                                });
                                                                                               },
                                                                                               isLoading: isLoadingReceived,
                                                                                             )),
@@ -584,7 +614,7 @@ class _OrdersState extends State<Orders> {
                                                               width: 129,
                                                               height: 108,
                                                               child: Image.network(
-                                                                  "${orderController.getOutGoingOrderModel.value!.data![index].image![0]}")),
+                                                                  "${orderController.getOutGoingOrderModel.value?.data?[index].image?[0] ?? ""}")),
                                                           Flexible(
                                                             child: Padding(
                                                               padding:
@@ -616,19 +646,35 @@ class _OrdersState extends State<Orders> {
                                                                       ),
                                                                     ],
                                                                   ),
-                                                                  Text(
-                                                                    'X${orderController.getOutGoingOrderModel.value!.data![index].quantity}',
-                                                                    overflow:
-                                                                        TextOverflow
-                                                                            .ellipsis,
-                                                                    style: TextStyle(
-                                                                        fontSize:
-                                                                            12,
-                                                                        fontWeight:
-                                                                            FontWeight
-                                                                                .w400,
-                                                                        color: Color(
-                                                                            0xff444444)),
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
+                                                                    children: [
+                                                                      Text(
+                                                                        'X${orderController.getOutGoingOrderModel.value!.data![index].quantity}',
+                                                                        overflow:
+                                                                            TextOverflow.ellipsis,
+                                                                        style: TextStyle(
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontWeight:
+                                                                                FontWeight.w400,
+                                                                            color: Color(0xff444444)),
+                                                                      ),
+                                                                      orderController.getOutGoingOrderModel.value.data![index].status !=
+                                                                              "completed"
+                                                                          ? IconButton(
+                                                                              onPressed: () {
+                                                                                Get.to(() => ChatScreen(
+                                                                                      recipientId: orderController.getOutGoingOrderModel.value.data?[index].customerId ?? "",
+                                                                                      channel: orderController.getOutGoingOrderModel.value.data?[index].shipbubbleId ?? "",
+                                                                                      userId: orderController.getOutGoingOrderModel.value.data?[index].farmerId ?? "",
+                                                                                    ));
+                                                                              },
+                                                                              icon: Icon(Icons.message_outlined))
+                                                                          : Container()
+                                                                    ],
                                                                   ),
                                                                   Text(
                                                                     '${orderController.getOutGoingOrderModel.value!.data![index].productDescription}',
@@ -647,16 +693,119 @@ class _OrdersState extends State<Orders> {
                                                                   SizedBox(
                                                                       height:
                                                                           10),
-                                                                  Text(
-                                                                    "NGN ${orderController.getOutGoingOrderModel.value!.data![index].productAmount}",
-                                                                    style: TextStyle(
-                                                                        fontSize:
-                                                                            16,
-                                                                        fontWeight:
-                                                                            FontWeight
-                                                                                .w600,
-                                                                        color: Color(
-                                                                            0xff29844B)),
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
+                                                                    children: [
+                                                                      Text(
+                                                                        "NGN ${orderController.getOutGoingOrderModel.value!.data![index].productAmount}",
+                                                                        style: TextStyle(
+                                                                            fontSize:
+                                                                                16,
+                                                                            fontWeight:
+                                                                                FontWeight.w600,
+                                                                            color: Color(0xff29844B)),
+                                                                      ),
+                                                                      TinyButton(
+                                                                        title:
+                                                                            "Sent order?",
+                                                                        onPressed:
+                                                                            () async {
+                                                                          showDialog(
+                                                                            context:
+                                                                                context,
+                                                                            barrierDismissible:
+                                                                                true, // Set to true if you want to allow dismissing the dialog by tapping outside it
+                                                                            builder:
+                                                                                (BuildContext context) {
+                                                                              bool isLoadingSent = false;
+                                                                              var response = "";
+                                                                              return BackdropFilter(
+                                                                                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), // Adjust the blur intensity as needed
+                                                                                child: Container(
+                                                                                  height: 100,
+                                                                                  child: StatefulBuilder(builder: (context, setState) {
+                                                                                    return AlertDialog(
+                                                                                      title: const Center(
+                                                                                        child: Icon(
+                                                                                          size: 60,
+                                                                                          Icons.check,
+                                                                                          color: greenColor,
+                                                                                        ),
+                                                                                      ),
+                                                                                      content: Padding(
+                                                                                        padding: EdgeInsets.only(left: 0.0),
+                                                                                        child: Container(
+                                                                                          height: 80,
+                                                                                          child: Column(
+                                                                                            // crossAxisAlignment: CrossAxisAlignment.center,
+                                                                                            children: [
+                                                                                              Center(
+                                                                                                child: Text(
+                                                                                                  response != "" ? response : 'Note: You are prompting this to confirm that you have sent this item',
+                                                                                                  textAlign: TextAlign.center,
+                                                                                                ),
+                                                                                              ),
+                                                                                            ],
+                                                                                          ),
+                                                                                        ),
+                                                                                      ),
+                                                                                      actions: [
+                                                                                        Center(
+                                                                                            child: DialogGradientButton(
+                                                                                          title: "Proceed",
+                                                                                          onPressed: () async {
+                                                                                            setState(() {
+                                                                                              isLoadingSent = true;
+                                                                                            });
+                                                                                            var success = await orderController.confirmOrderSent(orderController.getOutGoingOrderModel.value.data![index].id, context);
+                                                                                            if (success["statusCode"] == 201) {
+                                                                                              setState(() {
+                                                                                                response = "Order confirmation sent";
+                                                                                                isLoadingSent = false;
+                                                                                              });
+                                                                                              // Navigator.pop(context);
+                                                                                            } else {
+                                                                                              setState(() {
+                                                                                                response = success["message"];
+                                                                                                isLoadingSent = false;
+                                                                                              });
+                                                                                              // Navigator.pop(context);
+                                                                                            }
+                                                                                            Future.delayed(const Duration(milliseconds: 1500), () {
+                                                                                              Navigator.pop(context);
+                                                                                            });
+                                                                                          },
+                                                                                          isLoading: isLoadingSent,
+                                                                                        )),
+                                                                                        // Padding(
+                                                                                        //   padding: const EdgeInsets.only(bottom: 10, top: 20),
+                                                                                        //   child: Center(
+                                                                                        //     child: DialogWhiteButton(
+                                                                                        //       title: 'No, go back',
+                                                                                        //       onPressed: () {
+                                                                                        //         Get.back();
+                                                                                        //       },
+                                                                                        //     ),
+                                                                                        //   ),
+                                                                                        // ),
+                                                                                      ],
+                                                                                    );
+                                                                                  }),
+                                                                                ),
+                                                                              );
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                        borderColor:
+                                                                            false,
+                                                                        textColor:
+                                                                            Colors.white,
+                                                                        isLoading:
+                                                                            false,
+                                                                      ),
+                                                                    ],
                                                                   ),
 //                                                                   Row(
 //                                                                     mainAxisAlignment:
@@ -716,109 +865,6 @@ class _OrdersState extends State<Orders> {
 //                                                                       ),
 //                                                                     ],
 //                                                                   )
-                                                                  sizeVer(10),
-                                                                  Row(
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .spaceBetween,
-                                                                    children: [
-                                                                      TinyButton(
-                                                                        title:
-                                                                            "Sent order?",
-                                                                        onPressed:
-                                                                            () async {
-                                                                          showDialog(
-                                                                            context:
-                                                                                context,
-                                                                            barrierDismissible:
-                                                                                true, // Set to true if you want to allow dismissing the dialog by tapping outside it
-                                                                            builder:
-                                                                                (BuildContext context) {
-                                                                              bool isLoadingSent = false;
-                                                                              var response = "";
-                                                                              return BackdropFilter(
-                                                                                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), // Adjust the blur intensity as needed
-                                                                                child: Container(
-                                                                                  height: 100,
-                                                                                  child: StatefulBuilder(builder: (context, setState) {
-                                                                                    return AlertDialog(
-                                                                                      title: const Center(
-                                                                                        child: Icon(
-                                                                                          size: 60,
-                                                                                          Icons.check,
-                                                                                          color: greenColor,
-                                                                                        ),
-                                                                                      ),
-                                                                                      content: Padding(
-                                                                                        padding: EdgeInsets.only(left: 0.0),
-                                                                                        child: Container(
-                                                                                          height: 80,
-                                                                                          child: Column(
-                                                                                            // crossAxisAlignment: CrossAxisAlignment.center,
-                                                                                            children: [
-                                                                                              Center(
-                                                                                                child: Text(
-                                                                                                  response != "" ? response : 'Note: You are prompting this to confirm that you have sent this item',
-                                                                                                  textAlign: TextAlign.center,
-                                                                                                ),
-                                                                                              ),
-                                                                                            ],
-                                                                                          ),
-                                                                                        ),
-                                                                                      ),
-                                                                                      actions: [
-                                                                                        Center(
-                                                                                            child: DialogGradientButton(
-                                                                                          title: "Proceed",
-                                                                                          onPressed: () async {
-                                                                                            setState(() {
-                                                                                              isLoadingSent = true;
-                                                                                            });
-                                                                                            var success = await orderController.confirmOrderSent(orderController.getOutGoingOrderModel.value.data![index].id, context);
-                                                                                            if (success["statusCode"] == 201) {
-                                                                                              setState(() {
-                                                                                                response = success["message"];
-                                                                                                isLoadingSent = false;
-                                                                                              });
-                                                                                              // Navigator.pop(context);
-                                                                                            } else {
-                                                                                              setState(() {
-                                                                                                response = success["message"];
-                                                                                                isLoadingSent = false;
-                                                                                              });
-                                                                                              // Navigator.pop(context);
-                                                                                            }
-                                                                                          },
-                                                                                          isLoading: isLoadingSent,
-                                                                                        )),
-                                                                                        // Padding(
-                                                                                        //   padding: const EdgeInsets.only(bottom: 10, top: 20),
-                                                                                        //   child: Center(
-                                                                                        //     child: DialogWhiteButton(
-                                                                                        //       title: 'No, go back',
-                                                                                        //       onPressed: () {
-                                                                                        //         Get.back();
-                                                                                        //       },
-                                                                                        //     ),
-                                                                                        //   ),
-                                                                                        // ),
-                                                                                      ],
-                                                                                    );
-                                                                                  }),
-                                                                                ),
-                                                                              );
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                        borderColor:
-                                                                            false,
-                                                                        textColor:
-                                                                            Colors.white,
-                                                                        isLoading:
-                                                                            false,
-                                                                      ),
-                                                                    ],
-                                                                  )
                                                                 ],
                                                               ),
                                                             ),
@@ -850,7 +896,7 @@ class _OrdersState extends State<Orders> {
                                                   height: 156.03,
                                                 ),
                                                 const Text(
-                                                  'Sorry! non of your products have been bought yet ',
+                                                  'Sorry! none of your products have been bought yet ',
                                                   textAlign: TextAlign.center,
                                                   style: TextStyle(
                                                     color: Colors.black,

@@ -20,7 +20,13 @@ class Deposit extends StatefulWidget {
 }
 
 class _DepositState extends State<Deposit> {
-  UserController userController = Get.put(UserController());
+  @override
+  void initState() {
+    super.initState();
+    userController.fetchUserByEmail();
+  }
+
+  UserController userController = Get.find<UserController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,13 +97,25 @@ class _DepositState extends State<Deposit> {
                                 ),
                               ],
                             ),
+                            const Text("Tier type",
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xff444444))),
+                            Text(
+                                "Tier ${userController.userModel.value.tier ?? ""}",
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xff444444))),
+                            sizeVer(10),
                             const Text("Bank Name",
                                 style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xff444444))),
                             Text(
-                                "${userController.userModel.value.virtualAccountBankName}",
+                                "${userController.userModel.value.virtualAccountBankName ?? "..."}",
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -120,7 +138,7 @@ class _DepositState extends State<Deposit> {
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xff444444))),
                             Text(
-                                "${userController.userModel.value.virtualAccountNumber}",
+                                "${userController.userModel.value.virtualAccountNumber ?? "..."}",
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -132,7 +150,7 @@ class _DepositState extends State<Deposit> {
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xff444444))),
                             Text(
-                                "${userController.userModel.value.virtual_account_name}",
+                                "${userController.userModel.value.virtual_account_name ?? "..."}",
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -347,7 +365,6 @@ Future<dynamic> successDialog(BuildContext context) {
                   onPressed: () {
                     Navigator.pop(context);
                     Get.to(() => HomePage(navIndex: 1));
-
                   },
                 ),
               ),

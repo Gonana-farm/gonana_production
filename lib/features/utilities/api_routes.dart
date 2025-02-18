@@ -43,6 +43,9 @@ class ApiRoute {
   static const comment = "api/catalog/posts/comment";
   static const getComments = "api/catalog/posts/post-comments";
 
+  //message urls
+  static const sendMessage = "api/message/send";
+
   // static const getProducts = "api/catalog/posts?$page=1&limit=2&type=product";
   static const getUserProduct = "api/catalog/posts/user-products?type=product";
   static const getDiscountedProducts = "api/catalog/posts/discounted-products";
@@ -79,11 +82,17 @@ class ApiRoute {
   //Payment url
   static const transferFunds = "api/transaction/transfer";
   static const transferETH = "api/transaction/send-eth";
+  static const withdrawETH = "api/transaction/withdraw-eth";
+  static const sendGn = "api/transaction/send-gona";
   static const withdrawCCD = "api/transaction/withdraw-ccd";
   static const transferCCD = "api/transaction/transfer-ccd";
 
+  //Upgrade Account
+  static const String upgradeWallet = "api/transaction/upgrade-wallet";
+  static const String uploadFile = "/api/transaction/upload-file";
+
   //Validate Address
-  static const validateAddress = 'api/logistics/validate-user-address';
+  static const validateAddress = 'api/logistics/update-user-address';
   static const validateUserAddress =
       'api/catalog/cart/validate-user-address-by-cart';
   static const updateAddress = 'api/logistics/update-user-address';
@@ -99,7 +108,11 @@ class ApiRoute {
 
   // verify BVN
   static const verifyKyc = 'api/transaction/kyc';
-  static const verifyBVN = 'api/transaction/create-virtual-account';
+  static const createVirtualAccount = 'api/transaction/create-virtual-account';
+  static const verifyBVN = 'api/transaction/kyc/bvn';
+  static const sendBvnOtp = 'api/transaction/kyc/bvn/otp';
+  static const verifyBvnOtp = 'api/transaction/kyc/bvn/otp/verify';
+  static const verifyNIN = 'api/transaction/kyc/NIN';
   static const recoverBvn = 'api/transaction/recover-virtual-account';
 
   static const ngnToCCD = 'api/transaction/ngn-ccd';
@@ -111,6 +124,7 @@ class ApiRoute {
   static const getWalletBalance = 'api/transaction/user-balance';
   static const getCcdWalletBalance = 'api/transaction/ccd-balance';
   static const getEthWalletBalance = 'api/transaction/arbitrum-balance';
+  static const getGonaWalletBalance = 'api/transaction/gonatoken-balance';
 
   // get wallet transactions
   static const getWalletTransactions = 'api/transaction/user-transactions';

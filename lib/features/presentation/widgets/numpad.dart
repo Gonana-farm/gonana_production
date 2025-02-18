@@ -121,7 +121,7 @@ class _NumPadState extends State<NumPad> {
               SizedBox(
                 width: 70,
                 child: GestureDetector(
-                  onTap: widget.faceIdFunction,
+                  onTap:widget.faceIdFunction,
                   child: Container(
                     decoration: BoxDecoration(
                       color: const Color(0xff082D28),

@@ -215,7 +215,12 @@ class _CreatePostState extends State<CreatePost> {
             LongGradientButton(
                 title: "Next",
                 onPressed: () {
-                  Get.to(() => CreatePost2());
+                  if (_imageFile != null) {
+                    Get.to(() => CreatePost2());
+                  } else {
+                    ErrorSnackbar.show(
+                        context, "You have to add an image for your post");
+                  }
                 })
           ],
         ),

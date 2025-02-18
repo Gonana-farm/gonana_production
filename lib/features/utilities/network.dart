@@ -1,11 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as https;
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 
+import 'api_routes.dart';
+
 class NetworkApi {
-  final baseurl = 'https://starfish-app-4q3vo.ondigitalocean.app';
+  final baseurl = 'https://web-production-c9459.up.railway.app';
+  // final baseurl = 'https://starfish-app-4q3vo.ondigitalocean.app';
   // final baseurl = 'https://gonana-test.up.railway.app';
   // final baseurl = 'https://gonana-backend-v2-payment-test.up.railway.app';
 
@@ -53,6 +58,33 @@ class NetworkApi {
       print(responseBody.data);
       print(responseBody.statusCode);
       return responseBody.data;
+    }
+  }
+
+  Future<https.StreamedResponse> authMultipartPostData(
+    Map<String, https.MultipartFile> files,
+    String route,
+  ) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    var token = prefs.getString('token');
+    final url = baseurl + route;
+    print("Uploading to: $url");
+
+    final request = https.MultipartRequest('POST', Uri.parse(url));
+    request.headers['Authorization'] = 'Bearer $token';
+    request.files.addAll(files.values);
+
+    // Add timeout and better error handling
+    try {
+      final response = await request.send().timeout(Duration(seconds: 30));
+      print("Response status: ${response.statusCode}");
+      return response;
+    } on SocketException catch (e) {
+      print("Socket error: $e");
+      throw Exception('No Internet connection');
+    } on TimeoutException catch (e) {
+      print("Timeout error: $e");
+      throw Exception('Request timed out');
     }
   }
 
@@ -105,6 +137,51 @@ class NetworkApi {
       // log(response.data.toString());
       // log(response.statusCode.toString());
       // return response.data;
+    }
+  }
+
+  dioPostAccount({FormData? formData, String? routeUrl}) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      var token = prefs.getString('token');
+
+      final options = BaseOptions(
+        receiveDataWhenStatusError: true,
+        followRedirects: false,
+        connectTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      );
+
+      Dio dio = Dio(options);
+
+      print("Starting request to $baseurl/$routeUrl");
+      print("Headers: Authorization: Bearer $token");
+      print("FormData fields: ${formData?.fields}");
+      print("FormData files: ${formData?.files}");
+
+      Response responseBody = await dio.post(
+        '$baseurl/$routeUrl',
+        data: formData,
+        options: Options(
+          method: 'POST',
+          contentType: "multipart/form-data", // Set correct content type
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+
+      print("Response received: ${responseBody}");
+      return responseBody;
+    } on DioException catch (e, s) {
+      if (e.response != null) {
+        print("Dio error response: ${e.response?.data}");
+        return e.response?.data;
+      }
+      print("DioException: ${e.message}");
+      return e.message;
+    } catch (e, s) {
+      print("Unexpected error: $e\nStackTrace: $s");
     }
   }
 

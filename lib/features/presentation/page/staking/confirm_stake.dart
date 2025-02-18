@@ -176,7 +176,7 @@ class _ConfirmStakeState extends State<ConfirmStake> {
                                   ),
                                 ),
                                 content: Container(
-                                  height: 95,
+                                  height: 150,
                                   child: Column(
                                     children: [
                                       Text(
@@ -188,7 +188,7 @@ class _ConfirmStakeState extends State<ConfirmStake> {
                                             color: Colors.black),
                                       ),
                                       Text(
-                                          'you can now sit back and watch your coins work for you.',
+                                          'You can now sit back and watch your coins work for you.',
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             fontSize: 14,
@@ -205,6 +205,7 @@ class _ConfirmStakeState extends State<ConfirmStake> {
                                     child: DialogGradientButton(
                                       title: 'Proceed',
                                       onPressed: () {
+                                        Navigator.pop(context);
                                         Get.to(() => StakingEarnings());
                                       },
                                     ),

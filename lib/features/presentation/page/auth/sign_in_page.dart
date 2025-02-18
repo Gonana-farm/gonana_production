@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gonana/consts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,10 +39,15 @@ class _LoginState extends State<Login> {
     return authenticate;
   }
 
-  var userEmail;
+  String userEmail = "";
   Future getEmail() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     userEmail = prefs.getString("userEmail") ?? "";
+    if (userEmail != "") {
+      setState(() {
+        _email.text = userEmail;
+      });
+    }
     print(userEmail);
   }
 
@@ -156,18 +162,25 @@ class _LoginState extends State<Login> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            InkWell(
-                              onTap: () {
-                                Get.to(() => ForgotPassword());
-                              },
-                              child: const Padding(
-                                padding: EdgeInsets.only(left: 30.0),
-                                child: Text('Forgot Password?',
-                                    style: TextStyle(color: Colors.grey)),
+                            Flexible(
+                              flex: 1,
+                              child: InkWell(
+                                onTap: () {
+                                  Get.to(() => ForgotPassword());
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 20.0),
+                                  child: Text(
+                                    'Forgot Password?',
+                                    style: TextStyle(color: Colors.grey),
+                                  ),
+                                ),
                               ),
                             ),
-                            userEmail != ""
+                            sizeHor(20),
+                            userEmail != "" || _email.text != ""
                                 ? Flexible(
+                                    flex: 1,
                                     child: InkWell(
                                       onTap: () async {
                                         await getBiometrics();
@@ -180,7 +193,8 @@ class _LoginState extends State<Login> {
                                                   .signInWithBiometrics(
                                                       userEmail, context);
                                           if (isSuccess) {
-                                            Get.to(() => HomePage(navIndex: 0));
+                                            Get.offAll(
+                                                () => HomePage(navIndex: 0));
                                             setState(() {
                                               isLoading = false;
                                             });
@@ -191,11 +205,13 @@ class _LoginState extends State<Login> {
                                           }
                                         }
                                       },
-                                      child: Text('Login with biometrics',
-                                          style: TextStyle(color: Colors.grey)),
+                                      child: Text(
+                                        'Login with biometrics',
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
                                     ),
                                   )
-                                : Container()
+                                : Container(),
                           ],
                         ),
                         const SizedBox(
@@ -212,8 +228,11 @@ class _LoginState extends State<Login> {
                                   bool isValid =
                                       _signInkey.currentState!.validate();
                                   if (isValid) {
-                                    bool isSuccess = await signInController
-                                        .signIn(email, password, context);
+                                    bool isSuccess =
+                                        await signInController.signIn(
+                                            email.trim(),
+                                            password.trim(),
+                                            context);
                                     log('isSuccess: $isSuccess');
                                     if (isSuccess == true) {
                                       // Get.to(() => HomePage(navIndex: 0));

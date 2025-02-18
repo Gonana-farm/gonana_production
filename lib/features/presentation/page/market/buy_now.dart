@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
@@ -11,6 +14,8 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../../consts.dart';
 import '../../../controllers/market/market_controllers.dart';
+import '../../../controllers/post/post_controllers.dart';
+import '../feeds/user_store.dart';
 import 'cart_page.dart';
 
 class BuyNowPage extends StatefulWidget {
@@ -26,6 +31,8 @@ class BuyNowPage extends StatefulWidget {
 class _BuyNowPageState extends State<BuyNowPage> {
   CartController cartController = Get.put(CartController());
   final marketController = Get.put(ProductController());
+  PostController postController = Get.put(PostController());
+  bool isVisitStoreLoading = false;
 
   static String formatAmount(dynamic amount) {
     final value = NumberFormat('#,##0.00', 'en_US');
@@ -81,34 +88,44 @@ class _BuyNowPageState extends State<BuyNowPage> {
                                     height: 40,
                                     width: 40,
                                     "assets/svgs/cart.svg"),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    // width: 15,
-                                    // height: 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[500],
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(3.0),
-                                      child: Center(
-                                        child: Obx(() {
-                                          return Text(
-                                            cartController.cartModel!.value
-                                                        .products!.isNotEmpty ||
-                                                    cartController.cartModel! ==
-                                                        null
-                                                ? "${cartController.cartModel!.value.products!.length}"
-                                                : "",
-                                            style: const TextStyle(
-                                              color: primaryColor,
+                                Obx(
+                                  () => Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: (cartController.cartModel?.value
+                                                    .products?.length ??
+                                                0) ==
+                                            0
+                                        ? Container()
+                                        : Container(
+                                            // width: 15,
+                                            // height: 15,
+                                            decoration: BoxDecoration(
+                                              color: Colors.red[500],
+                                              shape: BoxShape.circle,
                                             ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.all(3.0),
+                                              child: Center(
+                                                child: Obx(() {
+                                                  return Text(
+                                                    cartController
+                                                                .cartModel!
+                                                                .value
+                                                                .products!
+                                                                .length !=
+                                                            null
+                                                        ? "${cartController.cartModel!.value.products!.length}"
+                                                        : "",
+                                                    style: const TextStyle(
+                                                      color: primaryColor,
+                                                    ),
+                                                  );
+                                                }),
+                                              ),
+                                            ),
+                                          ),
                                   ),
                                 ),
                               ],
@@ -189,7 +206,7 @@ class _BuyNowPageState extends State<BuyNowPage> {
                 ),
                 sizeVer(5.0),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Text("NGN 30000",
                     //     style: GoogleFonts.montserrat(
@@ -204,6 +221,38 @@ class _BuyNowPageState extends State<BuyNowPage> {
                     //         color: const Color.fromRGBO(0, 0, 0, 1),
                     //         fontSize: 14,
                     //         fontWeight: FontWeight.w400)),
+                    isVisitStoreLoading
+                        ? Text("......")
+                        : GestureDetector(
+                            onTap: () async {
+                              setState(() {
+                                isVisitStoreLoading = true;
+                              });
+                              bool created = false;
+                              created = await postController.getPostsById(
+                                  widget.productModel?.ownerId ?? "",
+                                  "product");
+                              log(widget.productModel?.ownerId ?? '');
+                              if (created) {
+                                log("${postController.idPostModel!.data!.length}");
+                                Get.to(() => const UserStore());
+                                setState(() {
+                                  isVisitStoreLoading = false;
+                                });
+                              } else {
+                                setState(() {
+                                  isVisitStoreLoading = false;
+                                });
+                              }
+                            },
+                            child: Text(
+                              widget.productModel?.ownerName ?? "",
+                              style: TextStyle(
+                                  color: Colors.blueGrey,
+                                  fontStyle: FontStyle.italic,
+                                  fontSize: 20),
+                            ),
+                          ),
                     Flexible(
                       child: Container(
                         child: FutureBuilder<String?>(

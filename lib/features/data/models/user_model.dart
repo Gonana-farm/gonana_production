@@ -27,6 +27,12 @@ class UserModel {
   String? ccdWalletAddress;
   String? ccdWalletBalanceInNgn;
   String? country;
+  String? referral_code;
+  String? tier;
+  String? versionIOS;
+  String? versionAndroid;
+  bool? bvnVerified;
+  bool? ninVerified;
 
   UserModel({
     this.id,
@@ -51,6 +57,12 @@ class UserModel {
     this.ccdWalletAddress,
     this.ccdWalletBalanceInNgn,
     this.country,
+    this.referral_code,
+    this.tier,
+    this.versionIOS,
+    this.versionAndroid,
+    this.bvnVerified,
+    this.ninVerified,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -78,6 +90,12 @@ class UserModel {
         ccdWalletAddress: json["ccd_wallet_address"],
         ccdWalletBalanceInNgn: json["ccdWalletBalanceInNgn"],
         country: json["country"],
+        referral_code: json["referral_code"],
+        tier: json["tier"],
+        versionIOS: json["versionIOS"],
+        versionAndroid: json["versionAndroid"],
+        bvnVerified: json["bvnVerified"],
+        ninVerified: json["ninVerified"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -104,5 +122,11 @@ class UserModel {
         "ccd_wallet_address": ccdWalletAddress,
         "ccdWalletBalanceInNgn": ccdWalletBalanceInNgn,
         "country": country,
+        "referral_code": country,
+        "tier": tier,
+        "versionIOS": versionIOS,
+        "versionAndroid": versionAndroid,
+        "bvnVerified": bvnVerified,
+        "ninVerified": ninVerified,
       };
 }

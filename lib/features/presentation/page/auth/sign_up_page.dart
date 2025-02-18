@@ -1,4 +1,5 @@
 import 'package:csc_picker/csc_picker.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
@@ -6,6 +7,7 @@ import 'package:gonana/features/presentation/page/auth/emailverification.dart';
 import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
 import 'package:gonana/features/presentation/page/market/cart_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../controllers/auth/get_details.dart';
 import '../../../controllers/auth/sign_up_controller.dart';
 import '../../../controllers/user/user_controller.dart';
@@ -24,6 +26,7 @@ class _SignUpState extends State<SignUp> {
   final TextEditingController _lastName = TextEditingController();
   final TextEditingController _phoneNumber = TextEditingController();
   final TextEditingController _email = TextEditingController();
+  final TextEditingController _referralController = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final TextEditingController _bvn = TextEditingController();
   String get firstName => _firstName.text;
@@ -31,6 +34,7 @@ class _SignUpState extends State<SignUp> {
   String get phoneNumber => _phoneNumber.text;
   String get email => _email.text;
   String get password => _password.text;
+  String get referral => _referralController.text;
   String get bvn => _bvn.text;
   final _signInkey = GlobalKey<FormState>();
   bool isLoading = false;
@@ -41,6 +45,14 @@ class _SignUpState extends State<SignUp> {
   void initState() {
     super.initState();
     setStage();
+  }
+
+  void _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'Could not launch $url';
+    }
   }
 
   setStage() async {
@@ -138,11 +150,12 @@ class _SignUpState extends State<SignUp> {
                                         TextFormField(
                                           controller: _password,
                                           obscureText: visibility,
-                                          validator: passwordValidator,
+                                          validator: newPasswordValidator,
                                           decoration: InputDecoration(
-                                              focusedBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: greenColor)),
+                                              focusedBorder:
+                                                  const OutlineInputBorder(
+                                                      borderSide: BorderSide(
+                                                          color: greenColor)),
                                               suffixIcon: IconButton(
                                                 onPressed: () {
                                                   visibility == true
@@ -167,6 +180,11 @@ class _SignUpState extends State<SignUp> {
                                                   const OutlineInputBorder(),
                                               hintText: 'Enter your password'),
                                         ),
+                                        const SizedBox(height: 10),
+                                        EnterFormText(
+                                            controller: _referralController,
+                                            label: 'Referral Code (Optional)',
+                                            hint: 'Click Here'),
                                         const SizedBox(height: 10),
                                         CSCPicker(
                                           showCities: false,
@@ -207,7 +225,8 @@ class _SignUpState extends State<SignUp> {
                                                 style: TextStyle(
                                                     color: Colors.red),
                                               )
-                                            : const Text("")
+                                            : const Text(""),
+
                                         // EnterFormText(
                                         //     controller: _bvn,
                                         //     validator: bvnValidator,
@@ -241,6 +260,36 @@ class _SignUpState extends State<SignUp> {
                     ),
                   ),
                   sizeVer(10),
+                  RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      text: 'By signing up, you agree to the ',
+                      style: TextStyle(color: Colors.black),
+                      children: <TextSpan>[
+                        // TextSpan(
+                        //   text: 'Terms and Conditions',
+                        //   style: TextStyle(color: greenColor),
+                        //   recognizer: TapGestureRecognizer()
+                        //     ..onTap = () {
+                        //       // _launchURL(
+                        //       //     'https://www.fundusai.com/terms-of-use');
+                        //     },
+                        // ),
+                        // TextSpan(text: ' and the '),
+                        TextSpan(
+                          text: 'Privacy Policy',
+                          style: TextStyle(color: greenColor),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              _launchURL(
+                                  'https://www.gonana.farm/data-protection-policy');
+                            },
+                        ),
+                        TextSpan(text: ' of Gonana'),
+                      ],
+                    ),
+                  ),
+                  sizeVer(10),
                   Align(
                     alignment: AlignmentDirectional.bottomCenter,
                     child: LongGradientButton(
@@ -256,8 +305,9 @@ class _SignUpState extends State<SignUp> {
                             firstName,
                             lastName,
                             phoneNumber,
-                            email,
-                            password,
+                            email.trim(),
+                            password.trim(),
+                            referral,
                             countryValue,
                             context,
                           );

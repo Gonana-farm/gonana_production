@@ -21,6 +21,10 @@ allprojects {
     }
 }
 
+//dependencies {
+//    implementation 'androidx.core:core:1.15.0'
+//}
+
 rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"

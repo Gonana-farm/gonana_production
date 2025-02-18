@@ -16,11 +16,17 @@ class UserController extends GetxController {
   // String token = '';
   String userId = "";
   RxString userEmail = "".obs;
+  RxString tier = "".obs;
   RxInt registrationStage = 0.obs;
   var userModel = UserModel().obs;
 
   void updateEmail(String newEmail) {
     userEmail.value = newEmail;
+    update();
+  }
+
+  void updateTier(String newTier) {
+    tier.value = newTier;
     update();
   }
 
@@ -112,7 +118,7 @@ class UserController extends GetxController {
     try {
       var res = await NetworkApi().putData(data, ApiRoute.putUpdateProfile);
       final response = jsonDecode(res.body);
-      log("all cart items || ${res.body}");
+      log("user || ${res.body}");
       return true;
       // final result = jsonDecode(res.body);
       // log(result);

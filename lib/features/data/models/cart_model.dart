@@ -36,8 +36,8 @@ class CartModel {
 class Product {
   String? id;
   String? title;
-  int? amount;
-  String? usdAmount;
+  dynamic? amount;
+  dynamic? usdAmount;
   int? unit;
   String? body;
   String? from;

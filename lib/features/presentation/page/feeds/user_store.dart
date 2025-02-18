@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/controllers/post/post_controllers.dart';
 import 'package:gonana/features/data/models/post_model_id.dart';
+import 'package:gonana/features/presentation/page/market/buy_now.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../consts.dart';
@@ -69,38 +70,44 @@ class _UserStoreState extends State<UserStore> {
                                       height: 40,
                                       width: 40,
                                       "assets/svgs/cart.svg"),
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Container(
-                                      // width: 15,
-                                      // height: 15,
-                                      decoration: BoxDecoration(
-                                        color: Colors.red[500],
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(3.0),
-                                        child: Center(
-                                          child: Obx(() {
-                                            return Text(
-                                              cartController
-                                                          .cartModel!
-                                                          .value
-                                                          .products!
-                                                          .isNotEmpty ||
-                                                      cartController
-                                                              .cartModel! ==
-                                                          null
-                                                  ? "${cartController.cartModel!.value.products!.length}"
-                                                  : "",
-                                              style: const TextStyle(
-                                                color: primaryColor,
+                                  Obx(
+                                    () => Positioned(
+                                      bottom: 0,
+                                      right: 0,
+                                      child: (cartController.cartModel?.value
+                                                      .products?.length ??
+                                                  0) ==
+                                              0
+                                          ? Container()
+                                          : Container(
+                                              // width: 15,
+                                              // height: 15,
+                                              decoration: BoxDecoration(
+                                                color: Colors.red[500],
+                                                shape: BoxShape.circle,
                                               ),
-                                            );
-                                          }),
-                                        ),
-                                      ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(3.0),
+                                                child: Center(
+                                                  child: Obx(() {
+                                                    return Text(
+                                                      cartController
+                                                                  .cartModel!
+                                                                  .value
+                                                                  .products!
+                                                                  .length !=
+                                                              null
+                                                          ? "${cartController.cartModel!.value.products!.length}"
+                                                          : "",
+                                                      style: const TextStyle(
+                                                        color: primaryColor,
+                                                      ),
+                                                    );
+                                                  }),
+                                                ),
+                                              ),
+                                            ),
                                     ),
                                   ),
                                 ],
@@ -233,7 +240,7 @@ class _HotDealsCardState extends State<HotDealsCard> {
             children: [
               InkWell(
                 onTap: () {
-                  Navigator.pushNamed(context, PageConst.checkoutPage);
+                  // Get.to(()=> BuyNowPage(productModel.: widget.productId,))
                 },
                 child: Container(
                   width: 115,

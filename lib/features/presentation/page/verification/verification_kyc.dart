@@ -5,6 +5,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/controllers/fiat_wallet/transaction_controller.dart';
 import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/features/presentation/page/verification/reverify_bvn.dart';
+import 'package:gonana/features/presentation/widgets/custom_dropdown.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,11 +19,16 @@ class KYCVerification extends StatefulWidget {
 }
 
 class _VerificationBvnState extends State<KYCVerification> {
-  final TextEditingController _kyc = TextEditingController();
   final TextEditingController _bvn = TextEditingController();
+  final TextEditingController _address = TextEditingController();
+  final TextEditingController _dob = TextEditingController();
 
-  String get kyc => _kyc.text;
-  String get bvn => _bvn.text;
+  List<String> genderOptions = ['Male', 'Female'];
+  String selectedOption = "";
+
+  String get kyc => _bvn.text;
+  String get address => _address.text;
+  String get bvn => _dob.text;
 
   final _kycKey = GlobalKey<FormState>();
 
@@ -58,50 +64,88 @@ class _VerificationBvnState extends State<KYCVerification> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'KYC',
+                            'Create Virtual Account',
                             style: TextStyle(
                                 fontSize: 24, fontWeight: FontWeight.w600),
                             textAlign: TextAlign.left,
                           ),
                           const Text(
-                            'Enter your date of birth and BVN verify to yourself to be able to enjoy the best of Gonana',
+                            'Enter your the details below to be able to enjoy Gonana better',
                             style: TextStyle(
                                 fontSize: 14, fontWeight: FontWeight.w400),
                             textAlign: TextAlign.left,
                           ),
-                          sizeVer(10),
-                          const SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              'Dial the USSD code *565*0# to check your BVN',
-                              style: TextStyle(
-                                  fontSize: 10, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          sizeVer(10),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 20, 0, 8.0),
-                            child: SizedBox(
-                              child: EnterFormText(
-                                  controller: _bvn,
-                                  validator: bvnValidator,
-                                  label: 'BVN',
-                                  hint: 'Enter your Bank Verification Number'),
-                            ),
-                          ),
+                          // sizeVer(10),
+                          // const SizedBox(
+                          //   width: double.infinity,
+                          //   child: Text(
+                          //     'Dial the USSD code *565*0# to check your BVN',
+                          //     style: TextStyle(
+                          //         fontSize: 10, fontWeight: FontWeight.w600),
+                          //   ),
+                          // ),
                           Form(
                             key: _kycKey,
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 20, 0, 8.0),
-                              child: SizedBox(
-                                child: EnterFormText(
-                                    controller: _kyc,
-                                    validator: inputValidator,
-                                    label: 'D.O.B',
-                                    hint: 'eg: 30-OCT-2001'),
-                              ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // sizeVer(10),
+                                // Padding(
+                                //   padding:
+                                //       const EdgeInsets.fromLTRB(0, 10, 0, 8.0),
+                                //   child: SizedBox(
+                                //     child: EnterFormText(
+                                //         controller: _bvn,
+                                //         validator: bvnValidator,
+                                //         label: 'BVN',
+                                //         hint:
+                                //             'Enter your Bank Verification Number'),
+                                //   ),
+                                // ),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(0, 10, 0, 8.0),
+                                  child: SizedBox(
+                                    child: EnterFormText(
+                                        controller: _address,
+                                        validator: inputValidator,
+                                        label: 'Address',
+                                        hint:
+                                            'eg: no 4 penguin close zoo estate'),
+                                  ),
+                                ),
+                                // Padding(
+                                //   padding:
+                                //       const EdgeInsets.fromLTRB(0, 10, 0, 8.0),
+                                //   child: SizedBox(
+                                //     child: EnterFormText(
+                                //         controller: _dob,
+                                //         validator: inputValidator,
+                                //         label: 'Date of birth',
+                                //         hint: 'E.g 30/01/1995'),
+                                //   ),
+                                // ),
+                                Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        0, 10, 0, 8.0),
+                                    child: CustomDropDown(
+                                        initialOption: "Select your gender",
+                                        hintText: "Select your gender",
+                                        options: genderOptions,
+                                        fillColor: Colors.transparent,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            selectedOption = value;
+                                          });
+                                        },
+                                        elevation: 2,
+                                        margin:
+                                            EdgeInsets.fromLTRB(10, 10, 10, 10),
+                                        labelText: "Gender")),
+                              ],
                             ),
                           ),
                         ],
@@ -111,15 +155,21 @@ class _VerificationBvnState extends State<KYCVerification> {
                         isLoading: isLoading,
                         title: 'Proceed',
                         onPressed: () async {
-                          setState(() {
-                            isLoading = true;
-                          });
+                          if (selectedOption == "") {
+                            ErrorSnackbar.show(context, "Select a gender");
+                            return;
+                          }
                           bool isValid = _kycKey.currentState!.validate();
                           if (isValid) {
+                            setState(() {
+                              isLoading = true;
+                            });
                             bool created =
                                 await transactionController.verifyKYC(
-                                    _kyc.text.trim(),
-                                    _bvn.text.trim(),
+                                    // _bvn.text.trim(),
+                                    _address.text.trim(),
+                                    // _dob.text.trim(),
+                                    selectedOption.trim(),
                                     context);
                             if (created) {
                               Get.offAll(() => HomePage(navIndex: 3));

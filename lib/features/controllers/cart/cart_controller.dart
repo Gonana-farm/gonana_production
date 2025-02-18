@@ -60,8 +60,9 @@ class CartController extends GetxController {
       var responseBody = await NetworkApi().authGetData(ApiRoute.fetchCart);
       final response = jsonDecode(responseBody.body);
       print("cart got here");
+      print(response);
       cartModel.value = cartModelFromJson(responseBody.body);
-      print(cartModel.value.products!.length);
+      // print(cartModel.value.products!.length);
       // log("all cart items || $response");
       return true;
     } catch (e) {
@@ -92,8 +93,8 @@ class CartController extends GetxController {
           await NetworkApi().authPostData(data, ApiRoute.addToCart);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
-      log("added cart items response || $response");
-      SuccessSnackbar.show(context, "Item added to cart");
+      print("added cart items response || $response");
+      SuccessSnackbar.show(context, response["message"]);
       return true;
     } catch (e) {
       print(e);

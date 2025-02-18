@@ -91,7 +91,7 @@ class _SendPageState extends State<SendPage> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),
                 child: Text(
-                    'Your balance: ${widget.coin == Coin.ETH ? "ETH" : "CCD"} ${widget.coin == Coin.ETH ? formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? 0) : formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 0)}',
+                    'Your balance: ${widget.coin == Coin.ETH ? "ETH": widget.coin == Coin.GN ?" GONA" : "CCD"} ${widget.coin == Coin.ETH ? formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? 0) :  widget.coin == Coin.GN ? formatAmount(transactionController.gnBalanceModel.balance ?? 0): formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 0)}',
                     style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w400,
@@ -124,6 +124,8 @@ class _SendPageState extends State<SendPage> {
                               withdraw: widget.withdraw,
                               coin: widget.coin == Coin.ETH
                                   ? Coin.ETH
+                              :widget.coin == Coin.GN
+                                  ? Coin.GN
                                   : Coin.CCD),
                           arguments: {
                             "amount": amount,

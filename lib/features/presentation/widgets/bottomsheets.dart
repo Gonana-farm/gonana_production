@@ -398,7 +398,9 @@ checkout(BuildContext context, var courier) {
                                     // ),
                                     // sizeHor(10),
                                     Text(
-                                      "Crypto balance: ${formatAmount((double.tryParse(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? '0.0') ?? 0.0) + (double.tryParse(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? '0.0') ?? 0.0))}",
+                                      "Crypto balance: ${formatAmount((double.tryParse(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? '0.0') ?? 0.0)
+                                          //+ (double.tryParse(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? '0.0') ?? 0.0)
+                                      )}",
                                       style: GoogleFonts.montserrat(
                                         fontSize: 10,
                                         color: darkColor,
@@ -518,7 +520,7 @@ cryptoPayBottomSheet(BuildContext context) {
       Get.put(TransactionController());
   List<String> tokenNames = [
     'CCD ',
-    'ETH ',
+    // 'ETH ',
     // 'BTC 0',
     // 'Gona',
     // 'CCDT 0',
@@ -528,7 +530,7 @@ cryptoPayBottomSheet(BuildContext context) {
   ];
   List<String> tokenLogo = [
     'ccd',
-    'eth'
+    // 'eth'
     // 'btc_logo',
     // 'gona_logo',
     // 'ccd_logo',
@@ -557,7 +559,7 @@ cryptoPayBottomSheet(BuildContext context) {
   }
   List<String> tokenValue = [
     'CCD ${ccdTokenValueInDec ?? 0}',
-    'ETH ${ethTokenValueInDec ?? 0}',
+    // 'ETH ${ethTokenValueInDec ?? 0}',
     // '0', '500,000', '', '0', '0', '0'
   ];
   showModalBottomSheet(

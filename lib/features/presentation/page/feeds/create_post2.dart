@@ -148,10 +148,10 @@ class _CreatePost2State extends State<CreatePost2> {
                                           SizedBox(width: 15),
                                         ],
                                       ),
-                                      trailing: const Padding(
-                                        padding: EdgeInsets.only(bottom: 15.0),
-                                        child: Icon(Icons.more_horiz),
-                                      ),
+                                      // trailing: const Padding(
+                                      //   padding: EdgeInsets.only(bottom: 15.0),
+                                      //   child: Icon(Icons.more_horiz),
+                                      // ),
                                     ),
                                   ),
                                   Padding(

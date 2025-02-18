@@ -16,7 +16,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.3+1
+
+
+version: 1.0.4+11
+#version: 1.0.0+flutter build
 
 environment:
   sdk: '>=2.19.6 <3.0.0'
@@ -68,6 +71,17 @@ dependencies:
   csc_picker: ^0.2.7
   http: ^1.1.0
   onesignal_flutter: ^3.5.1
+  pdf: ^3.11.1
+  path_provider: ^2.1.4
+  share_plus: ^8.0.1
+  permission_handler: ^10.2.0
+#  firebase_core: ^3.4.0
+#  cloud_firestore: ^5.4.0
+#  firebase_messaging: ^15.1.0
+  ably_flutter: ^1.2.36
+  flutter_image_compress: ^2.3.0
+  url_launcher: ^6.3.1
+  package_info_plus: ^4.2.0
 #  uni_links: ^0.5.1
 
 dev_dependencies:
@@ -80,7 +94,8 @@ dev_dependencies:
 flutter_launcher_icons: 
   android: "launcher_icon"
   ios: true
-  image_path: "assets/icons/appIcon.png"  
+  image_path: "assets/icons/appIcon.png"
+  remove_alpha_ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

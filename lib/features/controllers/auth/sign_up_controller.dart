@@ -18,8 +18,8 @@ class SignUpController extends GetxController {
       String lastName,
       String phone,
       String email,
-      //String accountType,
       String password,
+      String referral,
       String countryValue,
       var context) async {
     //print(countryId.runtimeType);
@@ -31,6 +31,7 @@ class SignUpController extends GetxController {
         'email': email,
         'account_type': "FARMER",
         'password': password,
+        'referral_code': referral,
         'country': countryValue,
       };
       var res = await NetworkApi().postData(data, 'api/auth/signup');

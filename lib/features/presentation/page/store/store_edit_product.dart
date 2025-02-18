@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/data/models/user_post_model.dart';
+import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
@@ -171,7 +172,7 @@ class _StoreEditProductState extends State<StoreEditProduct> {
                           int.tryParse(newPrice),
                           context);
                       if (created) {
-                        Get.to(() => SettingsProfile());
+                        Get.to(() => HomePage(navIndex: 3));
                         await marketController.fetchUserProduct();
                         await marketController.fetchProduct();
                         await marketController.fetchDiscountedProducts();

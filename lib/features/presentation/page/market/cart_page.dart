@@ -515,12 +515,13 @@ class _CartCardState extends State<CartCard> {
                     cartController.cartModel!.value.products![widget.index]
                                 .usdAmount !=
                             null
-                        ? "\$ ${roundToDecimalPlaces(double.tryParse(cartController.cartModel!.value.products![widget.index].usdAmount ?? '0.0') ?? 0.0, 4)} "
+                        ? "\$ ${roundToDecimalPlaces((cartController.cartModel!.value.products![widget.index].usdAmount as num).toDouble(), 4)}"
                         : "\$",
                     style: GoogleFonts.montserrat(
-                        fontSize: 20,
-                        color: greenColor,
-                        fontWeight: FontWeight.w600),
+                      fontSize: 20,
+                      color: greenColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   sizeVer(4.0),
                   Row(
@@ -736,7 +737,7 @@ Future<dynamic> successDialog(BuildContext context, int index) {
                   child: DialogWhiteButton(
                     title: 'No, Keep the item',
                     onPressed: () {
-                      Get.back();
+                      Navigator.pop(context);
                     },
                   ),
                 ),

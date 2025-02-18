@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/auth/get_details.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
@@ -9,6 +10,7 @@ import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
 import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/services/push_notifier.dart';
 import 'package:gonana/services/session_listener.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:uni_links/uni_links.dart';
 import 'package:upgrader/upgrader.dart';
@@ -25,7 +27,10 @@ late Future<bool> fetchData;
 GetDetailsController detailsController = Get.put(GetDetailsController());
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // await Firebase.initializeApp();
   Get.put(CartController());
+  // OneSignal.shared.setAppId("YOUR_ONESIGNAL_APP_ID");
+  // OneSignal.shared.promptUserForPushNotificationPermission();
   PushNotifier().initPlatform();
   runApp(MaterialApp(debugShowCheckedModeBanner: false, home: const MyApp()));
 }

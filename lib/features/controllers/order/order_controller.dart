@@ -28,10 +28,11 @@ class OrderController extends GetxController {
           await NetworkApi().authGetData(ApiRoute.getIncomingOrders);
       final response = jsonDecode(responseBody.body);
       getOrderModel.value = getOrdersModelFromJson(responseBody.body);
-      getOrderModel.refresh();
+      // getOrderModel.refresh();
+      // print(responseBody.statusCode);
 
-      log("incoming orders || ${response}");
-      log("incoming orders || ${getOrderModel.value.data![0].status}");
+      log("incoming orders || $response");
+      // log("incoming orders || ${getOrderModel.value.data![0].status}");
 
       return true;
     } catch (e) {
@@ -68,7 +69,7 @@ class OrderController extends GetxController {
       // log("added cart items || $responseBody");
       log("order || $response");
       if (responseBody.statusCode == 201) {
-        SuccessSnackbar.show(context, "Order confirmation received");
+        SuccessSnackbar.show(context, "Order confirmation sent");
         return response;
       } else {
         ErrorSnackbar.show(context, response["message"]);

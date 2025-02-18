@@ -40,7 +40,7 @@ class Datum {
   String? customerId;
   String? farmerId;
   String? productName;
-  int? productAmount;
+  dynamic? productAmount;
   int? quantity;
   String? shipbubbleId;
   String? type;
@@ -50,10 +50,11 @@ class Datum {
   bool? selfShipping;
   bool? farmerShipped;
   bool? customerReceived;
+  bool? complaint;
   DateTime? createdAt;
   DateTime? updatedAt;
-  DateTime? farmer_ship_date;
-  DateTime? customer_received_date;
+  DateTime? farmerShipDate;
+  DateTime? customerReceivedDate;
 
   Datum({
     this.id,
@@ -72,10 +73,11 @@ class Datum {
     this.selfShipping,
     this.farmerShipped,
     this.customerReceived,
+    this.complaint,
     this.createdAt,
     this.updatedAt,
-    this.farmer_ship_date,
-    this.customer_received_date,
+    this.farmerShipDate,
+    this.customerReceivedDate,
   });
 
   factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -97,16 +99,17 @@ class Datum {
         selfShipping: json["self_shipping"],
         farmerShipped: json["farmer_shipped"],
         customerReceived: json["customer_received"],
+        complaint: json["complaint"],
         createdAt: json["createdAt"] == null
             ? null
             : DateTime.parse(json["createdAt"]),
         updatedAt: json["updatedAt"] == null
             ? null
             : DateTime.parse(json["updatedAt"]),
-        farmer_ship_date: json["farmer_ship_date"] == null
+        farmerShipDate: json["farmer_ship_date"] == null
             ? null
             : DateTime.parse(json["farmer_ship_date"]),
-        customer_received_date: json["customer_received_date"] == null
+        customerReceivedDate: json["customer_received_date"] == null
             ? null
             : DateTime.parse(json["customer_received_date"]),
       );
@@ -128,9 +131,10 @@ class Datum {
         "self_shipping": selfShipping,
         "farmer_shipped": farmerShipped,
         "customer_received": customerReceived,
+        "complaint": complaint,
         "createdAt": createdAt?.toIso8601String(),
         "updatedAt": updatedAt?.toIso8601String(),
-        "farmer_ship_date": farmer_ship_date?.toIso8601String(),
-        "customer_received_date": customer_received_date?.toIso8601String(),
+        "farmer_ship_date": farmerShipDate?.toIso8601String(),
+        "customer_received_date": customerReceivedDate?.toIso8601String(),
       };
 }

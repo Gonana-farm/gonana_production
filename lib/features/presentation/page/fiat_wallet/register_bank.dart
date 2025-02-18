@@ -14,6 +14,7 @@ import '../../../../services/local_auth_service.dart';
 import '../../../controllers/auth/passcode_controller.dart';
 import '../../../controllers/fiat_wallet/bank_controller.dart';
 import '../../../controllers/user/user_controller.dart';
+import '../../../utilities/Helpers.dart';
 import '../../widgets/custom_dropdown.dart';
 import '../../widgets/numpad.dart';
 import '../../widgets/widgets.dart';
@@ -99,15 +100,15 @@ class _RegisterBankState extends State<RegisterBank> {
                       ),
                     ),
                     sizeVer(10),
-                    const Text(
-                      'Note: You would be charged NGN 15  for your withdrawal ',
-                      style: TextStyle(
-                        color: Colors.red,
-                        fontSize: 14,
-                        fontFamily: 'Proxima Nova',
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
+                    // const Text(
+                    //   'Note: You would be charged NGN 10 for your withdrawal ',
+                    //   style: TextStyle(
+                    //     color: Colors.red,
+                    //     fontSize: 14,
+                    //     fontFamily: 'Proxima Nova',
+                    //     fontWeight: FontWeight.w400,
+                    //   ),
+                    // ),
                     sizeVer(20),
                     Form(
                       key: _sendBankKey,
@@ -167,7 +168,7 @@ class _RegisterBankState extends State<RegisterBank> {
                             dropDownError,
                             style: const TextStyle(color: Colors.red),
                           ),
-                          sizeVer(15),
+                          // sizeVer(15),
                           EnterFormText(
                             onChanged: (value) async {
                               _accountNumber.text = value;
@@ -347,6 +348,8 @@ class _SendPasscodeState extends State<SendPasscode> {
 
   late String narration = argument['narration'];
 
+  var success;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -423,57 +426,80 @@ class _SendPasscodeState extends State<SendPasscode> {
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
-                                    // faceIdFunction: () async {
-                                    //   final bool authenticate =
-                                    //       await LocalAuth.authenticate();
-                                    //   if (authenticate) {
-                                    //     print("Face is authenticated");
-                                    //     showDialog(
-                                    //       context: context,
-                                    //       barrierDismissible:
-                                    //           true, // Set to true if you want to allow dismissing the dialog by tapping outside it
-                                    //       builder: (BuildContext context) {
-                                    //         return BackdropFilter(
-                                    //           filter: ImageFilter.blur(
-                                    //               sigmaX: 20,
-                                    //               sigmaY:
-                                    //                   20), // Adjust the blur intensity as needed
-                                    //           child: Container(
-                                    //             height: 100,
-                                    //             child: AlertDialog(
-                                    //               title: Center(
-                                    //                 child: Icon(
-                                    //                   size: 60,
-                                    //                   Icons
-                                    //                       .check_circle_outlined,
-                                    //                 ),
-                                    //               ),
-                                    //               content: Padding(
-                                    //                 padding:
-                                    //                     const EdgeInsets.only(
-                                    //                         left: 60.0),
-                                    //                 child: Text(
-                                    //                     'Transaction Successful'),
-                                    //               ),
-                                    //               actions: [
-                                    //                 Padding(
-                                    //                   padding:
-                                    //                       const EdgeInsets.only(
-                                    //                           right: 30.0),
-                                    //                   child:
-                                    //                       DialogGradientButton(
-                                    //                     title: 'Proceed',
-                                    //                     onPressed: () async {},
-                                    //                   ),
-                                    //                 ),
-                                    //               ],
-                                    //             ),
-                                    //           ),
-                                    //         );
-                                    //       },
-                                    //     );
-                                    //   }
-                                    // },
+                                    faceIdFunction: ()async{
+                                      success = await Helper.getBiometrics();
+                                      print(success);
+                                      if(success == true){
+                                        setState(() {
+                                          isLoading = true;
+                                        });
+                                        bool transactionSucces =
+                                        await transactionController.transferFunds(
+                                            double.parse(amount),
+                                            accountNumber,
+                                            bankName,
+                                            narration,
+                                            bankController
+                                                .resolveBankModel!.data!.data!.accountName!);
+                                        if (transactionSucces == true) {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                          log("Successfull Transaction");
+                                          SuccessSnackbar.show(context, 'Succesfull Transaction');
+                                          showDialog(
+                                            context: context,
+                                            barrierDismissible:
+                                            false, // Set to true if you want to allow dismissing the dialog by tapping outside it
+                                            builder: (BuildContext context) {
+                                              return BackdropFilter(
+                                                filter: ImageFilter.blur(
+                                                    sigmaX: 20,
+                                                    sigmaY:
+                                                    20), // Adjust the blur intensity as needed
+                                                child: Container(
+                                                  height: 100,
+                                                  child: AlertDialog(
+                                                    title: const Center(
+                                                      child: Icon(
+                                                        size: 60,
+                                                        Icons.check_circle_outlined,
+                                                      ),
+                                                    ),
+                                                    content: const Padding(
+                                                      padding: EdgeInsets.only(left: 60.0),
+                                                      child: Text('Transaction Successful'),
+                                                    ),
+                                                    actions: [
+                                                      Padding(
+                                                        padding:
+                                                        const EdgeInsets.only(right: 30.0),
+                                                        child: DialogGradientButton(
+                                                          title: 'Finish',
+                                                          onPressed: () async {
+                                                            print("Proceeded");
+                                                            Navigator.pop(context);
+                                                            Get.offAll(
+                                                                    () => HomePage(navIndex: 1));
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          );
+                                        } else {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                          log("Failed Transaction");
+                                          ErrorSnackbar.show(context, 'Transaction Failed');
+                                        }
+                                      }
+
+                                    },
                                   )),
                                 ],
                               ),

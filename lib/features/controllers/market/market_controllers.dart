@@ -241,9 +241,9 @@ class ProductController extends GetxController {
       //marketModel = marketModelFromJson(responseBody);
       // log("products abeg $response");
       marketModel.value = PostModel.postModelFromJson(responseBody.body);
-      print("product printing ${marketModel.value.data}");
+      // print("product printing ${marketModel.value.data}");
       // log("response: $response");
-      log("Buy now ${marketModel!.value.data![0].product!.usd_price}");
+      // log("Buy now ${marketModel!.value.data![0].product!.usd_price}");
       // log("MarketProcuts: [$response]");
       return true;
     } catch (e, s) {
@@ -304,7 +304,7 @@ class ProductController extends GetxController {
         marketModel.value.data!.addAll(dataToAdd);
         update();
         print("pagination got here $productPage");
-        print("New data body: ${marketModel.value.data![1].product!.title}");
+        // print("New data body: ${marketModel.value.data![1].product!.title}");
       }
 
       print(response);
@@ -420,7 +420,7 @@ class ProductController extends GetxController {
       discountMarketModel =
           DiscountedModel.discountedProductModelFromJson(responseBody.body);
       // print(discountMarketModel);
-      log("Discountproducts || ${discountMarketModel!.data![0].usd_price}");
+      // log("Discountproducts || ${discountMarketModel!.data![0].usd_price}");
       return true;
     } catch (e, s) {
       print(e);
@@ -516,6 +516,10 @@ class ProductController extends GetxController {
       String? state;
       String? addressString =
           marketModel.value.data![index].product!.address![0].address;
+      if (!addressString!.contains(',')) {
+        // If no commas, return the full address if it matches a state, otherwise empty string
+        return nigerianStates.contains(addressString) ? addressString : "";
+      }
       List<String> components = addressString!.split(", ");
       for (String component in components) {
         if (nigerianStates.contains(component)) {
@@ -537,6 +541,10 @@ class ProductController extends GetxController {
         userMarketModel!.data![index].address![0].address != null) {
       String? state;
       String? addressString = userMarketModel!.data![index].address![0].address;
+      if (!addressString!.contains(',')) {
+        // If no commas, return the full address if it matches a state, otherwise empty string
+        return nigerianStates.contains(addressString) ? addressString : "";
+      }
       List<String> components = addressString!.split(", ");
       for (String component in components) {
         if (nigerianStates.contains(component)) {
@@ -559,6 +567,10 @@ class ProductController extends GetxController {
       String? state;
       String? addressString =
           discountMarketModel!.data![index].address![0].address;
+      if (!addressString!.contains(',')) {
+        // If no commas, return the full address if it matches a state, otherwise empty string
+        return nigerianStates.contains(addressString) ? addressString : "";
+      }
       List<String> components = addressString!.split(", ");
       for (String component in components) {
         if (nigerianStates.contains(component)) {

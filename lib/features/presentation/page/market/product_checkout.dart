@@ -12,6 +12,7 @@ import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/features/presentation/widgets/bottomsheets.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
+import 'package:gonana/features/utilities/Helpers.dart';
 import 'package:intl/intl.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
@@ -347,6 +348,8 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
 
   late String courier = argument['courier'];
 
+  var success;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -422,6 +425,83 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
                                       // width: 310,
                                       child: NumPad(
                                     controller: _passCodeController,
+                                    faceIdFunction: ()async{
+                                      success = await Helper.getBiometrics();
+                                      print(success);
+                                      if(success == true){
+                                          setState(() {
+                                          isLoading = true;
+                                          });
+                                          bool isSuccess = await cartController.placeOrder(
+                                              orderList, courier, context);
+                                          if (isSuccess) {
+                                            setState(() {
+                                              isLoading = false;
+                                            });
+                                            log("Successfull Transaction");
+                                            cartController.totalPrice.value = 0;
+                                            orderList.clear();
+                                            SuccessSnackbar.show(
+                                                context, 'Order placed successfully');
+                                            showDialog(
+                                              context: context,
+                                              barrierDismissible:
+                                              false, // Set to true if you want to allow dismissing the dialog by tapping outside it
+                                              builder: (BuildContext context) {
+                                                return BackdropFilter(
+                                                  filter: ImageFilter.blur(
+                                                      sigmaX: 20,
+                                                      sigmaY:
+                                                      20), // Adjust the blur intensity as needed
+                                                  child: Container(
+                                                    height: 100,
+                                                    child: AlertDialog(
+                                                      title: const Center(
+                                                        child: Icon(
+                                                          size: 60,
+                                                          Icons.check_circle_outlined,
+                                                        ),
+                                                      ),
+                                                      content: const Padding(
+                                                        padding: EdgeInsets.only(left: 60.0),
+                                                        child: Text(
+                                                          'Your order has been placed, it would take about 3-5 days to get to you',
+                                                          textAlign: TextAlign.center,
+                                                        ),
+                                                      ),
+                                                      actions: [
+                                                        Padding(
+                                                          padding:
+                                                          const EdgeInsets.only(right: 30.0),
+                                                          child: DialogGradientButton(
+                                                            title: 'Proceed',
+                                                            onPressed: () async {
+                                                              Navigator.pop(context);
+                                                              Future.delayed(
+                                                                  const Duration(milliseconds: 500),
+                                                                      () {
+                                                                    Get.offAll(
+                                                                            () => HomePage(navIndex: 0));
+                                                                  });
+                                                            },
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            );
+                                          } else {
+                                            setState(() {
+                                              isLoading = false;
+                                            });
+                                          }
+                                          }
+
+
+
+                                    },
                                     delete: () {},
                                   )),
                                 ],

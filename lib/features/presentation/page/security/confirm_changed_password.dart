@@ -11,6 +11,8 @@ import 'package:gonana/features/presentation/widgets/pinWidget.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../utilities/Helpers.dart';
+
 class ConfirmPassword extends StatefulWidget {
   final String? password;
   const ConfirmPassword({super.key, this.password});
@@ -21,6 +23,8 @@ class ConfirmPassword extends StatefulWidget {
 
 class _ConfirmPasswordState extends State<ConfirmPassword> {
   TextEditingController textEditingController = TextEditingController();
+  var success;
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -69,16 +73,47 @@ class _ConfirmPasswordState extends State<ConfirmPassword> {
               ),
               NumPad(
                 controller: textEditingController,
+                faceIdFunction: ()async{
+                  success = await Helper.getBiometrics();
+                  print(success);
+                  if(success == true){
+                    setState(() {
+                      isLoading = true;
+                    });
+                    SharedPreferences prefs =
+                    await SharedPreferences.getInstance();
+                    var email = prefs.getString("userEmail");
+                    bool reset = await passcodeController.resetPassword(
+                    context, email, widget.password);
+                    if (reset) {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    Get.offAll(Security());
+                    }
+                    } else {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
+                },
                 delete: () {},
               ),
               LongGradientButton(
                   title: 'Proceed',
+                  isLoading: isLoading,
                   onPressed: () async {
+                    setState(() {
+                      isLoading = true;
+                    });
                     bool created = false;
                     print("passcode: $textEditingController");
                     created = await passcodeController.verifyPasscode(
                         textEditingController.text, context);
                     if (created) {
+                      setState(() {
+                        isLoading = false;
+                      });
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       var email = prefs.getString("userEmail");
@@ -87,6 +122,10 @@ class _ConfirmPasswordState extends State<ConfirmPassword> {
                       if (reset) {
                         Get.offAll(Security());
                       }
+                    }else{
+                      setState(() {
+                        isLoading = true;
+                      });
                     }
                   })
             ],

@@ -9,6 +9,7 @@ import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
 import 'package:gonana/features/presentation/page/nextofkin/nextofkin.dart';
 import 'package:gonana/features/presentation/page/referrals/referrals.dart';
 import 'package:gonana/features/presentation/page/security/security.dart';
+import 'package:gonana/features/presentation/page/settings/referral.dart';
 import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -110,7 +111,7 @@ class _SettingsState extends State<Settings> {
                               ),
                             ),
                             subtitle: const Text(
-                              'Update your KYC and BVN for transaction verification',
+                              'Update profile for transaction verification',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w400,
@@ -154,6 +155,36 @@ class _SettingsState extends State<Settings> {
                             ),
                             onTap: () {
                               Get.to(() => const Security());
+                            },
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          child: ListTile(
+                            leading: const Icon(Icons.group),
+                            tileColor: Colors.white,
+                            title: const Text(
+                              'Referrals',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Refer your friends and earn',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.arrow_forward_ios),
+                              onPressed: () {
+                                Get.to(() => const Referral());
+                              },
+                            ),
+                            onTap: () {
+                              Get.to(() => const Referral());
                             },
                           ),
                         ),
@@ -217,36 +248,7 @@ class _SettingsState extends State<Settings> {
                         //     },
                         //   ),
                         // ),
-                        // Padding(
-                        //   padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                        //   child: ListTile(
-                        //     leading: const Icon(Icons.group),
-                        //     tileColor: Colors.white,
-                        //     title: const Text(
-                        //       'Referrals',
-                        //       style: TextStyle(
-                        //         fontSize: 14,
-                        //         fontWeight: FontWeight.w600,
-                        //       ),
-                        //     ),
-                        //     subtitle: const Text(
-                        //       'Refer your friends and earn',
-                        //       style: TextStyle(
-                        //         fontSize: 10,
-                        //         fontWeight: FontWeight.w400,
-                        //       ),
-                        //     ),
-                        //     trailing: IconButton(
-                        //       icon: const Icon(Icons.arrow_forward_ios),
-                        //       onPressed: () {
-                        //         Get.to(() => const Referrals());
-                        //       },
-                        //     ),
-                        //     onTap: () {
-                        //       Get.to(() => const Referrals());
-                        //     },
-                        //   ),
-                        // ),
+
                         // Padding(
                         //   padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                         //   child: ListTile(

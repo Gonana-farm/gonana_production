@@ -17,8 +17,10 @@ import '../savings/savings_splash.dart';
 import '../send/send_chart.dart';
 import '../staking/staking_splash.dart';
 import '../swap/swap_page.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
-enum Coin { CCD, ETH }
+enum Coin { CCD, GN, ETH }
 
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key});
@@ -39,56 +41,79 @@ class _WalletPageState extends State<WalletPage> {
   }
 
   double totalAmountNgn = 0.0;
-  getBalance() async {
+  Future<void> getBalance() async {
+    // Fetch balances
+    await transactionController.fetchCryptoBalance();
+    await transactionController.fetchTransactions();
     await transactionController.fetchBalance();
-    // Get the raw string values
-    String? cryptoBalanceStr =
-        "${(double.tryParse(transactionController.ccdBalanceModel.cryptoWalletBalanceInNgn ?? '0') ?? 0) + (double.tryParse(transactionController.ethBalanceModel.cryptoWalletBalanceInNgn ?? '0') ?? 0)}";
-    String? nairaBalanceStr = transactionController.balanceModel.value.balance;
 
-// Print raw values for debugging
-    print('Crypto Balance String: $cryptoBalanceStr');
-    print('Naira Balance String: $nairaBalanceStr');
+    // Calculate balances
+    double cryptoAmount = double.tryParse(
+            transactionController.ccdBalanceModel.cryptoWalletBalanceInNgn ??
+                '0') ??
+        0.0;
 
-// Trim and attempt to parse the first string to an integer, defaulting to 0 if parsing fails
-    double cryptoAmount =
-        double.tryParse(cryptoBalanceStr?.trim() ?? '0.0') ?? 0.0;
+    double nairaAmount = double.tryParse(
+            transactionController.balanceModel.value.balance?.toString() ??
+                '0') ??
+        0.0;
 
-// Trim and attempt to parse the second string to an integer, defaulting to 0 if parsing fails
-    double nairaAmount =
-        double.tryParse(nairaBalanceStr?.trim() ?? '0.0') ?? 0.0;
+    double calculatedAmount = cryptoAmount + nairaAmount;
 
-// Add the parsed integer values together
-    double calculatedAmount = (cryptoAmount + nairaAmount);
+    // Save to SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    Map<String, dynamic> balanceData = {
+      "cryptoAmount": cryptoAmount,
+      "nairaAmount": nairaAmount,
+      "totalAmountNgn": calculatedAmount,
+    };
+    prefs.setString('balanceData', json.encode(balanceData));
 
+    // Update UI
     setState(() {
       totalAmountNgn = calculatedAmount;
     });
 
-// Print the total amount in Naira
-    print('Total Amount in NGN: $totalAmountNgn');
+    print('Saved and Calculated Balance: $totalAmountNgn');
+  }
 
-    print("This: $totalAmountNgn");
-    await transactionController.fetchCryptoBalance();
-    await transactionController.fetchTransactions();
+  Future<void> loadBalanceFromCache() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? cachedBalance = prefs.getString('balanceData');
+
+    if (cachedBalance != null) {
+      Map<String, dynamic> balanceData = json.decode(cachedBalance);
+      setState(() {
+        totalAmountNgn = balanceData["totalAmountNgn"] ?? 0.0;
+      });
+      print('Loaded Cached Balance: $totalAmountNgn');
+    }
   }
 
   @override
   void initState() {
     super.initState();
     getBalance();
+    loadBalanceFromCache();
     getBVNStatus();
   }
 
-  List icons = ["ccd",
+  List icons = [
+    "gona",
+    "ccd",
     // "eth",
-    "gona_logo"];
-  List text = ["CCD",
+    "gona_logo"
+  ];
+  List text = [
+    "GONA",
+    "CCD",
     // "ETH",
-    "Gonana wallet"];
+    "Gonana wallet"
+  ];
   List<Widget> nextPage = [
+    SendChart(coin: Coin.GN),
     SendChart(coin: Coin.CCD),
-    SendChart(coin: Coin.ETH),
+    // SendChart(coin: Coin.ETH),
     const FiatWalletHome()
   ];
 
@@ -119,14 +144,17 @@ class _WalletPageState extends State<WalletPage> {
   @override
   Widget build(BuildContext context) {
     List amountInNaira = [
+      "",
       "NGN ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInNgn) ?? 0}",
+
       // "NGN ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInNgn) ?? 0}",
       "NGN ${formatAmount(transactionController.balanceModel.value.balance) ?? 0}"
     ];
     List amountInCrypto = [
+      "GONA ${formatAmount(transactionController.gnBalanceModel.balance ?? 0)}",
       "CCD ${formatAmount(transactionController.ccdBalanceModel.cryptoWalletBalanceInCcd ?? 0)}",
       // "ETH ${formatAmount(transactionController.ethBalanceModel.cryptoWalletBalanceInEth ?? 0)}",
-      ""
+      "Gonana Wallet"
     ];
 
     Size size = MediaQuery.of(context).size;
@@ -397,7 +425,7 @@ class _WalletPageState extends State<WalletPage> {
                                   .contains("Nigeria"))
                       ? sizeVer(1)
                       : sizeVer(0),
-                  SizedBox(
+                  Container(
                     height: size.height * 0.68,
                     child: ListView.builder(
                         itemCount: text.length,
@@ -410,7 +438,6 @@ class _WalletPageState extends State<WalletPage> {
                               padding:
                                   const EdgeInsets.symmetric(vertical: 10.0),
                               child: Container(
-                                  // width: 342,
                                   height: 60,
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(5),
@@ -424,63 +451,29 @@ class _WalletPageState extends State<WalletPage> {
                                             width: 30,
                                             'assets/svgs/${icons[index]}.svg'),
                                         const SizedBox(width: 20),
-                                        !text[index].contains("Gonana wallet")
-                                            ? Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceEvenly,
-                                                children: [
-                                                  Text(amountInCrypto[index],
-                                                      style: const TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.w600)),
-                                                  Text(amountInNaira[index],
-                                                      style: const TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400)),
-                                                ],
-                                              )
-                                            : Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceEvenly,
-                                                children: [
-                                                  Text(text[index],
-                                                      style: const TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.w600)),
-                                                  Text(amountInNaira[index],
-                                                      style: const TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400)),
-                                                ],
-                                              ),
-                                        const SizedBox(width: 20),
-                                        const SizedBox(
-                                          width: 60,
-                                          child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                // Text('-1.23%',
-                                                //     style: TextStyle(
-                                                //         color: redColor,
-                                                //         fontSize: 10,
-                                                //         fontWeight:
-                                                //             FontWeight.w400)),
-                                                Icon(Icons.arrow_forward_ios)
-                                              ]),
+                                        Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            Text(amountInCrypto[index],
+                                                style: const TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight:
+                                                        FontWeight.w600)),
+                                            Text(amountInNaira[index],
+                                                style: const TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.w400)),
+                                          ],
                                         ),
+                                        const SizedBox(width: 20),
+                                        const Icon(Icons.arrow_forward_ios),
                                       ])),
                             ),
                           );
                         }),
-                  ),
+                  )
                 ],
               ),
             )

@@ -26,10 +26,12 @@ class GetDetailsController extends GetxController {
 
   Future<bool> getProducts() async {
     var data = await productController.fetchProduct();
-    var data2 = await productController.fetchUserProduct();
+    // var data2 = await productController.fetchUserProduct();
     var data3 = await cartController.fetchCart();
     print("initState() called products");
-    if (data != null && data2 != null && data3 != null) {
+    if (data != null
+        // && data2 != null
+        && data3 != null) {
       return true;
     } else {
       return false;
@@ -47,19 +49,22 @@ class GetDetailsController extends GetxController {
   }
 
   Future<bool> getUserDetails() async {
-    var data1 = await userController.fetchUserByEmail();
+    // var data1 = await userController.fetchUserByEmail();
     var data2 = await getDiscountedProducts();
     var data3 = await getProducts();
     var data4 = await getPosts();
-    var data5 = await transactionController.fetchCryptoBalance();
-    var data6 = await transactionController.fetchBalance();
+    // var data5 = await transactionController.fetchCryptoBalance();
+    // var data6 = await transactionController.fetchBalance();
     print("User details gotten");
-    if (data1 != false &&
+    if (
+    // data1 != false &&
         data2 != false &&
         data3 != false &&
-        data4 != null &&
-        data5 != null &&
-        data6 != null) {
+        data4 != null
+    // &&
+        // data5 != null &&
+        // data6 != null
+    ) {
       return true;
     } else {
       return false;

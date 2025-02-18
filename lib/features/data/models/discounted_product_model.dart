@@ -41,10 +41,10 @@ class Datum {
   List<Address>? address;
   Location? location;
   List<dynamic>? categories;
-  int? weight;
-  int? quantity;
-  int? amount;
-  double? usd_price;
+  dynamic? weight;
+  dynamic? quantity;
+  dynamic? amount;
+  dynamic? usd_price;
   List<dynamic>? tags;
   String? body;
   List<String>? images;

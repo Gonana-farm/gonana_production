@@ -4,6 +4,8 @@ import 'package:gonana/consts.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gonana/features/controllers/fiat_wallet/transaction_controller.dart';
 import 'package:gonana/features/presentation/page/fiat_wallet/deposit.dart';
+import 'package:gonana/features/presentation/page/fiat_wallet/transactions_detail_screen.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../controllers/user/user_controller.dart';
@@ -41,11 +43,20 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
     });
   }
 
+  Future<void>? _balanceFuture;
+
+  String getFormattedTime(DateTime time) {
+    if (time == null) return '';
+    return DateFormat('yyyy-MM-dd HH:mm').format(time!).toLowerCase();
+  }
+
   @override
   void initState() {
     super.initState();
-    getBalance();
+    print('InitState called, fetching balance once');
+    _balanceFuture = getBalance(); // Cache the future
     getBVNStatus();
+    userController.fetchUserByEmail();
     scrollController.addListener(() {
       if (scrollController.position.pixels ==
           scrollController.position.maxScrollExtent) {
@@ -231,175 +242,328 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                             padding: EdgeInsets.only(
                                 bottom:
                                     MediaQuery.of(context).size.height * 0.12),
-                            child: ListView.builder(
-                              controller: scrollController,
-                              itemCount: transactionController.transactionModel?.value.transactions?.length ?? 0,
-                              itemBuilder: (context, index) {
-                                // Calculate the reversed index
-                                final transactions = transactionController.transactionModel?.value.transactions ?? [];
-                                final reversedIndex = (transactions.length - 1) - index;
+                            child: FutureBuilder<void>(
+                              future:
+                                  _balanceFuture, // Use the cached future here
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState ==
+                                    ConnectionState.done) {
+                                  // Once data is fetched, use the ListView builder
+                                  return ListView.builder(
+                                    controller: scrollController,
+                                    itemCount: transactionController
+                                            .transactionModel
+                                            ?.value
+                                            .transactions
+                                            ?.length ??
+                                        0,
+                                    itemBuilder: (context, index) {
+                                      final transactions = transactionController
+                                              .transactionModel
+                                              ?.value
+                                              .transactions ??
+                                          [];
+                                      final reversedIndex =
+                                          (transactions.length - 1) - index;
 
-                                // Ensure the index is within bounds
-                                if (reversedIndex < 0 || reversedIndex >= transactions.length) {
-                                  return Container(); // Return an empty container if index is out of range
+                                      if (reversedIndex < 0 ||
+                                          reversedIndex >=
+                                              transactions.length) {
+                                        return Container(); // Return an empty container if index is out of range
+                                      }
+
+                                      final transaction =
+                                          transactions[reversedIndex]
+                                              ?.transactions;
+                                      if (transaction == null)
+                                        return Container();
+
+                                      // Wrap transaction UI with GestureDetector to make it clickable
+                                      return GestureDetector(
+                                        onTap: () {
+                                          // Navigate to the detailed screen with transaction details
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  ReceiptScreen(
+                                                      transaction: transaction),
+                                            ),
+                                          );
+                                        },
+                                        child: transaction.type == "DEBIT"
+                                            ? Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8),
+                                                child: Container(
+                                                  height: 56,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceEvenly,
+                                                    children: [
+                                                      SvgPicture.asset(
+                                                          'assets/svgs/debit_icon.svg'),
+                                                      Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          Text(
+                                                            getFormattedTime(
+                                                                transaction
+                                                                    .time!),
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 10,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: Color(
+                                                                  0xff5F5E5E),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          const Text(
+                                                            'Debit',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color: Colors.red,
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            '₦ ${transaction.amountSettled}',
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 11,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color:
+                                                                  Colors.black,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              )
+                                            : transaction.type == "PENDING"
+                                                ? Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8),
+                                                    child: Container(
+                                                      height: 56,
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(5),
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceEvenly,
+                                                        children: [
+                                                          const Icon(
+                                                            Icons
+                                                                .pending_outlined,
+                                                            color: Colors
+                                                                .amberAccent,
+                                                          ),
+                                                          Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            children: [
+                                                              Text(
+                                                                getFormattedTime(
+                                                                    transaction
+                                                                        .time!),
+                                                                style:
+                                                                    const TextStyle(
+                                                                  fontSize: 10,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
+                                                                  color: Color(
+                                                                      0xff5F5E5E),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            children: [
+                                                              const Text(
+                                                                'Pending',
+                                                                style:
+                                                                    TextStyle(
+                                                                  fontSize: 12,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color: Colors
+                                                                      .red,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                '₦ ${transaction.amountSettled}',
+                                                                style:
+                                                                    const TextStyle(
+                                                                  fontSize: 11,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  )
+                                                : Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8),
+                                                    child: Container(
+                                                      height: 56,
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(5),
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceEvenly,
+                                                        children: [
+                                                          SvgPicture.asset(
+                                                              'assets/svgs/credit_icon.svg'),
+                                                          Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            children: [
+                                                              Text(
+                                                                getFormattedTime(
+                                                                    transaction
+                                                                        .time!),
+                                                                style:
+                                                                    const TextStyle(
+                                                                  fontSize: 10,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
+                                                                  color: Color(
+                                                                      0xff5F5E5E),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            children: [
+                                                              const Text(
+                                                                'Credit',
+                                                                style:
+                                                                    TextStyle(
+                                                                  fontSize: 12,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color: Colors
+                                                                      .green,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                '₦ ${transaction.amountSettled}',
+                                                                style:
+                                                                    const TextStyle(
+                                                                  fontSize: 11,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                      );
+                                    },
+                                  );
+                                } else if (snapshot.hasError) {
+                                  return Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        SvgPicture.asset(
+                                            "assets/svgs/empty_product.svg",
+                                            width: 189.71,
+                                            height: 156.03),
+                                        const Text(
+                                          'ERROR',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w600),
+                                        ),
+                                        const Text(
+                                          'AN ERROR OCCURRED, TRY AGAIN LATER',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                } else {
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.green,
+                                    ),
+                                  );
                                 }
-
-                                // Build and return your transaction item widget
-                                return FutureBuilder<void>(
-                                  future: getBalance(),
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.done) {
-
-                                        // Safely access the transaction and handle null values
-                                        final transaction = transactions[reversedIndex]?.transactions;
-                                        if (transaction == null) return Container();
-
-                                        return transaction.type == "DEBIT"
-                                            ? Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                          child: Container(
-                                            height: 56,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                              children: [
-                                                SvgPicture.asset('assets/svgs/debit_icon.svg'),
-                                                Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      '${transaction.time ?? ""}',
-                                                      style: const TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight: FontWeight.w400,
-                                                        color: Color(0xff5F5E5E),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    const Text(
-                                                      'Debit',
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: Colors.red,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      '₦ ${transaction.amountSettled}',
-                                                      style: const TextStyle(
-                                                        fontSize: 11,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        )
-                                            : transaction.type == "CREDIT"
-                                            ? Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                          child: Container(
-                                            height: 56,
-                                            width: 342,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                              children: [
-                                                SvgPicture.asset('assets/svgs/credit_icon.svg'),
-                                                Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      '${transaction.time ?? ""}',
-                                                      style: const TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight: FontWeight.w400,
-                                                        color: Color(0xff5F5E5E),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    const Text(
-                                                      'Credit',
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: Colors.green,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      '₦ ${transaction.amountSettled}',
-                                                      style: const TextStyle(
-                                                        fontSize: 11,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        )
-                                            : Container();
-
-                                    } else if (snapshot.hasError) {
-                                      return Center(
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [
-                                            SizedBox(height: MediaQuery.of(context).size.height * 0.05),
-                                            SvgPicture.asset("assets/svgs/empty_product.svg", width: 189.71, height: 156.03),
-                                            const Text(
-                                              'ERROR',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 24,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            SizedBox(height: 10),
-                                            const Text(
-                                              'AN ERROR OCCURRED, TRY AGAIN LATER',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    } else {
-                                      return Center(
-                                        child: Container(
-                                          height: 50,
-                                          width: 50,
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                );
                               },
                             ),
                           ),

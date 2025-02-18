@@ -111,6 +111,14 @@ String? passwordValidator(value) {
   return null;
 }
 
+String? newPasswordValidator(value) {
+  if (value.length < 8) {
+    return 'Your password must be at least 8 characters long.';
+  }
+  return null;
+}
+
+
 // String? passwordValidator(value){
 //   RegExp passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$');
 //   if(!passwordRegex.hasMatch(value)){

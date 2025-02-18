@@ -72,23 +72,28 @@ class Transaction {
   };
 }
 
+
 class Transactions {
   String? sessionId;
   String? type;
-  dynamic amountSent;
-  dynamic amountSettled;
+  dynamic? amountSent;
+  dynamic? amountSettled;
+  String? accountNumber;
+  String? accountName;
+  String? bank;
   DateTime? time;
   String? id;
-  String? narration;
 
   Transactions({
     this.sessionId,
     this.type,
     this.amountSent,
     this.amountSettled,
+    this.accountNumber,
+    this.accountName,
+    this.bank,
     this.time,
     this.id,
-    this.narration,
   });
 
   factory Transactions.fromJson(Map<String, dynamic> json) => Transactions(
@@ -96,9 +101,11 @@ class Transactions {
     type: json["Type"],
     amountSent: json["AmountSent"],
     amountSettled: json["AmountSettled"],
+    accountNumber: json["accountNumber"],
+    accountName: json["accountName"],
+    bank: json["bank"],
     time: json["Time"] == null ? null : DateTime.parse(json["Time"]),
     id: json["_id"],
-    narration: json["narration"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -106,8 +113,11 @@ class Transactions {
     "Type": type,
     "AmountSent": amountSent,
     "AmountSettled": amountSettled,
+    "accountNumber": accountNumber,
+    "accountName": accountName,
+    "bank": bank,
     "Time": time?.toIso8601String(),
     "_id": id,
-    "narration": narration,
   };
 }
+
