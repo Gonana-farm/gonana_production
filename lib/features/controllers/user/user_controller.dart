@@ -12,6 +12,8 @@ import 'package:gonana/features/utilities/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 
+import '../../presentation/widgets/widgets.dart';
+
 class UserController extends GetxController {
   // String token = '';
   String userId = "";
@@ -27,6 +29,36 @@ class UserController extends GetxController {
   void updateStage(int newStage) {
     registrationStage.value = newStage;
     update();
+  }
+
+  Future<bool> contactUs(String title, String message, String email,
+      String name, var context) async {
+    try {
+      var data = {
+        'subject': title,
+        'message': message,
+        'email': email,
+        'name': name,
+      };
+      print(data);
+      var responseBody =
+          await NetworkApi().authPostData(data, ApiRoute.contactUs);
+      var response = jsonDecode(responseBody.body);
+      log("complaint verification|| $response");
+      if (responseBody.statusCode == 201 || responseBody.statusCode == 200) {
+        print(responseBody.statusCode);
+        SuccessSnackbar.show(context, "Message sent successfully");
+        // SuccessSnackbar.show(context, "${response['responseMessage']}");
+        return true;
+      } else {
+        print('res');
+        ErrorSnackbar.show(context, "${response['message']}");
+        return false;
+      }
+    } catch (e) {
+      print(e);
+      return false;
+    }
   }
 
   Future<bool> fetchUserByEmail() async {

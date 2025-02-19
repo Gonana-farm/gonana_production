@@ -97,6 +97,8 @@ class ApiRoute {
   //Update bank details
   static const updateBankDetail = 'api/transaction/save-account-number';
 
+  static const contactUs = 'api/user/contact-email';
+
   // verify BVN
   static const verifyKyc = 'api/transaction/kyc';
   static const verifyBVN = 'api/transaction/create-virtual-account';

@@ -149,30 +149,30 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
 
 SPEC CHECKSUMS:
-  camera_avfoundation: 3125e8cd1a4387f6f31c6c63abb8a55892a9eeeb
-  device_info_plus: 7545d84d8d1b896cb16a4ff98c19f07ec4b298ea
+  camera_avfoundation: 6841f9d1468415f905b3f5ea52ab1466ca506730
+  device_info_plus: 8b1a7b1cce194cd48521ee7159feb70453ed4854
   DKImagePickerController: b512c28220a2b8ac7419f21c491fc8534b7601ac
   DKPhotoGallery: fdfad5125a9fdda9cc57df834d49df790dbb4179
-  file_picker: ce3938a0df3cc1ef404671531facef740d03f920
+  file_picker: 5f42b9d5580e30b57b4863f9d94b448016b702e5
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
-  fluttertoast: 31b00dabfa7fb7bacd9e7dbee580d7a2ff4bf265
+  fluttertoast: 294ad8b4b83f149520f7c13484770323c54df109
   FMDB: 2ce00b547f966261cd18927a3ddb07cb6f3db82a
-  geocoding_ios: a389ea40f6f548de6e63006a2e31bf66ff80769a
-  geolocator_apple: cc556e6844d508c95df1e87e3ea6fa4e58c50401
-  image_picker_ios: 4a8aadfbb6dc30ad5141a2ce3832af9214a705b5
-  integration_test: 13825b8a9334a850581300559b8839134b124670
-  local_auth_ios: c6cf091ded637a88f24f86a8875d8b0f526e2605
-  onesignal_flutter: 86b451a4f1d81cdc7a6f131d7b5bc2e44ae15227
+  geocoding_ios: 86f1c479822f07a2f79f7094f2b753d1e9e20215
+  geolocator_apple: 1d9e8e718b0aee61b8573d2d531eff76d00f383b
+  image_picker_ios: afb77645f1e1060a27edb6793996ff9b42256909
+  integration_test: 2d03ab552da9a1f408709a6acf3d7ca4cb3cb307
+  local_auth_ios: f017d9e3103b51ac3401282b5a57f3dec20e0d8b
+  onesignal_flutter: f0e44788bf2e1e8d1fcb789e4cfb139b220a6631
   OneSignalXCFramework: 0fca311799488cb50419c0b96594aa8df4300115
-  package_info_plus: fd030dabf36271f146f1f3beacd48f564b0f17f7
-  path_provider_foundation: 29f094ae23ebbca9d3d0cec13889cd9060c0e943
+  package_info_plus: 566e1b7a2f3900e4b0020914ad3fc051dcc95596
+  path_provider_foundation: 2a68637f8a62df7f6e790a428d1bdf72cb4e2d59
   SDWebImage: 750adf017a315a280c60fde706ab1e552a3ae4e9
-  shared_preferences_foundation: 5b919d13b803cadd15ed2dc053125c68730e5126
-  sqflite: 31f7eba61e3074736dff8807a9b41581e4f7f15a
+  shared_preferences_foundation: 4e65c567e7877037d328829a522222c938bf308c
+  sqflite: 5b24d06a453c198c13b305ceea4b4286cc07cfe4
   SwiftyGif: 93a1cc87bf3a51916001cf8f3d63835fb64c819f
   Toast: 91b396c56ee72a5790816f40d3a94dd357abc196
-  url_launcher_ios: 08a3dfac5fb39e8759aeb0abbd5d9480f30fc8b4
+  url_launcher_ios: b7f13d9491e07f5230bf3e056ab68678f896980a
 
 PODFILE CHECKSUM: cee3e5ec0d0d4e377209051dd94da5194e5dc013
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

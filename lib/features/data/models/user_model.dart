@@ -27,6 +27,8 @@ class UserModel {
   String? ccdWalletAddress;
   String? ccdWalletBalanceInNgn;
   String? country;
+  String? versionIOS;
+  String? versionAndroid;
 
   UserModel({
     this.id,
@@ -51,6 +53,8 @@ class UserModel {
     this.ccdWalletAddress,
     this.ccdWalletBalanceInNgn,
     this.country,
+    this.versionIOS,
+    this.versionAndroid,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -78,6 +82,8 @@ class UserModel {
         ccdWalletAddress: json["ccd_wallet_address"],
         ccdWalletBalanceInNgn: json["ccdWalletBalanceInNgn"],
         country: json["country"],
+        versionIOS: json["versionIOS"],
+        versionAndroid: json["versionAndroid"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -104,5 +110,7 @@ class UserModel {
         "ccd_wallet_address": ccdWalletAddress,
         "ccdWalletBalanceInNgn": ccdWalletBalanceInNgn,
         "country": country,
+        "versionIOS": versionIOS,
+        "versionAndroid": versionAndroid,
       };
 }

@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 
 class NetworkApi {
+  final baseurl = 'https://seashell-app-5ur6m.ondigitalocean.app/';
   // final baseurl = 'https://starfish-app-4q3vo.ondigitalocean.app';
   // final baseurl = 'https://gonana-test.up.railway.app';
-  final baseurl = 'https://gonana-backend-v2-payment-test.up.railway.app';
+  // final baseurl = 'https://gonana-backend-v2-payment-test.up.railway.app';
+  // final baseurl = 'https://web-production-c9459.up.railway.app';
 
   postData(formData, routeUrl) async {
     var url = Uri.parse('$baseurl/$routeUrl');
@@ -141,6 +143,7 @@ class NetworkApi {
     var url = Uri.parse('$baseurl/$routeUrl');
     var response = await https.get(url, headers: {
       'Content-type': 'application/json',
+      'x-api-key': 'gJN3=m~;0e93X[@y_rcOJ)=t(',
     });
     return response;
   }

@@ -19,6 +19,7 @@ import '../bank_account/bank_account.dart';
 import '../home.dart';
 import '../verification/verification.dart';
 import '../store/store_add_poduct.dart';
+import 'contact_us.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -154,6 +155,36 @@ class _SettingsState extends State<Settings> {
                             ),
                             onTap: () {
                               Get.to(() => const Security());
+                            },
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          child: ListTile(
+                            leading: const Icon(Icons.contact_support_outlined),
+                            tileColor: Colors.white,
+                            title: const Text(
+                              'Contact us',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Feedbacks and complaints',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.arrow_forward_ios),
+                              onPressed: () {
+                                Get.to(() => const ContactUs());
+                              },
+                            ),
+                            onTap: () {
+                              Get.to(() => const ContactUs());
                             },
                           ),
                         ),
