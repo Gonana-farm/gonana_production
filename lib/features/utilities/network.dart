@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 
 class NetworkApi {
-  final baseurl = 'https://seashell-app-5ur6m.ondigitalocean.app/';
+  final baseurl = 'https://seashell-app-5ur6m.ondigitalocean.app';
   // final baseurl = 'https://starfish-app-4q3vo.ondigitalocean.app';
   // final baseurl = 'https://gonana-test.up.railway.app';
   // final baseurl = 'https://gonana-backend-v2-payment-test.up.railway.app';
