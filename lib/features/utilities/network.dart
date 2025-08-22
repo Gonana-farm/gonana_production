@@ -1,8 +1,9 @@
 import 'dart:convert';
-import 'package:http/http.dart' as https;
-import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
+
+import 'package:dio/dio.dart';
+import 'package:http/http.dart' as https;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NetworkApi {
   final baseurl = 'https://seashell-app-5ur6m.ondigitalocean.app';

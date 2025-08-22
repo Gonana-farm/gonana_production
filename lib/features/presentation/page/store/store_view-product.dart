@@ -1,17 +1,15 @@
 import 'dart:ui';
 
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:gonana/features/presentation/widgets/custom_carousel.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/data/models/user_post_model.dart';
 import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:gonana/features/presentation/page/store/store_edit_product.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../../controllers/market/market_controllers.dart';
-import '../../widgets/image_slider_discount.dart';
 import '../../widgets/image_slider_user.dart';
 
 late Datum imageUserModel;
@@ -29,7 +27,7 @@ class StoreViewProducts extends StatefulWidget {
 }
 
 class _StoreViewProductsState extends State<StoreViewProducts> {
-  CarouselController customCarouselController = CarouselController();
+  CustomCarouselController? customCarouselController;
   int activeIndex = 0;
   final cardList = [
     const Card1(),

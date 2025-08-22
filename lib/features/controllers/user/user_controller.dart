@@ -1,16 +1,15 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:get/get.dart' as getx;
-import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import 'package:gonana/features/data/models/user_model.dart';
-import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 import 'package:gonana/features/utilities/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dio/dio.dart';
 
 import '../../presentation/widgets/widgets.dart';
 
@@ -70,10 +69,12 @@ class UserController extends GetxController {
       var responseBody = await NetworkApi()
           .authGetData("${ApiRoute.fetchUserByEmail}/$userEmailAdd");
       print("GOT HERE");
-      // final response = jsonDecode(responseBody.body);
-      userModel.value = userModelFromJson(responseBody.body);
+      final response = jsonDecode(responseBody.body);
+      print(response);
+      userModel.value = UserModel.fromJson(response);
       update();
       log(responseBody.body);
+
       log(" user details gotten ${userModel.value.arbitrumWalletAddress}");
       log(" user details gotten ${userModel.value.ccdWalletAddress}");
       return true;

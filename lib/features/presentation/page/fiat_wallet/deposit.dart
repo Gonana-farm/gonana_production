@@ -1,11 +1,9 @@
 import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 
 import '../../../../consts.dart';
@@ -132,7 +130,7 @@ class _DepositState extends State<Deposit> {
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xff444444))),
                             Text(
-                                "${userController.userModel.value.virtual_account_name}",
+                                "${userController.userModel.value.virtualAccountName}",
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,

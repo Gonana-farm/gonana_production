@@ -11,7 +11,6 @@ class LocalAuth {
       await _auth.canCheckBiometrics || await _auth.isDeviceSupported();
 
   static Future<bool> authenticate() async {
-    // bool biometricsEnabled = await localStorage.getBool("biometricsEnabled");
     try {
       if (!await _canAuthenticate()) return false;
       bool authenticated;

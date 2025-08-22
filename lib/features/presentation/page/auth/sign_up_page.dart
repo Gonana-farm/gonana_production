@@ -1,16 +1,15 @@
-import 'package:csc_picker/csc_picker.dart';
+import 'package:csc_picker_plus/csc_picker_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/presentation/page/auth/emailverification.dart';
 import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
-import 'package:gonana/features/presentation/page/market/cart_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '/features/presentation/widgets/widgets.dart';
 import '../../../controllers/auth/get_details.dart';
 import '../../../controllers/auth/sign_up_controller.dart';
 import '../../../controllers/user/user_controller.dart';
-import '/features/presentation/widgets/widgets.dart';
-import 'number_verification_screen.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -168,7 +167,7 @@ class _SignUpState extends State<SignUp> {
                                               hintText: 'Enter your password'),
                                         ),
                                         const SizedBox(height: 10),
-                                        CSCPicker(
+                                        CSCPickerPlus(
                                           showCities: false,
                                           showStates: false,
                                           dropdownDecoration: BoxDecoration(

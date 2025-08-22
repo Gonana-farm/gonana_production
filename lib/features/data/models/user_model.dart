@@ -18,8 +18,8 @@ class UserModel {
   bool? emailActivated;
   String? virtualAccountNumber;
   String? virtualAccountBankName;
-  String? virtual_account_name;
-  List<dynamic>? address;
+  String? virtualAccountName;
+  List<Address>? address; // Changed to List<Address>
   String? ccdWallet;
   String? arbitrumWallet;
   String? arbitrumWalletBalanceInNgn;
@@ -44,7 +44,7 @@ class UserModel {
     this.emailActivated,
     this.virtualAccountNumber,
     this.virtualAccountBankName,
-    this.virtual_account_name,
+    this.virtualAccountName,
     this.address,
     this.ccdWallet,
     this.arbitrumWallet,
@@ -71,10 +71,12 @@ class UserModel {
         emailActivated: json["email_activated"],
         virtualAccountNumber: json["virtual_account_number"],
         virtualAccountBankName: json["virtual_account_bank_name"],
-        virtual_account_name: json["virtual_account_name"],
+        virtualAccountName: json["virtual_account_name"],
+        // Fixed address parsing
         address: json["address"] == null
             ? []
-            : List<dynamic>.from(json["address"]!.map((x) => x)),
+            : List<Address>.from(
+                json["address"]!.map((x) => Address.fromJson(x))),
         ccdWallet: json["ccd_wallet"],
         arbitrumWallet: json["arbitrum_wallet"],
         arbitrumWalletBalanceInNgn: json["arbitrumWalletBalanceInNgn"],
@@ -100,9 +102,11 @@ class UserModel {
         "email_activated": emailActivated,
         "virtual_account_number": virtualAccountNumber,
         "virtual_account_bank_name": virtualAccountBankName,
-        "virtual_account_name": virtualAccountBankName,
-        "address":
-            address == null ? [] : List<dynamic>.from(address!.map((x) => x)),
+        "virtual_account_name": virtualAccountName,
+        // Fixed address serialization
+        "address": address == null
+            ? []
+            : List<dynamic>.from(address!.map((x) => x.toJson())),
         "ccd_wallet": ccdWallet,
         "arbitrum_wallet": arbitrumWallet,
         "arbitrumWalletBalanceInNgn": arbitrumWalletBalanceInNgn,
@@ -113,4 +117,28 @@ class UserModel {
         "versionIOS": versionIOS,
         "versionAndroid": versionAndroid,
       };
+}
+
+// Address model to handle address objects
+class Address {
+  String? address;
+  int? code;
+
+  Address({
+    this.address,
+    this.code,
+  });
+
+  factory Address.fromJson(Map<String, dynamic> json) => Address(
+        address: json["address"],
+        code: json["code"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "address": address,
+        "code": code,
+      };
+
+  @override
+  String toString() => address ?? '';
 }

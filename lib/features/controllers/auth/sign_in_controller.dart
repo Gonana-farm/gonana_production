@@ -4,15 +4,18 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/data/models/user_model.dart';
-import 'package:gonana/features/utilities/network.dart';
-import 'package:get/get.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
+<<<<<<< Updated upstream
 import 'package:package_info_plus/package_info_plus.dart';
+=======
+import 'package:gonana/features/utilities/network.dart';
+>>>>>>> Stashed changes
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -218,6 +221,7 @@ class SignInController extends GetxController {
         print("Email: $userEmail");
         await userController.fetchUserByEmail();
         print("model email: ${userController.userModel.value.email}");
+        print("email: ${userController.userModel.value.virtualAccountNumber}");
         // SuccessSnackbar.show(context, result['message']);
         // startLogoutTimer(context);
         await Get.to(() => HomePage(navIndex: 0));

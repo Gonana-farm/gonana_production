@@ -1,16 +1,14 @@
 import 'dart:developer';
-import 'dart:io';
 import 'dart:ui';
-import 'package:carousel_slider/carousel_slider.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/controllers/market/market_controllers.dart';
 import 'package:gonana/features/presentation/page/home.dart';
-import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
-import 'package:gonana/features/presentation/page/settings/settings.dart';
 import 'package:gonana/features/presentation/page/store/store_logistics.dart';
+import 'package:gonana/features/presentation/widgets/custom_carousel.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../../../consts.dart';
@@ -27,7 +25,7 @@ class ConfirmScreen extends StatefulWidget {
 
 class _ConfirmScreenState extends State<ConfirmScreen> {
   final taxonomyController = Get.put(TaxonomyController());
-  CarouselController customCarouselController = CarouselController();
+  CustomCarouselController? customCarouselController;
   ProductController productController = Get.put(ProductController());
   int activeIndex = 0;
   bool isLoading = false;
@@ -40,6 +38,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   @override
   void initState() {
     super.initState();
+    customCarouselController = CustomCarouselController();
   }
 
   final cartController = Get.find<CartController>();
@@ -122,21 +121,20 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     width: MediaQuery.of(context).size.width * 1,
                     // height: 342,
                     child: Stack(children: <Widget>[
-                      CarouselSlider.builder(
-                        carouselController: customCarouselController,
-                        itemCount: cardList.length,
-                        options: CarouselOptions(
-                            height: 341,
-                            viewportFraction: 1,
-                            autoPlay: false,
-                            enableInfiniteScroll: false,
-                            onPageChanged: ((index, reason) =>
-                                setState(() => activeIndex = index))),
-                        itemBuilder:
-                            (BuildContext context, int index, int realIndex) {
-                          final cardItem = cardList[index];
-                          return buildItem(cardItem, index);
+                      CustomCarousel(
+                        height: 341,
+                        viewportFraction: 1.0,
+                        autoPlay: false,
+                        enableInfiniteScroll: false,
+                        controller: customCarouselController,
+                        onPageChanged: (index) {
+                          setState(() => activeIndex = index);
                         },
+                        items: cardList.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final cardItem = entry.value;
+                          return buildItem(cardItem, index);
+                        }).toList(),
                       ),
                       Positioned(
                         top: MediaQuery.of(context).size.height * 0.17,
@@ -149,7 +147,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                               children: [
                                 GestureDetector(
                                   onTap: () {
-                                    customCarouselController.previousPage(
+                                    customCarouselController?.previousPage(
                                         duration:
                                             const Duration(milliseconds: 300),
                                         curve: Curves.linear);
@@ -171,7 +169,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                                 ),
                                 GestureDetector(
                                   onTap: () {
-                                    customCarouselController.nextPage(
+                                    customCarouselController?.nextPage(
                                         duration:
                                             const Duration(milliseconds: 300),
                                         curve: Curves.linear);

@@ -77,8 +77,8 @@ class Transaction {
 class Transactions {
   String? sessionId;
   String? type;
-  int? amountSent;
-  int? amountSettled;
+  dynamic? amountSent;
+  dynamic? amountSettled;
   DateTime? time;
   String? id;
   String? narration;
