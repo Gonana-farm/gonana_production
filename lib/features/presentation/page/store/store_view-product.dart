@@ -11,6 +11,7 @@ import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../../controllers/market/market_controllers.dart';
 import '../../widgets/image_slider_user.dart';
+import '../../../../core/widgets/cached_image.dart';
 
 late Datum imageUserModel;
 late Datum usrPostModel;
@@ -594,8 +595,8 @@ class Card1 extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4.59),
-      child: Image.network(
-        imageUserModel!.images![0],
+      child: CachedImage(
+        imageUrl: imageUserModel!.images![0],
         fit: BoxFit.cover,
       ),
     );
@@ -610,9 +611,8 @@ class Card2 extends StatelessWidget {
     return ClipRRect(
         borderRadius: BorderRadius.circular(4.59),
         child: imageUserModel!.images![1] == null
-            ? Image.network(
-                imageUserModel!.images![1], // height: 341,
-                // width: 341,
+            ? CachedImage(
+                imageUrl: imageUserModel!.images![1],
                 fit: BoxFit.fill,
               )
             : Container());
@@ -626,8 +626,8 @@ class Card3 extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4.59),
-      child: Image.network(
-        imageUserModel!.images![2],
+      child: CachedImage(
+        imageUrl: imageUserModel!.images![2],
         height: 341,
         width: 341,
         fit: BoxFit.fill,

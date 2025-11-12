@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 
 import '../../controllers/post/post_controllers.dart';
 import '../page/feeds/share_post_bottomsheet.dart';
@@ -21,10 +22,10 @@ class _PostsContainerState extends State<PostsContainer> {
   String placeholderAssetName = 'assets/images/gonanas_profile.png';
   Widget getImageWidget(String imageUrl) {
     if (imageUrl.isNotEmpty && Uri.parse(imageUrl).isAbsolute) {
-      return FadeInImage(
-        placeholder: AssetImage(placeholderAssetName),
-        image: NetworkImage(imageUrl),
+      return CachedImage(
+        imageUrl: imageUrl,
         fit: BoxFit.cover,
+        placeholder: Image.asset(placeholderAssetName),
       );
     } else {
       return Image.asset(placeholderAssetName);

@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../controllers/geolocator/geoservices.dart';
 import '../../../controllers/market/market_controllers.dart';
 import '../store/store_add_poduct.dart';
+import '../../../../core/widgets/cached_image.dart';
 import '../store/store_logistics.dart';
 import '../store/store_view-product.dart';
 
@@ -223,20 +224,9 @@ class _StoreState extends State<Store> {
                                                                   .data![index]
                                                                   .images! !=
                                                               null
-                                                      ? Image.network(
-                                                          "${marketController.userMarketModel!.data![index].images![0]}",
-                                                          errorBuilder:
-                                                              (BuildContext
-                                                                      context,
-                                                                  Object error,
-                                                                  StackTrace?
-                                                                      stackTrace) {
-                                                            // Handle the error, log it, or show a placeholder image.
-                                                            return Center(
-                                                                child: const Icon(
-                                                                    Icons
-                                                                        .error));
-                                                          },
+                                                      ? CachedImage(
+                                                          imageUrl: marketController.userMarketModel!.data![index].images![0],
+                                                          fit: BoxFit.cover,
                                                         )
                                                       : Container()),
                                               Flexible(

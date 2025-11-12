@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gonana/features/data/models/post_model.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 
 import '../../../../../consts.dart';
 
@@ -35,8 +36,8 @@ class _ImageSliderState extends State<ImageSlider> {
                   ),
                   child:
                       widget.imageProductModel!.product!.images![index] != null
-                          ? Image.network(
-                              widget.imageProductModel!.product!.images![index],
+                          ? CachedImage(
+                              imageUrl: widget.imageProductModel!.product!.images![index],
                               fit: BoxFit.cover,
                             )
                           : Image.asset("assets/images/female_farmer.png"));

@@ -6,6 +6,7 @@ import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/presentation/page/market/product_checkout.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:gonana/consts.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 
 import 'cart_page.dart';
 
@@ -208,13 +209,11 @@ class _AddressCourierState extends State<AddressCourier> {
                                                                           .w600),
                                                             ),
                                                             secondary:
-                                                                Image.network(
-                                                                    courierItem
-                                                                        .pinImage,
+                                                                CachedImage(
+                                                                    imageUrl: courierItem.pinImage,
                                                                     height: 38,
                                                                     width: 38,
-                                                                    fit: BoxFit
-                                                                        .contain),
+                                                                    fit: BoxFit.contain),
                                                             onChanged: (value) {
                                                               log("tapped");
                                                               setState(() {
@@ -338,7 +337,8 @@ class _CourierWidgetState extends State<CourierWidget> {
               widget.title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            secondary: Image.network(widget.imageUrl,
+            secondary: CachedImage(
+                imageUrl: widget.imageUrl,
                 height: 38, width: 38, fit: BoxFit.contain),
             onChanged: (value) {
               log("tapped");

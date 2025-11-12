@@ -88,8 +88,8 @@ class UserController extends GetxController {
     try {
       var responseBody =
           await NetworkApi().authGetData("${ApiRoute.fetchUserById}/$userId");
-      userModel.value = userModelFromJson(responseBody);
-      log("user profile || $responseBody");
+      userModel.value = userModelFromJson(responseBody.body);
+      log("user profile || ${responseBody.body}");
       return true;
     } catch (e) {
       print(e);

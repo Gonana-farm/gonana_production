@@ -72,12 +72,12 @@ class PostController extends GetxController {
     try {
       var res = await NetworkApi()
           .dioPost(formData: formData, routeUrl: ApiRoute.createPost);
-      final result = jsonDecode(res.data);
+      final result = jsonDecode(res.body);
       log('MarketResult => $result');
       // log(res);
 
       return true;
-    } on DioException catch (e, s) {
+    } catch (e, s) {
       log('e=>$e');
       log('s=.>$s');
       return false;
@@ -197,8 +197,8 @@ class PostController extends GetxController {
       var responseBody =
           await NetworkApi().authGetData("${ApiRoute.getPostItem}/$postItem");
       final response = jsonDecode(responseBody.body);
-      getPostModel = getPostModelFromJson(responseBody);
-      print("post || $responseBody");
+      getPostModel = getPostModelFromJson(responseBody.body);
+      print("post || ${responseBody.body}");
       return true;
     } catch (e) {
       print(e);
@@ -218,8 +218,8 @@ class PostController extends GetxController {
       };
       var responseBody =
           await NetworkApi().putData(data, "${ApiRoute.updatePost}/$postItem");
-      var response = jsonDecode(responseBody);
-      log("post updated || $responseBody");
+      var response = jsonDecode(responseBody.body);
+      log("post updated || ${responseBody.body}");
       return true;
     } catch (e) {
       print(e);

@@ -1,31 +1,27 @@
-import 'dart:convert';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/widgets/debounced_search.dart';
 import 'package:gonana/features/controllers/auth/notification_controller.dart';
 import 'package:gonana/features/controllers/fiat_wallet/transaction_controller.dart';
 import 'package:gonana/features/controllers/market/market_controllers.dart';
 import 'package:gonana/features/presentation/page/market/hot_deals_item.dart';
 import 'package:gonana/features/presentation/page/market/orders.dart';
 import 'package:gonana/features/presentation/page/market/searchedProducts.dart';
-import 'package:gonana/features/presentation/page/messages/message.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../consts.dart';
+import '../../../../core/widgets/cached_image.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../../services/push_notifier.dart';
-import '../../../../services/session_listener.dart';
 import '../../../controllers/auth/get_details.dart';
 import '../../../controllers/auth/sign_in_controller.dart';
 import '../../../controllers/order/order_controller.dart';
 import '../../../controllers/post/post_controllers.dart';
 import '../../../controllers/user/user_controller.dart';
 import '../../../data/models/post_model.dart';
-import '../../../utilities/network.dart';
-import '../../widgets/search_page.dart';
 import '../../widgets/warning_widget.dart';
 import '../notification/notification.dart';
 import 'buy_now.dart';
@@ -62,6 +58,8 @@ class _MarketPageState extends State<MarketPage> {
   int page = 0;
   PostModel? marketModel;
   bool loading = false;
+  bool _hasInitialized = false; // Flag to track if initial load has been done
+
   getMoreData() async {
     setState(() {
       loading = true;
@@ -78,9 +76,7 @@ class _MarketPageState extends State<MarketPage> {
     setStage();
     getBVNStatus();
     fetchData = detailsController.getUserDetails();
-    transactionController.fetchTransactions();
-    orderController.getOrders();
-    notificationController.fetchNotification();
+    _initializeData();
     scrollController.addListener(() {
       if (scrollController.position.pixels ==
           scrollController.position.maxScrollExtent) {
@@ -88,6 +84,51 @@ class _MarketPageState extends State<MarketPage> {
       }
     });
     PushNotifier().updatePlayerId();
+  }
+
+  void _initializeData() {
+    // Only fetch if data doesn't exist or hasn't been initialized
+    final hasProducts = marketController.marketModel.value.data != null &&
+        marketController.marketModel.value.data!.isNotEmpty;
+    final hasOrders = orderController.getOrderModel.value.data != null &&
+        orderController.getOrderModel.value.data!.isNotEmpty;
+    final hasNotifications =
+        notificationController.notificationModel.value.data != null &&
+            notificationController.notificationModel.value.data!.isNotEmpty;
+
+    // Load from cache first (fast), then refresh in background
+    // Only fetch if data doesn't exist
+    if (!hasProducts) {
+      marketController.fetchProduct(forceRefresh: false);
+    }
+
+    transactionController.fetchTransactions();
+
+    if (!hasOrders) {
+      orderController.getOrders(forceRefresh: false);
+    }
+
+    if (!hasNotifications) {
+      notificationController.fetchNotification(forceRefresh: false);
+    }
+
+    // Refresh in background after initial load (only if not already initialized)
+    if (!_hasInitialized) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        marketController.fetchProduct(forceRefresh: true);
+        orderController.getOrders(forceRefresh: true);
+        notificationController.fetchNotification(forceRefresh: true);
+      });
+      _hasInitialized = true;
+    }
+
+    // Initialize unopened counts
+    notificationController.getUnopenedCount().then((count) {
+      notificationController.unopenedCount.value = count;
+    });
+    orderController.getUnopenedCount().then((count) {
+      orderController.unopenedCount.value = count;
+    });
   }
 
   setStage() async {
@@ -165,7 +206,9 @@ class _MarketPageState extends State<MarketPage> {
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               GestureDetector(
-                                onTap: () {
+                                onTap: () async {
+                                  await notificationController
+                                      .markAllAsOpened();
                                   Get.to(() => const Notifications());
                                 },
                                 child: Stack(
@@ -192,16 +235,14 @@ class _MarketPageState extends State<MarketPage> {
                                           padding: const EdgeInsets.all(3.0),
                                           child: Center(
                                             child: Obx(() {
-                                              final notifications =
+                                              final count =
                                                   notificationController
-                                                          .notificationModel
-                                                          ?.value
-                                                          ?.data ??
-                                                      [];
-                                              final totalLength =
-                                                  notifications.length;
+                                                      .unopenedCount.value;
+                                              if (count == 0) {
+                                                return const SizedBox.shrink();
+                                              }
                                               return Text(
-                                                '$totalLength',
+                                                '$count',
                                                 style: TextStyle(
                                                   color: primaryColor,
                                                 ),
@@ -216,7 +257,8 @@ class _MarketPageState extends State<MarketPage> {
                               ),
                               sizeHor(10),
                               GestureDetector(
-                                onTap: () {
+                                onTap: () async {
+                                  await orderController.markAllAsOpened();
                                   Get.to(() => const Orders());
                                 },
                                 child: Stack(
@@ -239,22 +281,13 @@ class _MarketPageState extends State<MarketPage> {
                                           padding: const EdgeInsets.all(3.0),
                                           child: Center(
                                             child: Obx(() {
-                                              final orders = orderController
-                                                      .getOrderModel
-                                                      ?.value
-                                                      ?.data ??
-                                                  [];
-                                              final outgoingOrders =
-                                                  orderController
-                                                          .getOutGoingOrderModel
-                                                          ?.value
-                                                          ?.data ??
-                                                      [];
-                                              final totalLength =
-                                                  orders.length +
-                                                      outgoingOrders.length;
+                                              final count = orderController
+                                                  .unopenedCount.value;
+                                              if (count == 0) {
+                                                return const SizedBox.shrink();
+                                              }
                                               return Text(
-                                                '$totalLength',
+                                                '$count',
                                                 style: TextStyle(
                                                   color: primaryColor,
                                                 ),
@@ -268,77 +301,37 @@ class _MarketPageState extends State<MarketPage> {
                                 ),
                               ),
                               sizeHor(10),
-                              GestureDetector(
-                                onTap: () {
-                                  Get.to(() => CartPage());
-                                },
-                                child: Stack(
-                                  children: [
-                                    SvgPicture.asset(
-                                        height: 40,
-                                        width: 40,
-                                        "assets/svgs/cart.svg"),
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              return Text(
-                                                cartController
-                                                            .cartModel!
-                                                            .value
-                                                            .products!
-                                                            .isNotEmpty ||
-                                                        cartController
-                                                                .cartModel! ==
-                                                            null
-                                                    ? "${cartController.cartModel!.value.products!.length}"
-                                                    : "",
-                                                style: const TextStyle(
-                                                  color: primaryColor,
-                                                ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              CartBadgeIcon(
+                                onTap: () => Get.to(() => CartPage()),
                               )
                             ],
                           ),
                         ),
                         sizeVer(15.0),
-                        SearchWidget(
+                        DebouncedSearchWidget(
                           controller: searchController,
-                          onChanged: (String sumn) async {
-                            var search = await marketController
-                                .searchProduct(searchController.text);
+                          onSearch: (String query) async {
+                            if (query.trim().isEmpty) return;
+
+                            var search =
+                                await marketController.searchProduct(query);
                             if (search.isNotEmpty) {
                               Get.to(
-                                  () => AllSearchedProducts(
-                                        searchResults: search,
-                                      ),
-                                  arguments: {
-                                    "searchData": search,
-                                    "searchQuery": searchController.text
-                                  });
+                                () => AllSearchedProducts(
+                                  searchResults: search,
+                                ),
+                                arguments: {
+                                  "searchData": search,
+                                  "searchQuery": query
+                                },
+                              );
                               searchController.clear();
                             } else {
                               ErrorSnackbar.show(context,
                                   "Sorry, no product matching your search");
                             }
                           },
+                          hintText: "type here to search",
                         ),
                         sizeVer(10.0),
                         marketController.discountMarketModel?.data!.length == 0
@@ -595,18 +588,11 @@ class _HotDealsCardState extends State<HotDealsCard> {
                               null &&
                           marketController.discountMarketModel!
                               .data![widget.index].images!.isNotEmpty)
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.network(
-                            marketController.discountMarketModel!
-                                .data![widget.index].images![0],
-                            fit: BoxFit.cover,
-                            errorBuilder: (BuildContext context, Object error,
-                                StackTrace? stackTrace) {
-                              // Handle the error, log it, or show a placeholder image.
-                              return Center(child: const Icon(Icons.error));
-                            },
-                          ),
+                      ? CachedImage(
+                          imageUrl: marketController.discountMarketModel!
+                              .data![widget.index].images![0],
+                          fit: BoxFit.cover,
+                          borderRadius: 10,
                         )
                       : Container(), // Handle the case where data is empty or images are missing
                 ),
@@ -737,14 +723,13 @@ class _BuyNowCardState extends State<BuyNowCard> {
                               null &&
                           marketController.marketModel.value.data![widget.index]
                               .product!.images!.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.network(
-                            width: 115,
-                            height: 103,
-                            "${marketController.marketModel.value.data![widget.index].product!.images![0]}",
-                            fit: BoxFit.cover,
-                          ),
+                      ? CachedImage(
+                          imageUrl: marketController.marketModel.value
+                              .data![widget.index].product!.images![0],
+                          width: 115,
+                          height: 103,
+                          fit: BoxFit.cover,
+                          borderRadius: 10,
                         )
                       : Container(),
                 ),

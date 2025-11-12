@@ -7,6 +7,8 @@ import 'package:gonana/features/data/models/post_model_id.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../consts.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
+import '../../../../core/widgets/cached_image.dart';
 import '../../../../main.dart';
 import '../../../controllers/cart/cart_controller.dart';
 import '../../../controllers/market/market_controllers.dart';
@@ -59,52 +61,8 @@ class _UserStoreState extends State<UserStore> {
                             //   height: 30,
                             // ),
                             // sizeHor(20.0),
-                            GestureDetector(
-                              onTap: () {
-                                Get.to(() => CartPage());
-                              },
-                              child: Stack(
-                                children: [
-                                  SvgPicture.asset(
-                                      height: 40,
-                                      width: 40,
-                                      "assets/svgs/cart.svg"),
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Container(
-                                      // width: 15,
-                                      // height: 15,
-                                      decoration: BoxDecoration(
-                                        color: Colors.red[500],
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(3.0),
-                                        child: Center(
-                                          child: Obx(() {
-                                            return Text(
-                                              cartController
-                                                          .cartModel!
-                                                          .value
-                                                          .products!
-                                                          .isNotEmpty ||
-                                                      cartController
-                                                              .cartModel! ==
-                                                          null
-                                                  ? "${cartController.cartModel!.value.products!.length}"
-                                                  : "",
-                                              style: const TextStyle(
-                                                color: primaryColor,
-                                              ),
-                                            );
-                                          }),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            CartBadgeIcon(
+                              onTap: () => Get.to(() => CartPage()),
                             )
                           ],
                         ),
@@ -253,11 +211,9 @@ class _HotDealsCardState extends State<HotDealsCard> {
                                   .product!.images !=
                               null &&
                           postController.idPostModel!.data!.isNotEmpty
-                      ? ClipRRect(
-                          child: Image.network(
-                            widget.productId.images![0],
-                            fit: BoxFit.cover,
-                          ),
+                      ? CachedImage(
+                          imageUrl: widget.productId.images![0],
+                          fit: BoxFit.cover,
                         )
                       : Container(),
                 ),
@@ -349,8 +305,9 @@ class _HotDealsCardState extends State<HotDealsCard> {
                       child: ElevatedButton(
                         onPressed: () async {
                           bool created = false;
-                          created = await cartController.addToCart(
-                              widget.productId.id, context);
+                          // Use productId field (the 'id' from API) not id (_id)
+                          final productId = widget.productId.productId ?? widget.productId.id;
+                          created = await cartController.addToCart(productId, context);
                           if (created) {
                             await cartController.fetchCart();
                             SuccessSnackbar.show(context, "Item added to cart");

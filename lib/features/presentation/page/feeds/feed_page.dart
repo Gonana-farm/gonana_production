@@ -14,6 +14,8 @@ import 'package:gonana/features/presentation/page/market/cart_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:uni_links/uni_links.dart';
 import '../../../../consts.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
+import '../../../../core/widgets/cached_image.dart';
 import '../../../controllers/cart/cart_controller.dart';
 import '../../../controllers/user/user_controller.dart';
 import '../../widgets/warning_widget.dart';
@@ -54,10 +56,10 @@ class _FeedsPageState extends State<FeedsPage> {
   Widget getImageWidget(String imageUrl) {
     try {
       if (imageUrl.isNotEmpty && Uri.parse(imageUrl).isAbsolute) {
-        return FadeInImage(
-          placeholder: AssetImage(placeholderAssetName),
-          image: NetworkImage(imageUrl),
+        return CachedImage(
+          imageUrl: imageUrl,
           fit: BoxFit.cover,
+          placeholder: Image.asset(placeholderAssetName),
         );
       } else {
         return Image.asset(placeholderAssetName);
@@ -164,13 +166,12 @@ class _FeedsPageState extends State<FeedsPage> {
                                         height: 50,
                                         width: 50,
                                         child: ClipOval(
-                                          child: FadeInImage(
+                                          child: CachedImage(
+                                            imageUrl: userController.userModel.value.profilePhoto,
                                             fit: BoxFit.cover,
-                                            image: NetworkImage(
-                                              "${userController.userModel.value.profilePhoto}",
-                                            ),
-                                            placeholder: const AssetImage(
-                                              "assets/images/gonanas_profile.png",
+                                            borderRadius: 25,
+                                            placeholder: const Image(
+                                              image: AssetImage("assets/images/gonanas_profile.png"),
                                             ),
                                           ),
                                         ),
@@ -207,45 +208,8 @@ class _FeedsPageState extends State<FeedsPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              Get.to(() => const CartPage());
-                            },
-                            child: Stack(
-                              children: [
-                                SvgPicture.asset(
-                                    height: 40,
-                                    width: 40,
-                                    "assets/svgs/cart.svg"),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    width: 15,
-                                    height: 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[500],
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Obx(() {
-                                        return Text(
-                                          cartController.cartModel!.value
-                                                      .products!.isNotEmpty ||
-                                                  cartController.cartModel! ==
-                                                      null
-                                              ? "${cartController.cartModel!.value.products!.length}"
-                                              : "",
-                                          style: const TextStyle(
-                                            color: primaryColor,
-                                          ),
-                                        );
-                                      }),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          CartBadgeIcon(
+                            onTap: () => Get.to(() => const CartPage()),
                           )
                         ],
                       ),
@@ -369,21 +333,16 @@ class _FeedsPageState extends State<FeedsPage> {
                                                                 height: 30,
                                                                 width: 30,
                                                                 child: ClipOval(
-                                                                  child:
-                                                                      FadeInImage(
-                                                                    fit: BoxFit
-                                                                        .cover,
-                                                                    image:
-                                                                        NetworkImage(
-                                                                      postController
-                                                                              .postModel!
-                                                                              .data?[index]
-                                                                              ?.ownerPhoto ??
-                                                                          '',
+                                                                  child: CachedImage(
+                                                                    imageUrl: postController
+                                                                        .postModel!
+                                                                        .data?[index]
+                                                                        ?.ownerPhoto,
+                                                                    fit: BoxFit.cover,
+                                                                    borderRadius: 25,
+                                                                    placeholder: const Image(
+                                                                      image: AssetImage("assets/images/gonanas_profile.png"),
                                                                     ),
-                                                                    placeholder:
-                                                                        const AssetImage(
-                                                                            "assets/images/gonanas_profile.png"),
                                                                   ),
                                                                 ),
                                                               ),
@@ -452,24 +411,14 @@ class _FeedsPageState extends State<FeedsPage> {
                                                                     .product!
                                                                     .images!
                                                                     .isNotEmpty
-                                                                ? Image.network(
-                                                                    postController
+                                                                ? CachedImage(
+                                                                    imageUrl: postController
                                                                         .postModel!
                                                                         .data![
                                                                             index]
                                                                         .product!
                                                                         .images![0],
-                                                                    errorBuilder: (BuildContext
-                                                                            context,
-                                                                        Object
-                                                                            error,
-                                                                        StackTrace?
-                                                                            stackTrace) {
-                                                                      // Handle the error, log it, or show a placeholder image.
-                                                                      return Center(
-                                                                          child:
-                                                                              const Icon(Icons.error));
-                                                                    },
+                                                                    fit: BoxFit.cover,
                                                                   )
                                                                 : Container()),
                                                     sizeVer(5),
@@ -957,13 +906,12 @@ class _FeedsPageState extends State<FeedsPage> {
                                             height: 25,
                                             width: 25,
                                             child: ClipOval(
-                                                child: FadeInImage(
+                                                child: CachedImage(
+                                              imageUrl: postController.commentModel!.comments![index].image,
                                               fit: BoxFit.cover,
-                                              image: NetworkImage(
-                                                "${postController.commentModel!.comments![index].image}",
-                                              ),
-                                              placeholder: const AssetImage(
-                                                "assets/images/gonanas_profile.png",
+                                              borderRadius: 12.5,
+                                              placeholder: const Image(
+                                                image: AssetImage("assets/images/gonanas_profile.png"),
                                               ),
                                             )),
                                           )

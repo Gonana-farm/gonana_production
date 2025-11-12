@@ -59,29 +59,6 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  // StreamSubscription? _sub;
-  //
-  // Future<void> initUniLinks() async {
-  //   // ... check initialLink
-  //
-  //   // Attach a listener to the stream
-  //   _sub = linkStream.listen((String? link) {
-  //     // Parse the link and warn the user, if it is not correct
-  //     if (link != null) {
-  //       print("Listener is working");
-  //       var uri = Uri.parse(link);
-  //       if (uri.queryParameters['id'] != null) {
-  //         print(uri.queryParameters['id'].toString());
-  //         Navigator.of(context).push(
-  //             MaterialPageRoute(builder: (context) => HomePage(navIndex: 2)));
-  //       }
-  //     }
-  //   }, onError: (err) {
-  //     // Handle exception by warning the user their action did not succeed
-  //   });
-  //
-  //   // NOTE: Don't forget to call _sub.cancel() in dispose()
-  // }
 
   int? registrationStage;
   setStage() async {
@@ -152,30 +129,7 @@ class _MyAppState extends State<MyApp> {
                   // )),
                 ),
               ))
-          :
-          // Show a loading indicator while waiting
-          // } else if (snapshot.hasError) {
-          //   return Text('Error: ${snapshot.error}');
-          // } else if (!snapshot.data!) {
-          //   return Container(
-          //     color: Colors.white,
-          //     child: const Center(
-          //       child: Padding(
-          //         padding: EdgeInsets.all(10.0),
-          //         child: Text(
-          //           'No network connection. Please check your internet connection.',
-          //           textAlign: TextAlign.center,
-          //           style: TextStyle(
-          //               color: Colors.black,
-          //               fontSize: 20,
-          //               fontWeight: FontWeight.w700),
-          //         ),
-          //       ),
-          //     ),
-          //   );
-          // } else {
-
-          GetMaterialApp(
+          : GetMaterialApp(
               debugShowCheckedModeBanner: false,
               home: token != null && registrationStage == 5
                   ? UpgradeAlert(child: const Login())
@@ -189,13 +143,7 @@ class _MyAppState extends State<MyApp> {
                               : token != null && registrationStage == 1
                                   ? const SignUp()
                                   : const Splash1(),
-              // home: Splash(),
             ),
     );
-    // }
-    // },
-    // ),
-    // ),
-    // );
   }
 }

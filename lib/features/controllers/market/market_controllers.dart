@@ -24,10 +24,15 @@ import '../../utilities/api_routes.dart';
 import 'package:dio/dio.dart';
 
 import '../../utilities/network.dart';
+import 'package:gonana/core/base/base_controller.dart';
+import 'package:gonana/core/services/cache_service.dart';
 // import 'package:cloudinary_flutter/cloudinary_context.dart';
 // import 'package:cloudinary_dart/cloudinary.dart';
 
-class ProductController extends GetxController {
+class ProductController extends BaseController {
+  final _cacheService = CacheService();
+  static const String _cacheKeyProducts = 'products_data';
+  static const String _cacheKeyDiscounted = 'discounted_products_data';
   final userController = Get.put(UserController());
   String postItem = "";
 
@@ -208,7 +213,7 @@ class ProductController extends GetxController {
       var res = await NetworkApi()
           .dioPost(formData: formData, routeUrl: ApiRoute.createPost);
       print("here");
-      final result = jsonDecode(res.data);
+      final result = jsonDecode(res.body);
       log('MarketResult => $result');
       // log(res);
       if (res.statusCode == 201) {
@@ -232,20 +237,27 @@ class ProductController extends GetxController {
   int productLimit = 15;
   int discountedLimit = 15;
   int productPage = 1;
-  Future<bool> fetchProduct() async {
+  Future<bool> fetchProduct({bool forceRefresh = false}) async {
     productPage = 1;
     try {
-      var responseBody = await NetworkApi().authGetData(
-          "api/catalog/posts?page=$productPage&limit=$productLimit&type=product");
-      final response = jsonDecode(responseBody.body);
-      //marketModel = marketModelFromJson(responseBody);
-      // log("products abeg $response");
-      marketModel.value = PostModel.postModelFromJson(responseBody.body);
-      print("product printing ${marketModel.value.data}");
-      // log("response: $response");
-      log("Buy now ${marketModel!.value.data![0].product!.usd_price}");
-      // log("MarketProcuts: [$response]");
-      return true;
+      // Check cache first if not forcing refresh
+      if (!forceRefresh) {
+        final cachedData = await _cacheService.getCache(_cacheKeyProducts);
+        if (cachedData != null) {
+          try {
+            marketModel.value = PostModel.postModelFromJson(jsonEncode(cachedData));
+            log("Products loaded from cache");
+            // Refresh in background
+            _fetchProductFromApi();
+            return true;
+          } catch (e) {
+            log('Error parsing cached products: $e');
+          }
+        }
+      }
+
+      // Fetch from API
+      return await _fetchProductFromApi();
     } catch (e, s) {
       log("fetchProdducts: $e");
       log("fetcProductStack: $s");
@@ -253,27 +265,68 @@ class ProductController extends GetxController {
     }
   }
 
-  Future<List<SearchProduct>> searchProduct(String product) async {
+  Future<bool> _fetchProductFromApi() async {
     try {
+      setLoading(true);
+      var responseBody = await NetworkApi().authGetData(
+          "api/catalog/posts?page=$productPage&limit=$productLimit&type=product");
+      final response = jsonDecode(responseBody.body);
+      
+      if (responseBody.statusCode == 200) {
+        marketModel.value = PostModel.postModelFromJson(responseBody.body);
+        
+        // Save to cache
+        await _cacheService.saveCache(_cacheKeyProducts, response);
+        
+        setLoading(false);
+        log("Products fetched from API");
+        return true;
+      } else {
+        setLoading(false);
+        return false;
+      }
+    } catch (e, s) {
+      log("fetchProdducts: $e");
+      log("fetcProductStack: $s");
+      setLoading(false);
+      return false;
+    }
+  }
+
+  Future<List<SearchProduct>> searchProduct(String product) async {
+    if (product.trim().isEmpty) {
+      clearList();
+      return [];
+    }
+    
+    try {
+      setLoading(true);
       var res = await NetworkApi()
           .authGetData('api/catalog/posts?type=product&title=$product');
       var response = jsonDecode(res.body);
       log('SearchResponse: $response');
+      
       if (res.statusCode == 200) {
-        var data = List<Map<String, dynamic>>.from(response["data"]);
+        var data = List<Map<String, dynamic>>.from(response["data"] ?? []);
         List<SearchProduct> list =
             data.map((e) => SearchProduct().fromJson(e)).toList();
+        
+        // Clear previous results and add new ones
+        sProducts.value.clear();
         sProducts.value.addAll(list);
-        log("LIST: $list");
+        
+        setLoading(false);
         update();
         return list;
       } else {
+        setLoading(false);
         log('SearchedProductError');
         return [];
       }
     } catch (e, s) {
       log('SearchedProductError: $e');
       log('SearchedProductStack; $s');
+      setLoading(false);
       return [];
     }
   }
@@ -406,25 +459,65 @@ class ProductController extends GetxController {
 
   DiscountedModel.DiscountedProductModel? discountMarketModel;
   int discountedProductPage = 1;
-  Future<bool> fetchDiscountedProducts() async {
+  Future<bool> fetchDiscountedProducts({bool forceRefresh = false}) async {
     discountedProductPage = 1;
     try {
+      // Check cache first if not forcing refresh
+      if (!forceRefresh) {
+        final cachedData = await _cacheService.getCache(_cacheKeyDiscounted);
+        if (cachedData != null) {
+          try {
+            discountMarketModel =
+                DiscountedModel.discountedProductModelFromJson(jsonEncode(cachedData));
+            log("Discounted products loaded from cache");
+            // Refresh in background
+            _fetchDiscountedProductsFromApi();
+            return true;
+          } catch (e) {
+            log('Error parsing cached discounted products: $e');
+          }
+        }
+      }
+
+      // Fetch from API
+      return await _fetchDiscountedProductsFromApi();
+    } catch (e, s) {
+      print(e);
+      print(s);
+      return false;
+    }
+  }
+
+  Future<bool> _fetchDiscountedProductsFromApi() async {
+    try {
+      setLoading(true);
       var responseBody = await NetworkApi().authGetData(
           "api/catalog/posts/discounted-products?page=$discountedProductPage&limit=$discountedLimit");
       if (responseBody == null) {
         print("API response is null");
+        setLoading(false);
         return false;
       }
       final response = jsonDecode(responseBody.body);
-      //marketModel = marketModelFromJson(responseBody);
-      discountMarketModel =
-          DiscountedModel.discountedProductModelFromJson(responseBody.body);
-      // print(discountMarketModel);
-      log("Discountproducts || ${discountMarketModel!.data![0].usd_price}");
-      return true;
+      
+      if (responseBody.statusCode == 200) {
+        discountMarketModel =
+            DiscountedModel.discountedProductModelFromJson(responseBody.body);
+        
+        // Save to cache
+        await _cacheService.saveCache(_cacheKeyDiscounted, response);
+        
+        setLoading(false);
+        log("Discounted products fetched from API");
+        return true;
+      } else {
+        setLoading(false);
+        return false;
+      }
     } catch (e, s) {
       print(e);
       print(s);
+      setLoading(false);
       return false;
     }
   }

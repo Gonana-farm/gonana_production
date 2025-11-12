@@ -1,12 +1,9 @@
 import 'dart:developer';
 import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
 import "package:flutter/material.dart";
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/presentation/page/home.dart';
@@ -17,7 +14,7 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../controllers/auth/passcode_controller.dart';
 import '../../widgets/numpad.dart';
-import '../settings/settiings_profile.dart';
+import '../feeds/user_store.dart';
 import 'cart_page.dart';
 
 class ProductCheckout extends StatefulWidget {

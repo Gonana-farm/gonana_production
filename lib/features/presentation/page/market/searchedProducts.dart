@@ -1,11 +1,18 @@
 import "package:flutter/material.dart";
-import "dart:developer";
 import 'package:get/get.dart';
 import "package:gonana/consts.dart";
+import "package:gonana/core/widgets/cached_image.dart";
+import "package:gonana/core/widgets/empty_state.dart";
+import "package:gonana/core/widgets/loading_button.dart";
+import "package:gonana/features/controllers/cart/cart_controller.dart";
 import "package:gonana/features/controllers/market/market_controllers.dart";
 import "package:gonana/features/data/models/searched_model.dart";
-import "package:gonana/features/presentation/page/market/cart_page.dart";
+import "package:gonana/features/data/models/post_model.dart" as PostModel;
 import "package:gonana/features/presentation/widgets/widgets.dart";
+import "package:google_fonts/google_fonts.dart";
+
+import "../feeds/user_store.dart";
+import "buy_now.dart";
 
 class AllSearchedProducts extends StatefulWidget {
   final List<SearchProduct> searchResults;
@@ -16,24 +23,14 @@ class AllSearchedProducts extends StatefulWidget {
 }
 
 class _AllSearchedProductsState extends State<AllSearchedProducts> {
-  ProductController marketController = Get.put(ProductController());
-  late Future<bool> fetchData;
-
-  @override
-  void initState() {
-    super.initState();
-    final sResults = Get.arguments;
-    //var list = searchResults["searchData"];
-    String searchQuery = sResults["searchQuery"];
-    //fetchData = marketController.searchProduct(searchQuery);
-  }
+  ProductController marketController = Get.find<ProductController>();
+  final CartController cartController = Get.find<CartController>();
 
   @override
   Widget build(BuildContext context) {
-    final searchResults = Get.arguments;
-    String searchQuery = searchResults["searchQuery"];
-
-    double sHeight = MediaQuery.of(context).size.height;
+    final arguments = Get.arguments ?? {};
+    final String searchQuery = arguments["searchQuery"] ?? "";
+    final List<SearchProduct> searchResults = widget.searchResults;
 
     return Scaffold(
         backgroundColor: const Color(0xffF1F1F1),
@@ -41,277 +38,262 @@ class _AllSearchedProductsState extends State<AllSearchedProducts> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              color: Colors.black,
+          icon: const Icon(Icons.arrow_back, color: Color(0xff292D32)),
               onPressed: () {
                 Get.back();
                 marketController.clearList();
               },
-            )),
+        ),
+        title: Text(
+          'Search Results',
+          style: GoogleFonts.montserrat(
+            color: const Color(0xff292D32),
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
         body: SafeArea(
-            child: ListView(children: [
-          Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 15.0, vertical: 15.0),
-              child: Column(
+        child: searchResults.isEmpty
+            ? EmptySearchState()
+            : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Results for: $searchQuery",
-                        style: const TextStyle(
-                            fontSize: 25.0,
-                            fontWeight: FontWeight.bold,
-                            color: secondaryColor)),
-                    SizedBox(
-                        height: sHeight * 0.8,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 16.0),
+                    child: Text(
+                      "Results for: \"$searchQuery\"",
+                      style: GoogleFonts.montserrat(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: darkGreyColor,
+                      ),
+                    ),
+                  ),
+                  Expanded(
                         child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                             itemCount: searchResults.length,
-                            shrinkWrap: true,
                             itemBuilder: (context, index) {
-                              // var sProducts = marketController.sProducts[index];
-                              log("no, of widgets: ${marketController.sProducts.length}");
-                              return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                  child: Container(
-                                    height: sHeight * 0.1,
+                        final product = searchResults[index];
+                        return _SearchProductCard(
+                          product: product,
+                          index: index,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _SearchProductCard extends StatelessWidget {
+  final SearchProduct product;
+  final int index;
+
+  const _SearchProductCard({
+    required this.product,
+    required this.index,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cartController = Get.find<CartController>();
+    final imageUrl = product.images != null && product.images!.isNotEmpty
+        ? product.images![0]
+        : null;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            // Convert SearchProduct to Datum format for BuyNowPage
+            final datum = _convertSearchProductToDatum(product);
+            Get.to(() => BuyNowPage(
+              productModel: datum,
+              index: index, // Use the search result index
+            ));
+          },
+          borderRadius: BorderRadius.circular(12),
                                     child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(12.0),
                                       child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Padding(
-                                            padding: const EdgeInsets.all(4.0),
-                                            child: Image.network(
-                                              height: sHeight * 0.1,
-                                              marketController
-                                                  .sProducts[index].images![0],
-                                              fit: BoxFit.contain,
-                                            ),
-                                          ),
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                // Product Image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: CachedImage(
+                    imageUrl: imageUrl,
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                    borderRadius: 8,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Product Details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                  "${marketController.sProducts[index].title}",
-                                                  style: const TextStyle(
-                                                      fontSize: 20.0,
-                                                      color: secondaryColor)),
+                        product.title ?? "N/A",
+                        style: GoogleFonts.montserrat(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: darkColor,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      if (product.body != null && product.body!.isNotEmpty) ...[
                                               Text(
-                                                  "${marketController.sProducts[index].body}",
-                                                  style: const TextStyle(
-                                                      fontSize: 14.0,
-                                                      color: secondaryColor)),
+                          product.body!,
+                          style: GoogleFonts.montserrat(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: darkGreyColor,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                                               Text(
-                                                  "₦${marketController.sProducts[index].amount}",
-                                                  style: const TextStyle(
-                                                      fontSize: 20.0,
-                                                      color: greenColor)),
-                                            ],
-                                          ),
-                                          ElevatedButton(
+                        "₦${product.amount ?? 0}",
+                        style: GoogleFonts.montserrat(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: greenColor,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Add to Cart Button
+                      Obx(() {
+                        final isSubmitting = cartController.isSubmitting.value;
+                        return LoadingSmallButton(
+                          title: 'Add to Cart',
                                             onPressed: () async {
-                                              bool created = false;
-                                              created = await cartController
-                                                  .addToCart(
-                                                      marketController
-                                                          .sProducts[index].id,
-                                                      context);
-                                              if (created) {
-                                                await cartController
-                                                    .fetchCart();
-                                                SuccessSnackbar.show(context,
-                                                    "Item added to cart");
-                                                cartController
-                                                    .updateCartItems();
-                                              }
-                                            },
-                                            style: ButtonStyle(
-                                              backgroundColor:
-                                                  MaterialStateProperty.all<
-                                                      Color>(greenColor),
-                                              foregroundColor:
-                                                  MaterialStateProperty.all<
-                                                      Color>(primaryColor),
-                                            ),
-                                            child: const Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 13.0),
-                                              child: Text('Add to cart'),
+                            print('=== BUTTON PRESSED ===');
+                            try {
+                              // Use productId (product ID) as that's what the API expects
+                              // product.id is the post ID, product.productId is the product ID
+                              final productId = product.productId ?? product.id;
+                              print('Product ID extracted: $productId');
+                              
+                              if (productId == null || productId.isEmpty) {
+                                print('ERROR: Product ID is missing');
+                                ErrorSnackbar.show(
+                                    context, "Product ID is missing");
+                                return;
+                              }
+                              
+                              // Debug log
+                              print('Calling addToCart with productId=$productId');
+                              
+                              final success = await cartController.addToCart(
+                                productId,
+                                context,
+                              );
+                              
+                              print('Add to cart result: $success');
+                              // fetchCart is already called in addToCart
+                              // No need to call it again
+                            } catch (e, stackTrace) {
+                              print('ERROR in onPressed: $e');
+                              print('Stack trace: $stackTrace');
+                            }
+                          },
+                          isLoading: isSubmitting,
+                          isEnabled: !isSubmitting && 
+                                    ((product.productId != null && product.productId!.isNotEmpty) ||
+                                     (product.id != null && product.id!.isNotEmpty)),
+                          backgroundColor: greenColor,
+                          textColor: Colors.white,
+                          width: double.infinity,
+                          height: 36,
+                        );
+                      }),
+                    ],
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ));
-                            }))
-                  ]))
-        ])));
-    //  FutureBuilder<bool>(
-    //   future: fetchData,
-    //   builder: (context, snapshot) {
-    //     if (snapshot.connectionState == ConnectionState.waiting) {
-    //       return Container(
-    //         color: Colors.white,
-    //         child: Center(
-    //           child: Container(
-    //             height: 75,
-    //             width: 75,
-    //             child: const CircularProgressIndicator(
-    //               color: Color.fromRGBO(41, 132, 75, 1),
-    //             ),
-    //           ),
-    //         ),
-    //       );
-    //     } else if (snapshot.hasError) {
-    //       return Text('Error: ${snapshot.error}');
-    //     } else if (!snapshot.data!) {
-    //       return Container(
-    //         color: Colors.white,
-    //         child: const Center(
-    //           child: Padding(
-    //             padding: EdgeInsets.all(10.0),
-    //             child: Text(
-    //               'No network connection. Please check your internet connection.',
-    //               textAlign: TextAlign.center,
-    //               style: TextStyle(
-    //                 color: Colors.black,
-    //                 fontSize: 20,
-    //                 fontWeight: FontWeight.w700
-    //               ),
-    //             ),
-    //           ),
-    //         ),
-    //       );
-    //     } else {
-    //         return Scaffold(
-    //         backgroundColor: const Color(0xffF1F1F1),
-    //         appBar: AppBar(
-    //           backgroundColor: Colors.transparent,
-    //           elevation: 0,
-    //           leading: IconButton(
-    //             icon: const Icon(Icons.arrow_back),
-    //             color: Colors.black,
-    //             onPressed: () {
-    //               Get.back();
-    //               marketController.clearList();
-    //             },
-    //           )
-    //         ),
-    //         body: SafeArea(
-    //           child: ListView(children: [
-    //           Padding(
-    //               padding: const EdgeInsets.symmetric(
-    //                   horizontal: 15.0, vertical: 15.0),
-    //               child: Column(
-    //                 crossAxisAlignment: CrossAxisAlignment.start,
-    //                 children: [
-    //                   Text("Results for: $searchQuery",
-    //                     style: const TextStyle(
-    //                       fontSize: 25.0,
-    //                       fontWeight: FontWeight.bold,
-    //                       color: secondaryColor
-    //                     )
-    //                   ),
-    //                   SizedBox(
-    //                     height: sHeight * 0.8,
-    //                     child: ListView.builder(
-    //                       itemCount: searchResults.length,
-    //                       shrinkWrap: true,
-    //                       itemBuilder: (context, index) {
-    //                         var sProducts = marketController.sProducts[index];
-    //                         log("no, of widgets: ${marketController.sProducts.length}");
-    //                         return Padding(
-    //                           padding: const EdgeInsets.symmetric(
-    //                             vertical: 8,
-    //                           ),
-    //                           child: Container(
-    //                             height: sHeight * 0.1,
-    //                             decoration: BoxDecoration(
-    //                               color: Colors.white,
-    //                               borderRadius: BorderRadius.circular(10)
-    //                             ),
-    //                             child: Padding(
-    //                               padding: const EdgeInsets.all(8.0),
-    //                               child: Row(
-    //                                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    //                                 children: [
-    //                                     ClipRRect(
-    //                                       child: Image.network(
-    //                                         height:  sHeight * 0.1,
-    //                                         "${sProducts.images![0]}",
-    //                                         fit: BoxFit.contain,
-    //                                       ),
-    //                                     ),
-    //                                   Column(
-    //                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //                                     children: [
-    //                                       Text(
-    //                                         "${marketController.sProducts[index].title}",
-    //                                         style: const TextStyle(
-    //                                           fontSize: 16.0,
-    //                                           color: secondaryColor
-    //                                         )
-    //                                       ),
-    //                                       Text(
-    //                                         "product: ${marketController.sProducts[index].body}",
-    //                                         style: const TextStyle(
-    //                                           fontSize: 14.0,
-    //                                           color: secondaryColor
-    //                                         )
-    //                                       ),
-    //                                     ],
-    //                                   ),
-    //                                   ElevatedButton(
-    //                                     onPressed: () async {
-    //                                       bool created = false;
-    //                                       created = await cartController.addToCart(
-    //                                         marketController.sProducts[index].id,
-    //                                         context
-    //                                       );
-    //                                       if (created) {
-    //                                         await cartController.fetchCart();
-    //                                         SuccessSnackbar.show(context, "Item added to cart");
-    //                                         cartController.updateCartItems();
-    //                                       }
-    //                                     },
-    //                                     style: ButtonStyle(
-    //                                       backgroundColor:
-    //                                           MaterialStateProperty.all<Color>(greenColor),
-    //                                       foregroundColor:
-    //                                           MaterialStateProperty.all<Color>(primaryColor),
-    //                                     ),
-    //                                     child: const Padding(
-    //                                       padding: EdgeInsets.symmetric(vertical: 13.0),
-    //                                       child: Text('Add to cart'),
-    //                                     ),
-    //                                   ),
-    //                                 ],
-    //                               ),
-    //                             ),
-    //                           )
-    //                         );
-    //                       }
-    //                     )
-    //                   )
-    //                 ]
-    //               )
-    //             )
-    //         ]
-    //       )
-    //     )
-    //   );
-    //   }
-    //   }
-    // );
+        ),
+      ),
+    );
+  }
+
+  /// Convert SearchProduct to Datum format for BuyNowPage
+  PostModel.Datum _convertSearchProductToDatum(SearchProduct searchProduct) {
+    // Convert address list
+    List<PostModel.Address>? convertedAddresses;
+    if (searchProduct.address != null && searchProduct.address!.isNotEmpty) {
+      convertedAddresses = searchProduct.address!.map((a) {
+        return PostModel.Address(
+          address: a.address,
+          code: a.code,
+        );
+      }).toList();
+    }
+
+    // Convert location
+    PostModel.Location? convertedLocation;
+    if (searchProduct.location != null) {
+      convertedLocation = PostModel.Location(
+        type: searchProduct.location!.type,
+        coordinates: searchProduct.location!.coordinates,
+      );
+    }
+
+    final product = PostModel.Product(
+      id: searchProduct.id,
+      selfShipping: searchProduct.selfShipping,
+      address: convertedAddresses,
+      location: convertedLocation,
+      categories: searchProduct.categories,
+      weight: searchProduct.weight,
+      quantity: searchProduct.quantity,
+      amount: searchProduct.amount,
+      tags: searchProduct.tags,
+      body: searchProduct.body,
+      images: searchProduct.images,
+      title: searchProduct.title,
+      type: searchProduct.type,
+      publisherId: searchProduct.publisherId,
+      createdAt: searchProduct.createdAt,
+      updatedAt: searchProduct.updatedAt,
+      v: searchProduct.v,
+      productId: searchProduct.productId,
+    );
+
+    return PostModel.Datum(
+      product: product,
+      ownerId: null,
+      ownerPhoto: null,
+      ownerName: null,
+    );
   }
 }
 
@@ -362,11 +344,9 @@ class _HotDealsCardState extends State<HotDealsCard> {
                               null &&
                           marketController.discountMarketModel!
                               .data![widget.index].images!.isNotEmpty
-                      ? ClipRRect(
-                          child: Image.network(
-                            "${marketController.discountMarketModel!.data![widget.index].images![0]}",
+                      ? CachedImage(
+                          imageUrl: marketController.discountMarketModel!.data![widget.index].images![0],
                             fit: BoxFit.cover,
-                          ),
                         )
                       : Container(),
                 ),
@@ -436,10 +416,10 @@ class _HotDealsCardState extends State<HotDealsCard> {
                       child: ElevatedButton(
                         onPressed: () async {
                           bool created = false;
-                          created = await cartController.addToCart(
-                              marketController
-                                  .discountMarketModel!.data![widget.index].id,
-                              context);
+                          // Use datumId (the 'id' from API) not id (_id)
+                          final product = marketController.discountMarketModel!.data![widget.index];
+                          final productId = product.datumId ?? product.id;
+                          created = await cartController.addToCart(productId, context);
                           if (created) {
                             await cartController.fetchCart();
                             SuccessSnackbar.show(context, "Item added to cart");

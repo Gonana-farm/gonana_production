@@ -1,6 +1,3 @@
-import 'dart:developer';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -8,11 +5,9 @@ import 'package:gonana/features/controllers/market/market_controllers.dart';
 import 'package:gonana/features/controllers/post/post_controllers.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/presentation/page/feeds/feed_page.dart';
-import 'package:gonana/features/presentation/page/notification/notification.dart';
 import 'package:gonana/features/presentation/page/settings/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../consts.dart';
-import 'fiat_wallet/wallet_home.dart';
+
 import 'market/market_page.dart';
 import 'wallet/wallet_page.dart';
 
@@ -41,8 +36,9 @@ class _HomePageState extends State<HomePage> {
     getBVNStatus();
   }
 
-  final screens = [
-    MarketPage(),
+  // Use late initialization to preserve widget state
+  late final List<Widget> screens = [
+    MarketPage(key: const ValueKey('market')),
     // const WalletPage(),
     // const FiatWalletHome(),
     const WalletPage(),
@@ -127,12 +123,12 @@ class _HomePageState extends State<HomePage> {
     //     } else {
     // Data has been fetched successfully, build your UI using snapshot.data
     return Scaffold(
-      // body: IndexedStack(
-      //   index: currentIndex,
-      //   children: screens,
-      // ),
-      body: screens[widget.navIndex],
+      body: IndexedStack(
+        index: widget.navIndex,
+        children: screens,
+      ),
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
         currentIndex: widget.navIndex,
         onTap: (index) => setState(() {
           // currentIndex = widget.navIndex;

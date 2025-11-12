@@ -5,6 +5,7 @@ import 'package:get/get.dart' as getx;
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/data/models/cart_model.dart';
 import 'package:gonana/features/data/models/get_order_model.dart';
@@ -14,39 +15,109 @@ import 'package:gonana/features/data/models/order_model.dart';
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
 import '../../utilities/network.dart';
+import 'package:gonana/core/services/cache_service.dart';
+import 'package:gonana/core/base/base_controller.dart';
+import 'dart:convert';
 
-class OrderController extends GetxController {
+class OrderController extends BaseController {
+  final _cacheService = CacheService();
+  static const String _cacheKeyIncoming = 'incoming_orders';
+  static const String _cacheKeyOutgoing = 'outgoing_orders';
+  static const String _openedOrdersKey = 'opened_orders';
+  
   String item = "";
   final cartController = Get.find<CartController>();
   Rx<GetOrdersModel> getOrderModel = Rx<GetOrdersModel>(GetOrdersModel());
   Rx<GetOutgoingOrdersModel> getOutGoingOrderModel =
       Rx<GetOutgoingOrdersModel>(GetOutgoingOrdersModel());
+  RxInt unopenedCount = 0.obs;
 
-  Future<bool> getOrders() async {
+  Future<bool> getOrders({bool forceRefresh = false}) async {
     try {
+      // Check cache first if not forcing refresh
+      if (!forceRefresh) {
+        final cachedData = await _cacheService.getCache(_cacheKeyIncoming);
+        if (cachedData != null) {
+          try {
+            getOrderModel.value = getOrdersModelFromJson(jsonEncode(cachedData));
+            return true;
+          } catch (e) {
+            log('Error parsing cached orders: $e');
+          }
+        }
+      }
+
+      // Fetch from API
+      setLoading(true);
       var responseBody =
           await NetworkApi().authGetData(ApiRoute.getIncomingOrders);
       final response = jsonDecode(responseBody.body);
-      getOrderModel.value = getOrdersModelFromJson(responseBody.body);
-      log("all orders || $response");
-      return true;
+      
+      if (responseBody.statusCode == 200) {
+        getOrderModel.value = getOrdersModelFromJson(responseBody.body);
+        
+        // Save to cache
+        await _cacheService.saveCache(_cacheKeyIncoming, response);
+        
+        // Update unopened count
+        await _updateUnopenedCount();
+        
+        setLoading(false);
+        log("all orders || $response");
+        return true;
+      } else {
+        setLoading(false);
+        return false;
+      }
     } catch (e) {
-      print(e);
+      log('Error fetching orders: $e');
+      setLoading(false);
       return false;
     }
   }
 
-  Future<bool> getOutGoingOrders() async {
+  Future<bool> getOutGoingOrders({bool forceRefresh = false}) async {
     try {
+      // Check cache first if not forcing refresh
+      if (!forceRefresh) {
+        final cachedData = await _cacheService.getCache(_cacheKeyOutgoing);
+        if (cachedData != null) {
+          try {
+            getOutGoingOrderModel.value =
+                getOutgoingOrdersModelFromJson(jsonEncode(cachedData));
+            return true;
+          } catch (e) {
+            log('Error parsing cached outgoing orders: $e');
+          }
+        }
+      }
+
+      // Fetch from API
+      setLoadingMore(true);
       var responseBody =
           await NetworkApi().authGetData(ApiRoute.getOutgoingOrders);
       final response = jsonDecode(responseBody.body);
-      getOutGoingOrderModel.value =
-          getOutgoingOrdersModelFromJson(responseBody.body);
-      log("all orders || $response");
-      return true;
+      
+      if (responseBody.statusCode == 200) {
+        getOutGoingOrderModel.value =
+            getOutgoingOrdersModelFromJson(responseBody.body);
+        
+        // Save to cache
+        await _cacheService.saveCache(_cacheKeyOutgoing, response);
+        
+        // Update unopened count
+        await _updateUnopenedCount();
+        
+        setLoadingMore(false);
+        log("all orders || $response");
+        return true;
+      } else {
+        setLoadingMore(false);
+        return false;
+      }
     } catch (e) {
-      print(e);
+      log('Error fetching outgoing orders: $e');
+      setLoadingMore(false);
       return false;
     }
   }
@@ -123,6 +194,75 @@ class OrderController extends GetxController {
     } catch (e) {
       print(e);
       return response;
+    }
+  }
+
+  /// Get count of unopened orders
+  Future<int> getUnopenedCount() async {
+    try {
+      final incomingOrders = getOrderModel.value.data ?? [];
+      final outgoingOrders = getOutGoingOrderModel.value.data ?? [];
+      
+      if (incomingOrders.isEmpty && outgoingOrders.isEmpty) return 0;
+
+      final prefs = await SharedPreferences.getInstance();
+      final openedIds = prefs.getStringList(_openedOrdersKey) ?? [];
+
+      final unopenedIncoming = incomingOrders.where((order) {
+        return !openedIds.contains(order.id);
+      }).length;
+
+      final unopenedOutgoing = outgoingOrders.where((order) {
+        return !openedIds.contains(order.id);
+      }).length;
+
+      return unopenedIncoming + unopenedOutgoing;
+    } catch (e) {
+      log('Error getting unopened orders count: $e');
+      return 0;
+    }
+  }
+
+  /// Update unopened count reactively
+  Future<void> _updateUnopenedCount() async {
+    final count = await getUnopenedCount();
+    unopenedCount.value = count;
+  }
+
+  /// Mark all orders as opened
+  Future<void> markAllAsOpened() async {
+    try {
+      final incomingOrders = getOrderModel.value.data ?? [];
+      final outgoingOrders = getOutGoingOrderModel.value.data ?? [];
+      
+      final prefs = await SharedPreferences.getInstance();
+      final openedIds = <String>[];
+      
+      openedIds.addAll(incomingOrders.map((o) => o.id ?? '').where((id) => id.isNotEmpty));
+      openedIds.addAll(outgoingOrders.map((o) => o.id ?? '').where((id) => id.isNotEmpty));
+      
+      await prefs.setStringList(_openedOrdersKey, openedIds);
+      
+      // Update unopened count
+      await _updateUnopenedCount();
+    } catch (e) {
+      log('Error marking orders as opened: $e');
+    }
+  }
+
+  /// Mark a specific order as opened
+  Future<void> markAsOpened(String? orderId) async {
+    if (orderId == null || orderId.isEmpty) return;
+    
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final openedIds = prefs.getStringList(_openedOrdersKey) ?? [];
+      if (!openedIds.contains(orderId)) {
+        openedIds.add(orderId);
+        await prefs.setStringList(_openedOrdersKey, openedIds);
+      }
+    } catch (e) {
+      log('Error marking order as opened: $e');
     }
   }
 //

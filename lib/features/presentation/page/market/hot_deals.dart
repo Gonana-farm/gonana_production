@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/market/market_controllers.dart';
+import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../consts.dart';
+import '../../../../core/widgets/cached_image.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
+import '../../../../core/widgets/debounced_search.dart';
+import '../../../../core/widgets/loading_button.dart';
+import '../../../../core/widgets/pull_to_refresh.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../widgets/search_page.dart';
 import '../../widgets/widgets.dart';
+import '../feeds/user_store.dart';
 import 'cart_page.dart';
+import 'hot_deals_item.dart';
 
 class HotDealsPage extends StatefulWidget {
   const HotDealsPage({Key? key}) : super(key: key);
@@ -56,149 +64,113 @@ class _HotDealsPageState extends State<HotDealsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xffF1F1F1),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 0.0),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 20.0, 25, 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: const Icon(Icons.arrow_back),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          // SvgPicture.asset(
-                          //   "assets/svgs/Emails, Messages.svg",
-                          //   width: 45,
-                          //   height: 30,
-                          // ),
-                          // sizeHor(20.0),
-                          GestureDetector(
-                            onTap: () {
-                              Get.to(() => CartPage());
-                            },
-                            child: Stack(
-                              children: [
-                                SvgPicture.asset(
-                                    height: 40,
-                                    width: 40,
-                                    "assets/svgs/cart.svg"),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    // width: 15,
-                                    // height: 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[500],
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(3.0),
-                                      child: Center(
-                                        child: Obx(() {
-                                          return Text(
-                                            cartController.cartModel!.value
-                                                        .products!.isNotEmpty ||
-                                                    cartController.cartModel! ==
-                                                        null
-                                                ? "${cartController.cartModel!.value.products!.length}"
-                                                : "",
-                                            style: const TextStyle(
-                                              color: primaryColor,
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                sizeVer(15.0),
-                SearchWidget(
-                  controller: _searchController,
-                  onChanged: (searchItem) {},
-                ),
-                sizeVer(10.0),
-                const Text(
-                  "Hot Deals",
-                  style: TextStyle(
-                      fontSize: 25.0,
-                      fontWeight: FontWeight.bold,
-                      color: secondaryColor),
-                ),
-                sizeVer(10.0),
-                const Text(
-                  "These are rare deals, buy them quick because the done last.",
-                  style: TextStyle(fontSize: 15.0, color: secondaryColor),
-                ),
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.6,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          scrollDirection: Axis.vertical,
-                          itemCount: marketController
-                              .discountMarketModel!.data!.length,
-                          controller: scrollController,
-                          itemBuilder: (context, index) {
-                            return marketController
-                                    .discountMarketModel!.data!.isNotEmpty
-                                ? Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      HotDealsCard(
-                                        index: index,
-                                      ),
-                                      Divider(
-                                        thickness: 1,
-                                        color: Colors.grey[300],
-                                      ),
-                                    ],
-                                  )
-                                : Container();
-                          },
-                        ),
-                      ),
-                      !loading
-                          ? Container(height: 1)
-                          : const SizedBox(
-                              height: 30,
-                              width: 30,
-                              child: CircularProgressIndicator(
-                                color: Color.fromRGBO(41, 132, 75, 1),
-                              )),
-                      sizeVer(100)
-                    ],
-                  ),
-                ),
-                sizeVer(15),
-              ],
-            ),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Color(0xff292D32)),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Hot Deals',
+          style: GoogleFonts.montserrat(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xff292D32),
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: CartBadgeIcon(
+              onTap: () => Get.to(() => CartPage()),
+            ),
+          ),
+        ],
       ),
+      body: Obx(() {
+        final products = marketController.discountMarketModel?.data ?? [];
+        final isEmpty = products.isEmpty && !marketController.isLoading.value;
+
+        return ThemedRefreshIndicator(
+          onRefresh: () async {
+            await marketController.fetchDiscountedProducts(forceRefresh: true);
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DebouncedSearchWidget(
+                      controller: _searchController,
+                      onSearch: (query) {
+                        // Search functionality can be added here if needed
+                      },
+                      hintText: "Search hot deals...",
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      "Limited Time Offers",
+                      style: GoogleFonts.montserrat(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xff292D32),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "These are rare deals, buy them quick before they're gone.",
+                      style: GoogleFonts.montserrat(
+                        fontSize: 14,
+                        color: const Color(0xff666666),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: isEmpty
+                    ? const EmptyState(
+                        icon: Icons.local_offer_outlined,
+                        title: 'No Hot Deals',
+                        subtitle: 'Check back later for amazing deals!',
+                      )
+                    : ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        itemCount: products.length,
+                        itemBuilder: (context, index) {
+                          return Column(
+                            children: [
+                              HotDealsCard(index: index),
+                              if (index < products.length - 1)
+                                const Divider(
+                                  thickness: 1,
+                                  color: Color(0xFFE0E0E0),
+                                  height: 24,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+              ),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: SizedBox(
+                    height: 30,
+                    width: 30,
+                    child: CircularProgressIndicator(
+                      color: greenColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -217,167 +189,150 @@ class HotDealsCard extends StatefulWidget {
 
 class _HotDealsCardState extends State<HotDealsCard> {
   final marketController = Get.find<ProductController>();
+  final cartController = Get.find<CartController>();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              InkWell(
-                onTap: () {
-                  // Navigator.pushNamed(context, PageConst.checkoutPage);
-                },
-                child: Container(
-                  width: 115,
-                  height: 103,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    // image: const DecorationImage(
-                    //   image: AssetImage('assets/images/image 4.png'),
-                    //   fit: BoxFit.cover,
-                    // ),
-                  ),
-                  child: marketController.discountMarketModel!.data != null &&
-                          widget.index >= 0 &&
-                          widget.index <
-                              marketController
-                                  .discountMarketModel!.data!.length &&
-                          marketController.discountMarketModel!
-                                  .data![widget.index].images !=
-                              null &&
-                          marketController.discountMarketModel!
-                              .data![widget.index].images!.isNotEmpty
-                      ? ClipRRect(
-                          child: Image.network(
-                            "${marketController.discountMarketModel!.data![widget.index].images![0]}",
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      : Container(),
-                ),
-              ),
-              // Container(
-              //   width: 50,
-              //   height: 26.6,
-              //   decoration: BoxDecoration(
-              //     color: Colors.red[500],
-              //     borderRadius: BorderRadius.circular(5),
-              //   ),
-              //   child: Center(
-              //     child: Text(
-              //       "-20%",
-              //       style: GoogleFonts.montserrat(
-              //           color: primaryColor,
-              //           fontSize: 13,
-              //           fontWeight: FontWeight.w400),
-              //     ),
-              //   ),
-              // )
-            ],
-          ),
-          sizeHor(15.0),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${marketController.discountMarketModel!.data![widget.index].body}',
-                  style: TextStyle(color: darkColor),
-                ),
-                sizeVer(10),
-                Text(
-                  "NGN ${marketController.discountMarketModel!.data![widget.index].amount}",
-                  style: TextStyle(
-                      fontSize: 20,
-                      color: greenColor,
-                      fontWeight: FontWeight.w600),
-                ),
-                sizeVer(4.0),
-                Text(
-                  "\$ ${marketController.discountMarketModel!.data![widget.index].usd_price}",
-                  style: TextStyle(
-                      fontSize: 20,
-                      color: greenColor,
-                      fontWeight: FontWeight.w600),
-                ),
-                sizeVer(4.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: Container(
-                          child: FutureBuilder<String?>(
-                            future: marketController
-                                .discountedProductAddress(widget.index),
-                            builder: (BuildContext context,
-                                AsyncSnapshot<String?> snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return CircularProgressIndicator();
-                              } else if (snapshot.hasError) {
-                                return Text("Error: ${snapshot.error}",
-                                    style: TextStyle(
-                                        color: Color(0xff000000),
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700));
-                              } else {
-                                return Text(
-                                  snapshot.data ?? "",
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 14,
-                                    fontFamily: 'Proxima Nova',
-                                    fontWeight: FontWeight.w400,
-                                    height: 0.92,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      height: 60,
-                      width: MediaQuery.of(context).size.width * 0.2,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          bool created = false;
-                          created = await cartController.addToCart(
-                              marketController
-                                  .discountMarketModel!.data![widget.index].id,
-                              context);
-                          if (created) {
-                            await cartController.fetchCart();
-                            SuccessSnackbar.show(context, "Item added to cart");
-                            cartController.updateCartItems();
-                          }
-                        },
-                        style: ButtonStyle(
-                          backgroundColor:
-                              MaterialStateProperty.all<Color>(greenColor),
-                          foregroundColor:
-                              MaterialStateProperty.all<Color>(primaryColor),
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 13.0),
-                          child: Text('Add to cart'),
-                        ),
-                      ),
-                    )
-                  ],
-                )
-              ],
+    final product = marketController.discountMarketModel?.data?[widget.index];
+    if (product == null) return const SizedBox.shrink();
+
+    return InkWell(
+      onTap: () {
+        Get.to(() => HotDealsItem(
+              productModel: product,
+              index: widget.index,
+            ));
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8.0),
+        padding: const EdgeInsets.all(12.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Product Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: 120,
+                height: 120,
+                color: Colors.grey[200],
+                child: product.images != null && product.images!.isNotEmpty
+                    ? CachedImage(
+                        imageUrl: product.images![0],
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.cover,
+                        borderRadius: 10,
+                      )
+                    : const Icon(Icons.image, size: 40, color: Colors.grey),
+              ),
+            ),
+            const SizedBox(width: 16),
+            // Product Details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.title ?? 'Untitled',
+                    style: GoogleFonts.montserrat(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xff292D32),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  if (product.body != null && product.body!.isNotEmpty)
+                    Text(
+                      product.body!,
+                      style: GoogleFonts.montserrat(
+                        fontSize: 12,
+                        color: const Color(0xff666666),
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "NGN ${product.amount ?? 0}",
+                            style: GoogleFonts.montserrat(
+                              fontSize: 18,
+                              color: greenColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            "\$ ${product.usd_price ?? 0}",
+                            style: GoogleFonts.montserrat(
+                              fontSize: 14,
+                              color: greenColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FutureBuilder<String?>(
+                    future: marketController.discountedProductAddress(widget.index),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        );
+                      }
+                      return Text(
+                        snapshot.data ?? "Location unavailable",
+                        style: GoogleFonts.montserrat(
+                          fontSize: 12,
+                          color: const Color(0xff666666),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Obx(() {
+                    return LoadingSmallButton(
+                      title: 'Add to Cart',
+                      onPressed: () async {
+                        final productId = product.datumId ?? product.id;
+                        if (productId != null) {
+                          await cartController.addToCart(productId, context);
+                        }
+                      },
+                      isLoading: cartController.isSubmitting.value,
+                      backgroundColor: greenColor,
+                      textColor: Colors.white,
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'package:gonana/features/presentation/page/settings/settings.dart';
 import 'package:gonana/features/presentation/page/settings/settings_details.dart';
 import 'package:gonana/features/presentation/widgets/custom_tab_bar.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsProfile extends StatefulWidget {
@@ -80,10 +81,10 @@ class _SettingsProfileState extends State<SettingsProfile> {
   Widget getImageWidget(String imageUrl) {
     try {
       if (imageUrl.isNotEmpty && Uri.parse(imageUrl).isAbsolute) {
-        return FadeInImage(
-          placeholder: AssetImage(placeholderAssetName),
-          image: NetworkImage(imageUrl),
+        return CachedImage(
+          imageUrl: imageUrl,
           fit: BoxFit.cover,
+          placeholder: Image.asset(placeholderAssetName),
         );
       } else {
         return Image.asset(placeholderAssetName);
@@ -197,13 +198,12 @@ class _SettingsProfileState extends State<SettingsProfile> {
                                             height: 82,
                                             width: 82,
                                             child: ClipOval(
-                                              child: FadeInImage(
+                                              child: CachedImage(
+                                                imageUrl: userController.userModel.value.profilePhoto,
                                                 fit: BoxFit.cover,
-                                                image: NetworkImage(
-                                                  "${userController.userModel.value.profilePhoto}",
-                                                ),
-                                                placeholder: const AssetImage(
-                                                  "assets/images/gonanas_profile.png",
+                                                borderRadius: 41,
+                                                placeholder: const Image(
+                                                  image: AssetImage("assets/images/gonanas_profile.png"),
                                                 ),
                                               ),
                                             ),

@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
 import '../../utilities/network.dart';
@@ -78,12 +79,12 @@ class ForgotPassWordController extends GetxController {
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("result: $result");
-        SuccessSnackbar.show(
-            context, res['message'] ?? "Successful: Check your mail for otp");
+        SuccessSnackbar.show(context,
+            result['message'] ?? "Successful: Check your mail for otp");
         return true;
       } else {
         ErrorSnackbar.show(context,
-            res['message'] ?? "Failed: couldn't initiate password reset");
+            result['message'] ?? "Failed: couldn't initiate password reset");
         return false;
       }
     } catch (e, s) {
@@ -105,10 +106,10 @@ class ForgotPassWordController extends GetxController {
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("result: $result");
-        SuccessSnackbar.show(context, res['message']);
+        SuccessSnackbar.show(context, result['message']);
         return true;
       } else {
-        ErrorSnackbar.show(context, res['message']);
+        ErrorSnackbar.show(context, result['message']);
         return false;
       }
       return false;

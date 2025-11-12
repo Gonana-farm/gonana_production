@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/data/models/post_model.dart';
 import 'package:gonana/features/presentation/page/market/market_page.dart';
-import 'package:gonana/features/presentation/widgets/bottomsheets.dart';
 import 'package:gonana/features/presentation/widgets/image_slider.dart';
-import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../consts.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
+import '../../../../core/widgets/loading_button.dart';
 import '../../../controllers/market/market_controllers.dart';
 import 'cart_page.dart';
 
@@ -24,8 +24,8 @@ class BuyNowPage extends StatefulWidget {
 }
 
 class _BuyNowPageState extends State<BuyNowPage> {
-  CartController cartController = Get.put(CartController());
-  final marketController = Get.put(ProductController());
+  final CartController cartController = Get.find<CartController>();
+  final marketController = Get.find<ProductController>();
 
   static String formatAmount(dynamic amount) {
     final value = NumberFormat('#,##0.00', 'en_US');
@@ -71,49 +71,52 @@ class _BuyNowPageState extends State<BuyNowPage> {
                           //   height: 30,
                           // ),
                           sizeHor(20.0),
-                          GestureDetector(
-                            onTap: () {
-                              Get.to(() => CartPage());
-                            },
-                            child: Stack(
-                              children: [
-                                SvgPicture.asset(
-                                    height: 40,
-                                    width: 40,
-                                    "assets/svgs/cart.svg"),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    // width: 15,
-                                    // height: 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[500],
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(3.0),
-                                      child: Center(
-                                        child: Obx(() {
-                                          return Text(
-                                            cartController.cartModel!.value
-                                                        .products!.isNotEmpty ||
-                                                    cartController.cartModel! ==
-                                                        null
-                                                ? "${cartController.cartModel!.value.products!.length}"
-                                                : "",
-                                            style: const TextStyle(
-                                              color: primaryColor,
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          CartBadgeIcon(
+                            onTap: () => Get.to(() => CartPage()),
                           )
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Get.to(() => CartPage());
+                          //   },
+                          //   child: Stack(
+                          //     children: [
+                          //       SvgPicture.asset(
+                          //           height: 40,
+                          //           width: 40,
+                          //           "assets/svgs/cart.svg"),
+                          //       Positioned(
+                          //         bottom: 0,
+                          //         right: 0,
+                          //         child: Container(
+                          //           // width: 15,
+                          //           // height: 15,
+                          //           decoration: BoxDecoration(
+                          //             color: Colors.red[500],
+                          //             shape: BoxShape.circle,
+                          //           ),
+                          //           child: Padding(
+                          //             padding: const EdgeInsets.all(3.0),
+                          //             child: Center(
+                          //               child: Obx(() {
+                          //                 return Text(
+                          //                   cartController.cartModel!.value
+                          //                               .products!.isNotEmpty ||
+                          //                           cartController.cartModel! ==
+                          //                               null
+                          //                       ? "${cartController.cartModel!.value.products!.length}"
+                          //                       : "",
+                          //                   style: const TextStyle(
+                          //                     color: primaryColor,
+                          //                   ),
+                          //                 );
+                          //               }),
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // )
                         ],
                       ),
                     ],
@@ -389,117 +392,116 @@ class _BuyNowPageState extends State<BuyNowPage> {
                 //   color: Colors.grey[300],
                 // ),
                 // sizeHor(10.0),
-                Text("Related Items",
-                    style: GoogleFonts.montserrat(
-                        fontSize: 16,
-                        color: darkColor,
-                        fontWeight: FontWeight.w600)),
-                sizeVer(10.0),
-                SizedBox(
-                  height: 200,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount:
-                        marketController.marketModel.value.data!.length <= 3
-                            ? marketController.marketModel.value.data!.length
-                            : 3,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 10.0),
-                        child: BuyNowCard(index: index),
-                      );
-                    },
+                const SizedBox(height: 24),
+                Text(
+                  "Related Items",
+                  style: GoogleFonts.montserrat(
+                    fontSize: 18,
+                    color: const Color(0xff292D32),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                sizeVer(20.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GestureDetector(
-                      onTap: () async {
-                        bool created = false;
-                        created = await cartController.addToCart(
-                            widget.productModel.product!.id, context);
-                        print(widget.productModel.product!.id);
-                        if (created) {
-                          await cartController.fetchCart();
-                          cartController.updateCartItems();
-                        }
-                      },
-                      child: Container(
-                        width: 172.5,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                              color: const Color(0xff29844B), width: 1),
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text("Add to Cart",
-                                  style: GoogleFonts.montserrat(
-                                    fontSize: 14,
-                                    color: const Color(0xff29844B),
-                                    fontWeight: FontWeight.w400,
-                                  )),
-                              sizeHor(10.0),
-                              SvgPicture.asset(
-                                "assets/svgs/cart.svg",
-                                color: const Color(0xff29844B),
-                              )
-                            ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 220,
+                  child: Obx(() {
+                    final relatedProducts =
+                        marketController.marketModel.value.data ?? [];
+                    final displayCount = relatedProducts.length <= 3
+                        ? relatedProducts.length
+                        : 3;
+
+                    if (displayCount == 0) {
+                      return Center(
+                        child: Text(
+                          'No related items available',
+                          style: GoogleFonts.montserrat(
+                            fontSize: 14,
+                            color: const Color(0xff666666),
                           ),
                         ),
-                      ),
-                    ),
-                    // sizeHor(15.0),
-                    // Flexible(
-                    //   child: GestureDetector(
-                    //     onTap: () {
-                    //       checkout(context);
-                    //     },
-                    //     child: Container(
-                    //       width: 172.5,
-                    //       height: 60,
-                    //       decoration: BoxDecoration(
-                    //         borderRadius: BorderRadius.circular(5),
-                    //         gradient: const LinearGradient(
-                    //           begin: Alignment.topCenter,
-                    //           end: Alignment.bottomCenter,
-                    //           stops: [0.04, 0.9994],
-                    //           colors: [
-                    //             Color(0xff072C27),
-                    //             Color(0xff29844B),
-                    //           ],
-                    //           transform: GradientRotation(89.94 * 3.14 / 180),
-                    //         ),
-                    //       ),
-                    //       child: Row(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         children: [
-                    //           Text(
-                    //             "Buy now",
-                    //             style: GoogleFonts.montserrat(
-                    //               fontSize: 14,
-                    //               color: primaryColor,
-                    //               fontWeight: FontWeight.w400,
-                    //             ),
-                    //           ),
-                    //           sizeHor(5.0),
-                    //           const Icon(
-                    //             Icons.arrow_forward,
-                    //             color: primaryColor,
-                    //             size: 35,
-                    //           )
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // )
-                  ],
+                      );
+                    }
+
+                    return ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: displayCount,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            right: index < displayCount - 1 ? 12.0 : 0.0,
+                          ),
+                          child: BuyNowCard(index: index),
+                        );
+                      },
+                    );
+                  }),
                 ),
+                const SizedBox(height: 24),
+                Obx(() {
+                  return LoadingGradientButton(
+                    title: 'Add to Cart',
+                    onPressed: () async {
+                      final productId =
+                          widget.productModel.product!.productId ??
+                              widget.productModel.product!.id;
+                      if (productId != null) {
+                        await cartController.addToCart(productId, context);
+                      }
+                    },
+                    isLoading: cartController.isSubmitting.value,
+                    width: double.infinity,
+                    height: 56,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xff29844B), Color(0xff072C27)],
+                    ),
+                    icon: Icons.shopping_cart_outlined,
+                  );
+                }),
+                // sizeHor(15.0),
+                // Flexible(
+                //   child: GestureDetector(
+                //     onTap: () {
+                //       checkout(context);
+                //     },
+                //     child: Container(
+                //       width: 172.5,
+                //       height: 60,
+                //       decoration: BoxDecoration(
+                //         borderRadius: BorderRadius.circular(5),
+                //         gradient: const LinearGradient(
+                //           begin: Alignment.topCenter,
+                //           end: Alignment.bottomCenter,
+                //           stops: [0.04, 0.9994],
+                //           colors: [
+                //             Color(0xff072C27),
+                //             Color(0xff29844B),
+                //           ],
+                //           transform: GradientRotation(89.94 * 3.14 / 180),
+                //         ),
+                //       ),
+                //       child: Row(
+                //         mainAxisAlignment: MainAxisAlignment.center,
+                //         children: [
+                //           Text(
+                //             "Buy now",
+                //             style: GoogleFonts.montserrat(
+                //               fontSize: 14,
+                //               color: primaryColor,
+                //               fontWeight: FontWeight.w400,
+                //             ),
+                //           ),
+                //           sizeHor(5.0),
+                //           const Icon(
+                //             Icons.arrow_forward,
+                //             color: primaryColor,
+                //             size: 35,
+                //           )
+                //         ],
+                //       ),
+                //     ),
+                //   ),
+                // )
                 sizeVer(20.0),
               ],
             ),

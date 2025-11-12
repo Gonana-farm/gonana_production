@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gonana/features/data/models/user_post_model.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 
 import '../../../consts.dart';
 
@@ -35,8 +36,8 @@ class _ImageSliderHotDealsState extends State<ImageSliderUserProducts> {
                     // ),
                   ),
                   child: widget.imageProductModel!.images![index] != null
-                      ? Image.network(
-                          "${widget.imageProductModel!.images![index]}",
+                      ? CachedImage(
+                          imageUrl: widget.imageProductModel!.images![index],
                           fit: BoxFit.cover,
                         )
                       : Image.asset("assets/images/female_farmer.png"));

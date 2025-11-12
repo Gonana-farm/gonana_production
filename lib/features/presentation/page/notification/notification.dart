@@ -4,6 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/auth/notification_controller.dart';
+import 'package:gonana/core/widgets/empty_state.dart';
+import 'package:gonana/core/widgets/pull_to_refresh.dart';
 
 class Notifications extends StatefulWidget {
   const Notifications({super.key});
@@ -13,218 +15,138 @@ class Notifications extends StatefulWidget {
 }
 
 class _NotificationsState extends State<Notifications> {
-  late Future<bool> fetchData;
   NotificationController notificationController =
       Get.put(NotificationController());
 
   @override
   void initState() {
-    fetchData = notificationController.fetchNotification();
     super.initState();
+    _loadNotifications();
+  }
+
+  void _loadNotifications() async {
+    // Load from cache first (fast), then refresh if needed
+    await notificationController.fetchNotification(forceRefresh: false);
+    // Optionally refresh in background
+    notificationController.fetchNotification(forceRefresh: true);
+  }
+
+  Future<void> _onRefresh() async {
+    await notificationController.fetchNotification(forceRefresh: true);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-        future: fetchData,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Container(
-              color: Colors.white,
-              child: Center(
-                child: Container(
-                  height: 75,
-                  width: 75,
-                  child: CircularProgressIndicator(
-                    color: Color.fromRGBO(41, 132, 75, 1),
+    return Scaffold(
+      backgroundColor: const Color(0xffF1F1F1),
+      appBar: AppBar(
+        backgroundColor: const Color(0xffF1F1F1),
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Get.back(),
+          icon: const Icon(
+            Icons.arrow_back,
+            size: 20,
+            color: Color(0xff292D32),
+          ),
+        ),
+        title: const Text(
+          'Notifications',
+          style: TextStyle(
+            color: Color(0xff292D32),
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: Obx(() {
+        if (notificationController.isLoading.value &&
+            (notificationController.notificationModel.value.data == null ||
+                notificationController.notificationModel.value.data!.isEmpty)) {
+          return const Center(
+            child: CircularProgressIndicator(color: greenColor),
+          );
+        }
+
+        final notifications =
+            notificationController.notificationModel.value.data ?? [];
+        final isEmpty = notifications.isEmpty;
+
+        return ThemedRefreshIndicator(
+          onRefresh: _onRefresh,
+          child: isEmpty
+              ? const EmptyNotificationsState()
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  itemCount: notifications.length,
+                  itemBuilder: (context, index) {
+                    return _NotificationCard(
+                      notification: notifications[index],
+                    );
+                  },
+                ),
+        );
+      }),
+    );
+  }
+}
+
+class _NotificationCard extends StatelessWidget {
+  final dynamic notification;
+
+  const _NotificationCard({required this.notification});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: greenColor.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: greenColor,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  notification?.body ?? "N/A",
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
                   ),
                 ),
-              ),
-            );
-            // Show a loading indicator while waiting
-          } else if (snapshot.hasError) {
-            return Text('Error: ${snapshot.error}');
-          } else if (!snapshot.data!) {
-            return Scaffold(
-              appBar: AppBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  leading: InkWell(
-                      onTap: () {
-                        Get.back();
-                      },
-                      child:
-                          const Icon(Icons.arrow_back, color: Colors.black))),
-              body: SafeArea(
-                child: Container(
-                  color: Colors.white,
-                  child: Center(
-                    child: Padding(
-                        padding: EdgeInsets.all(10.0),
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                              bottom: MediaQuery.of(context).size.height * 0.3),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              sizeVer(MediaQuery.of(context).size.height * 0.1),
-                              SvgPicture.asset(
-                                "assets/svgs/empty_product.svg",
-                                width: 189.71,
-                                height: 156.03,
-                              ),
-                              const Text(
-                                'Sorry! no notifications yet',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 24,
-                                  fontFamily: 'Proxima Nova',
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const Text(
-                                'All notifications will be visible here',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontFamily: 'Proxima Nova',
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        // Text(
-                        //   'No network connection. Please check your internet connection.',
-                        //   textAlign: TextAlign.center,
-                        //   style: TextStyle(
-                        //       color: Colors.black,
-                        //       fontSize: 20,
-                        //       fontWeight: FontWeight.w700),
-                        // ),
-                        ),
-                  ),
-                ),
-              ),
-            );
-          } else {
-            return Scaffold(
-                backgroundColor: const Color(0xffF1F1F1),
-                appBar: AppBar(
-                  backgroundColor: const Color(0xffF1F1F1),
-                  elevation: 0,
-                  leading: IconButton(
-                      onPressed: () {
-                        Get.back();
-                      },
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        size: 20,
-                        color: Color(0xff292D32),
-                      )),
-                ),
-                body: SafeArea(
-                    child: ListView(children: [
-                  const Padding(
-                    padding: EdgeInsets.all(20.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        'Notifications',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Container(
-                      height: MediaQuery.of(context).size.height * 0.8,
-                      child: notificationController.notificationModel.value ==
-                                  null ||
-                              notificationController
-                                      .notificationModel.value.data ==
-                                  null ||
-                              notificationController
-                                  .notificationModel.value.data!.isEmpty
-                          ? Padding(
-                              padding: EdgeInsets.only(
-                                  bottom:
-                                      MediaQuery.of(context).size.height * 0.3),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  sizeVer(
-                                      MediaQuery.of(context).size.height * 0.1),
-                                  SvgPicture.asset(
-                                    "assets/svgs/empty_product.svg",
-                                    width: 189.71,
-                                    height: 156.03,
-                                  ),
-                                  const Text(
-                                    'Sorry! no notifications yet',
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 24,
-                                      fontFamily: 'Proxima Nova',
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const Text(
-                                    'All notifications will be visible here',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 14,
-                                      fontFamily: 'Proxima Nova',
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: notificationController
-                                      .notificationModel.value.data?.length ??
-                                  0,
-                              itemBuilder: (BuildContext context, int index) {
-                                return Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                                  child: ListTile(
-                                    tileColor: Colors.white,
-                                    leading: const Icon(
-                                      Icons.notifications_outlined,
-                                      size: 40,
-                                      color: greenColor,
-                                    ),
-                                    title: Text(
-                                      notificationController.notificationModel
-                                              .value.data?[index].body ??
-                                          "N/a",
-                                      style: const TextStyle(
-                                        color: greenColor,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    // subtitle: const Text(
-                                    //   '500,000 GNX bought with NGN 500,000',
-                                    //   style: TextStyle(
-                                    //     fontSize: 10,
-                                    //     fontWeight: FontWeight.w400,
-                                    //   ),
-                                    // ),
-                                    // trailing: const Text('Jan 25')
-                                  ),
-                                );
-                              }))
-                ])));
-          }
-        });
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

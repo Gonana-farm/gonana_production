@@ -11,14 +11,10 @@ import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/data/models/user_model.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
-<<<<<<< Updated upstream
-import 'package:package_info_plus/package_info_plus.dart';
-=======
 import 'package:gonana/features/utilities/network.dart';
->>>>>>> Stashed changes
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../presentation/page/auth/auth_splash4.dart';
 import '../../presentation/page/home.dart';

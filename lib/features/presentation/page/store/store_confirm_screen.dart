@@ -13,6 +13,7 @@ import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../../../consts.dart';
 import '../../../controllers/taxonomy/taxonomy_controller.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../market/cart_page.dart';
 // import 'package:gonana/features/presentation/page/store/store_view-product.dart';
 
@@ -594,7 +595,7 @@ class Card1 extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Colors.pink,
                   image: DecorationImage(
-                      image: NetworkImage(
+                      image: CachedNetworkImageProvider(
                         'https://images.pexels.com/photos/1496373/pexels-photo-1496373.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                       ),
                       fit: BoxFit.cover),
@@ -630,7 +631,7 @@ class Card2 extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Colors.pink,
                   image: DecorationImage(
-                      image: NetworkImage(
+                      image: CachedNetworkImageProvider(
                         'https://images.pexels.com/photos/1496373/pexels-photo-1496373.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                       ),
                       fit: BoxFit.cover),
@@ -666,7 +667,7 @@ class Card3 extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Colors.pink,
                   image: DecorationImage(
-                      image: NetworkImage(
+                      image: CachedNetworkImageProvider(
                         'https://images.pexels.com/photos/1496373/pexels-photo-1496373.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
                       ),
                       fit: BoxFit.cover),

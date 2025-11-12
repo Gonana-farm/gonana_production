@@ -30,7 +30,7 @@ class ActivateUser extends GetxController {
     try {
       var res =
           await NetworkApi().postData({}, ApiRoute.resendActivationCredentials);
-      final result = jsonDecode(res.code);
+      final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log("Success");
         log(result);

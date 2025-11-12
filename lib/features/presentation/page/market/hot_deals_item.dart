@@ -8,6 +8,7 @@ import 'package:gonana/features/presentation/widgets/image_slider_discount.dart'
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import '../../../../consts.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../controllers/market/market_controllers.dart';
 import '../../widgets/bottomsheets.dart';
 import '../../widgets/widgets.dart';
@@ -58,48 +59,8 @@ class _HotDealsItemState extends State<HotDealsItem> {
                           //   height: 30,
                           // ),
                           sizeHor(20.0),
-                          GestureDetector(
-                            onTap: () {
-                              Get.to(() => CartPage());
-                            },
-                            child: Stack(
-                              children: [
-                                SvgPicture.asset(
-                                    height: 40,
-                                    width: 40,
-                                    "assets/svgs/cart.svg"),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    // width: 15,
-                                    // height: 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[500],
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(3.0),
-                                      child: Center(
-                                        child: Obx(() {
-                                          return Text(
-                                            cartController.cartModel!.value
-                                                        .products!.isNotEmpty ||
-                                                    cartController.cartModel! ==
-                                                        null
-                                                ? "${cartController.cartModel!.value.products!.length}"
-                                                : "",
-                                            style: const TextStyle(
-                                              color: primaryColor,
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          CartBadgeIcon(
+                            onTap: () => Get.to(() => CartPage()),
                           )
                         ],
                       ),
@@ -404,8 +365,9 @@ class _HotDealsItemState extends State<HotDealsItem> {
                     GestureDetector(
                       onTap: () async {
                         bool created = false;
-                        created = await cartController.addToCart(
-                            widget.productModel.id, context);
+                        // Use datumId (the 'id' from API) not id (_id)
+                        final productId = widget.productModel.datumId ?? widget.productModel.id;
+                        created = await cartController.addToCart(productId, context);
                         if (created) {
                           await cartController.fetchCart();
                           SuccessSnackbar.show(context, "Item added to cart");

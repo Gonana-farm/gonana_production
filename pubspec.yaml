@@ -2,7 +2,6 @@ name: gonana
 description: A new Flutter project.
 publish_to: 'none'
 
-<<<<<<< Updated upstream
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
 # followed by an optional build number separated by a +.
@@ -16,12 +15,10 @@ publish_to: 'none'
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 version: 1.0.5+1
-=======
-version: 1.0.3+1
->>>>>>> Stashed changes
+
 
 environment:
-  sdk: '>=2.19.6 <3.8.0'  # Compatible with your Flutter 3.29.2 (Dart 3.7.2)
+  sdk: '>=2.19.6 <4.0.0'  # Updated to support Dart 3.9.2
   flutter: ">=3.16.0"
 
 dependencies:
@@ -65,13 +62,11 @@ dependencies:
   provider: ^6.1.1
   currency_converter: ^0.0.5
   http: ^1.1.0
-<<<<<<< Updated upstream
-  onesignal_flutter: ^3.5.1
   package_info_plus: ^5.0.1
 #  uni_links: ^0.5.1
-=======
+
   onesignal_flutter: ^3.5.1  # Keep your version
->>>>>>> Stashed changes
+
 
 dev_dependencies:
   flutter_lints: ^2.0.0

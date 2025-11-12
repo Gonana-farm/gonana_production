@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../consts.dart';
 import '../../../controllers/user/user_controller.dart';
+import '../../../../core/widgets/cached_image.dart';
 import '../../widgets/widgets.dart';
 import 'create_post2.dart';
 
@@ -29,10 +30,10 @@ class _CreatePostState extends State<CreatePost> {
   String placeholderAssetName = 'assets/images/gonanas_profile.png';
   Widget getImageWidget(String imageUrl) {
     if (imageUrl.isNotEmpty && Uri.parse(imageUrl).isAbsolute) {
-      return FadeInImage(
-        placeholder: AssetImage(placeholderAssetName),
-        image: NetworkImage(imageUrl),
+      return CachedImage(
+        imageUrl: imageUrl,
         fit: BoxFit.cover,
+        placeholder: Image.asset(placeholderAssetName),
       );
     } else {
       return Image.asset(placeholderAssetName);
@@ -107,13 +108,12 @@ class _CreatePostState extends State<CreatePost> {
                                           height: 50,
                                           width: 50,
                                           child: ClipOval(
-                                            child: FadeInImage(
+                                            child: CachedImage(
+                                              imageUrl: userController.userModel.value.profilePhoto,
                                               fit: BoxFit.cover,
-                                              image: NetworkImage(
-                                                "${userController.userModel.value.profilePhoto}",
-                                              ),
-                                              placeholder: const AssetImage(
-                                                "assets/images/gonanas_profile.png",
+                                              borderRadius: 25,
+                                              placeholder: const Image(
+                                                image: AssetImage("assets/images/gonanas_profile.png"),
                                               ),
                                             ),
                                           ),

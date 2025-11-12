@@ -58,7 +58,7 @@ class Product {
         id: json["id"],
         title: json["Title"],
         amount: json["Amount"],
-        usdAmount: json["usdAmount"],
+        usdAmount: json["usdAmount"]?.toString(),
         body: json["body"],
         from: json["From"],
         image: json["image"] == null

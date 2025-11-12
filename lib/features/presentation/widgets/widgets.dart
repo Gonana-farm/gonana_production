@@ -425,14 +425,19 @@ class TinyButton extends StatelessWidget {
 //Long Border Buttton
 class LongBorderButton extends StatelessWidget {
   final String title;
-  final VoidCallback onPressed;
-  const LongBorderButton(
-      {super.key, required this.title, required this.onPressed});
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  const LongBorderButton({
+    super.key,
+    required this.title,
+    required this.onPressed,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed: onPressed,
+      onPressed: (isLoading) ? null : onPressed,
       style: ElevatedButton.styleFrom(
           side: const BorderSide(
             color: Color(0xff29844B),
@@ -442,20 +447,29 @@ class LongBorderButton extends StatelessWidget {
           ),
           minimumSize: const Size(342, 60),
           backgroundColor: const Color(0xFFFFFFFF)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            style: TextStyle(color: Colors.white),
-          ),
-          const SizedBox(width: 10.0),
-          const Icon(
-            Icons.arrow_forward,
-            color: Colors.white,
-          ),
-        ],
-      ),
+      child: isLoading
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                color: Color(0xff29844B),
+                strokeWidth: 2,
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(color: Color(0xff29844B)),
+                ),
+                const SizedBox(width: 10.0),
+                const Icon(
+                  Icons.arrow_forward,
+                  color: Color(0xff29844B),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -567,9 +581,14 @@ class DialogGradientButton extends StatelessWidget {
 
 class DialogWhiteButton extends StatelessWidget {
   final String title;
-  final VoidCallback onPressed;
-  const DialogWhiteButton(
-      {super.key, required this.title, required this.onPressed});
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  const DialogWhiteButton({
+    super.key,
+    required this.title,
+    required this.onPressed,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -579,9 +598,9 @@ class DialogWhiteButton extends StatelessWidget {
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
           color: Colors.white,
-          border: Border.all(color: Color(0xff29844B))),
+          border: Border.all(color: const Color(0xff29844B))),
       child: ElevatedButton(
-          onPressed: onPressed,
+          onPressed: (isLoading) ? null : onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
@@ -589,20 +608,29 @@ class DialogWhiteButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(5.0),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: TextStyle(color: Color(0xff29844B)),
-              ),
-              const SizedBox(width: 10.0),
-              const Icon(
-                Icons.arrow_forward,
-                color: Color(0xff29844B),
-              ),
-            ],
-          )),
+          child: isLoading
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Color(0xff29844B),
+                    strokeWidth: 2,
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(color: Color(0xff29844B)),
+                    ),
+                    const SizedBox(width: 10.0),
+                    const Icon(
+                      Icons.arrow_forward,
+                      color: Color(0xff29844B),
+                    ),
+                  ],
+                )),
     );
   }
 }
@@ -649,14 +677,19 @@ class LongTransparentButton extends StatelessWidget {
 //ClickHere Button long
 class LongFlatButton extends StatelessWidget {
   final String title;
-  final VoidCallback onPressed;
-  const LongFlatButton(
-      {super.key, required this.title, required this.onPressed});
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  const LongFlatButton({
+    super.key,
+    required this.title,
+    required this.onPressed,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed: onPressed,
+      onPressed: (isLoading) ? null : onPressed,
       style: ElevatedButton.styleFrom(
           side: const BorderSide(
             color: Color(0xff29844B),
@@ -666,20 +699,29 @@ class LongFlatButton extends StatelessWidget {
           ),
           minimumSize: const Size(342, 60),
           backgroundColor: const Color(0xff29844B)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            style: TextStyle(color: Colors.white),
-          ),
-          const SizedBox(width: 10.0),
-          const Icon(
-            Icons.arrow_forward,
-            color: Colors.white,
-          ),
-        ],
-      ),
+      child: isLoading
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                const SizedBox(width: 10.0),
+                const Icon(
+                  Icons.arrow_forward,
+                  color: Colors.white,
+                ),
+              ],
+            ),
     );
   }
 }
