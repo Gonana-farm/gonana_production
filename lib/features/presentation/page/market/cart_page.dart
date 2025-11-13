@@ -48,6 +48,8 @@ class _CartPageState extends State<CartPage> {
       });
       orderList.clear();
       checkedItems.clear();
+      final cartController = Get.find<CartController>();
+      cartController.selectedItemsCount.value = 0;
   }
 
   void _loadCartData() async {
@@ -97,6 +99,7 @@ class _CartPageState extends State<CartPage> {
             cartController.totalPrice.value = 0;
                                               orderList.clear();
                                               checkedItems.clear();
+                                              cartController.selectedItemsCount.value = 0;
                                               Get.back();
           },
         ),
@@ -247,11 +250,13 @@ class _ImprovedCartCardState extends State<_ImprovedCartCard> {
         checkedItems.add(widget.product);
         cartController.totalPrice.value +=
             (widget.product.amount ?? 0) * _count;
+        cartController.selectedItemsCount.value = checkedItems.length;
         cartController.updateUnitPerItem(_count, widget.index);
       }
     } else {
       checkedItems.remove(widget.product);
       cartController.totalPrice.value -= (widget.product.amount ?? 0) * _count;
+      cartController.selectedItemsCount.value = checkedItems.length;
     }
   }
 
@@ -470,6 +475,14 @@ class _ImprovedCartCardState extends State<_ImprovedCartCard> {
             isDestructive: true,
             isLoading: cartController.isSubmitting.value,
             onConfirm: () async {
+              // Remove from checkedItems if it was selected
+              if (checkedItems.contains(widget.product)) {
+                checkedItems.remove(widget.product);
+                cartController.selectedItemsCount.value = checkedItems.length;
+                // Update total price if item was selected
+                final selectedCount = widget.product.unit ?? 1;
+                cartController.totalPrice.value -= (widget.product.amount ?? 0) * selectedCount;
+              }
               final success =
                   await cartController.removeItem(widget.product.id);
               if (success && dialogContext.mounted) {
@@ -574,10 +587,14 @@ class _CartBottomBar extends StatelessWidget {
             const SizedBox(width: 16),
             Obx(() {
               final cartController = Get.find<CartController>();
+              final hasSelectedItems = cartController.selectedItemsCount.value > 0 && cartController.totalPrice.value > 0;
               return LoadingGradientButton(
                 title: 'Checkout',
-                onPressed: checkedItems.isNotEmpty
+                onPressed: hasSelectedItems
                     ? () {
+                        if (checkedItems.isEmpty) {
+                          return;
+                        }
                         orderList.clear();
                         for (var product in checkedItems) {
                           orderList.add(Order(

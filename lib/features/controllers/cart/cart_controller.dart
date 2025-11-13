@@ -30,6 +30,7 @@ class CartController extends BaseController {
   RxInt quantity = 0.obs;
   RxInt cartItems = 0.obs;
   RxInt totalPrice = 0.obs;
+  RxInt selectedItemsCount = 0.obs;
   String item = "";
   var couriers = <CourierModel>[].obs;
 
