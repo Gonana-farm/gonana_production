@@ -2,18 +2,100 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gonana/features/presentation/page/wallet/wallet_page.dart';
+import 'package:gonana/core/mixins/biometric_auth_mixin.dart';
 import 'package:gonana/features/presentation/page/wallet/wallet_withdrawal.dart';
 import 'package:gonana/features/presentation/widgets/numpad.dart';
-import '../../../controllers/auth/passcode_controller.dart';
-import '/features/presentation/widgets/widgets.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
-class WithdrawalBankPasscode extends StatelessWidget {
-  WithdrawalBankPasscode({Key? key}) : super(key: key);
+import '/features/presentation/widgets/widgets.dart';
+import '../../../../consts.dart';
+import '../../../controllers/auth/passcode_controller.dart';
+
+class WithdrawalBankPasscode extends StatefulWidget {
+  const WithdrawalBankPasscode({Key? key}) : super(key: key);
+  
+  @override
+  State<WithdrawalBankPasscode> createState() => _WithdrawalBankPasscodeState();
+}
+
+class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with BiometricAuthMixin {
   PasscodeController passcodeController = Get.put(PasscodeController());
-  TextEditingController _passCodeController = TextEditingController();
+  final TextEditingController _passCodeController = TextEditingController();
+  bool isLoading = false;
+  
   String get passCode => _passCodeController.text;
+  
+  @override
+  void initState() {
+    super.initState();
+    // Check biometric availability asynchronously and update state
+    checkBiometricAvailability().then((_) {
+      if (mounted) {
+        setState(() {}); // Trigger rebuild to show/hide biometric button
+      }
+    });
+  }
+  
+  Future<void> _executeAction() async {
+    setState(() {
+      isLoading = true;
+    });
+    
+    // Show success dialog
+    if (mounted) {
+      setState(() {
+        isLoading = false;
+      });
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (BuildContext context) {
+          return BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              height: 100,
+              child: AlertDialog(
+                title: const Center(
+                  child: Icon(
+                    size: 60,
+                    Icons.check_circle_outlined,
+                  ),
+                ),
+                content: const Padding(
+                  padding: EdgeInsets.only(left: 60.0),
+                  child: Text('Transaction Successful'),
+                ),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 30.0),
+                    child: DialogGradientButton(
+                      title: 'Proceed',
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        Get.to(() => const WalletWithdrawal());
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+  }
+  
+  Future<void> _handleBiometricAuth() async {
+    await handleBiometricAuth(
+      onSuccess: _executeAction,
+      onError: (error) {
+        if (mounted) {
+          ErrorSnackbar.show(context, error);
+        }
+      },
+    );
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,18 +134,27 @@ class WithdrawalBankPasscode extends StatelessWidget {
                                 // crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text('Four Digit Passcode',
-                                      textAlign: TextAlign.start,
+                                      textAlign: TextAlign.center,
                                       style: TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600)),
-                                  const Text(
-                                      'Enter you four digit password to confirm this\n transaction',
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w400)),
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF1A1A1A))),
+                                  const SizedBox(height: 12),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                    child: const Text(
+                                        'Enter your four digit password to confirm this transaction',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w400,
+                                            color: Color(0xFF444444),
+                                            height: 1.5)),
+                                  ),
+                                  const SizedBox(height: 40),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 50.0, vertical: 50.0),
+                                        horizontal: 40.0),
                                     child: PinCodeTextField(
                                       controller: _passCodeController,
                                       obscureText: true,
@@ -73,9 +164,10 @@ class WithdrawalBankPasscode extends StatelessWidget {
                                         borderWidth: 1,
                                         fieldHeight: 60.0,
                                         fieldWidth: 52.0,
-                                        activeColor: const Color(0xff444444),
-                                        disabledColor: const Color(0xff444444),
+                                        activeColor: greenColor,
+                                        selectedColor: greenColor,
                                         inactiveColor: const Color(0xff444444),
+                                        disabledColor: const Color(0xff444444),
                                       ),
                                       appContext: context,
                                       length: 4,
@@ -90,6 +182,7 @@ class WithdrawalBankPasscode extends StatelessWidget {
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
+                                    faceIdFunction: isBiometricAvailable ? _handleBiometricAuth : null,
                                   )),
                                 ],
                               ),
@@ -102,51 +195,31 @@ class WithdrawalBankPasscode extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: LongGradientButton(
+                  isLoading: isLoading,
                   onPressed: () async {
-                    bool created = false;
-                    print("passcode: $passCode");
-                    created = await passcodeController.verifyPasscode(
-                        passCode, context);
-                    if (created) {
-                      showDialog(
-                        context: context,
-                        barrierDismissible:
-                            true, // Set to true if you want to allow dismissing the dialog by tapping outside it
-                        builder: (BuildContext context) {
-                          return BackdropFilter(
-                            filter: ImageFilter.blur(
-                                sigmaX: 20,
-                                sigmaY:
-                                    20), // Adjust the blur intensity as needed
-                            child: Container(
-                              height: 100,
-                              child: AlertDialog(
-                                title: Center(
-                                  child: Icon(
-                                    size: 60,
-                                    Icons.check_circle_outlined,
-                                  ),
-                                ),
-                                content: Padding(
-                                  padding: const EdgeInsets.only(left: 60.0),
-                                  child: Text('Transaction Succesful'),
-                                ),
-                                actions: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 30.0),
-                                    child: DialogGradientButton(
-                                      title: 'Proceed',
-                                      onPressed: () async {
-                                        Get.to(() => WalletWithdrawal());
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
+                    setState(() {
+                      isLoading = true;
+                    });
+                    try {
+                      bool isPasscode = await passcodeController.verifyPasscode(
+                          passCode, context);
+                      if (isPasscode) {
+                        await _executeAction();
+                      } else {
+                        if (mounted) {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                        ErrorSnackbar.show(context, 'Incorrect passcode');
+                      }
+                    } catch (e) {
+                      debugPrint("Action error: $e");
+                      if (mounted) {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
                     }
                   },
                   title: 'Proceed',

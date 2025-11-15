@@ -118,20 +118,22 @@ class _NumPadState extends State<NumPad> {
                 color: widget.buttonColor,
                 controller: widget.controller,
               ),
-              SizedBox(
-                width: 70,
-                child: GestureDetector(
-                  onTap: widget.faceIdFunction,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xff082D28),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: SvgPicture.asset('assets/svgs/fingerprint_auth.svg',
-                        height: 70, width: 70, fit: BoxFit.fitWidth),
-                  ),
-                ),
-              ),
+              widget.faceIdFunction != null
+                  ? SizedBox(
+                      width: 70,
+                      child: GestureDetector(
+                        onTap: widget.faceIdFunction,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xff082D28),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: SvgPicture.asset('assets/svgs/fingerprint_auth.svg',
+                              height: 70, width: 70, fit: BoxFit.fitWidth),
+                        ),
+                      ),
+                    )
+                  : const SizedBox(width: 70, height: 70),
             ],
           ),
         ],

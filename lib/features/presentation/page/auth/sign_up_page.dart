@@ -79,22 +79,30 @@ class _SignUpState extends State<SignUp> {
                         Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Signup',
-                                      style: TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Signup',
+                                    style: TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF1A1A1A),
                                     ),
-                                    Text('Fill in these details to get started')
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Fill in these details to get started',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w400,
+                                      color: const Color(0xFF444444),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
-                                height: 20,
+                                height: 30,
                               ),
                               SizedBox(
                                 child: Form(
@@ -129,42 +137,70 @@ class _SignUpState extends State<SignUp> {
                                             validator: emailValidator,
                                             label: 'Email',
                                             hint: 'Click Here'),
-                                        sizeVer(20),
-                                        const Text(
-                                          "  Password",
-                                          textAlign: TextAlign.left,
+                                        const SizedBox(height: 20),
+                                        const Padding(
+                                          padding: EdgeInsets.only(left: 4.0, bottom: 8.0),
+                                          child: Text(
+                                            "Password",
+                                            textAlign: TextAlign.left,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
                                         ),
                                         TextFormField(
                                           controller: _password,
                                           obscureText: visibility,
                                           validator: passwordValidator,
                                           decoration: InputDecoration(
-                                              focusedBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: greenColor)),
-                                              suffixIcon: IconButton(
-                                                onPressed: () {
-                                                  visibility == true
-                                                      ? setState(() {
-                                                          visibility = false;
-                                                        })
-                                                      : setState(() {
-                                                          visibility = true;
-                                                        });
-                                                },
-                                                icon: visibility == true
-                                                    ? const Icon(
-                                                        Icons
-                                                            .visibility_outlined,
-                                                      )
-                                                    : const Icon(
-                                                        Icons
-                                                            .visibility_off_outlined,
-                                                      ),
+                                            focusedBorder: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                              borderSide: BorderSide(
+                                                color: greenColor,
+                                                width: 2,
                                               ),
-                                              border:
-                                                  const OutlineInputBorder(),
-                                              hintText: 'Enter your password'),
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: Color(0xFF444444),
+                                              ),
+                                            ),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            contentPadding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 16,
+                                            ),
+                                            suffixIcon: IconButton(
+                                              onPressed: () {
+                                                visibility == true
+                                                    ? setState(() {
+                                                        visibility = false;
+                                                      })
+                                                    : setState(() {
+                                                        visibility = true;
+                                                      });
+                                              },
+                                              icon: visibility == true
+                                                  ? Icon(
+                                                      Icons.visibility_outlined,
+                                                      color: greenColor,
+                                                    )
+                                                  : const Icon(
+                                                      Icons.visibility_off_outlined,
+                                                      color: Color(0xFF444444),
+                                                    ),
+                                            ),
+                                            hintText: 'Enter your password',
+                                            hintStyle: const TextStyle(
+                                              color: Color(0xFF444444),
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
                                         ),
                                         const SizedBox(height: 10),
                                         CSCPickerPlus(
@@ -230,9 +266,31 @@ class _SignUpState extends State<SignUp> {
                                   onTap: () {
                                     Get.offAll(() => const Login());
                                   },
-                                  child: const Text(
-                                      'Already have an account? Login',
-                                      style: TextStyle(color: Colors.blue)),
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0,
+                                      vertical: 8.0,
+                                    ),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        style: const TextStyle(
+                                          color: Color(0xFF444444),
+                                          fontSize: 14,
+                                        ),
+                                        children: [
+                                          const TextSpan(text: 'Already have an account? '),
+                                          TextSpan(
+                                            text: 'Login',
+                                            style: TextStyle(
+                                              color: greenColor,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ])
@@ -246,35 +304,50 @@ class _SignUpState extends State<SignUp> {
                       isLoading: isLoading,
                       title: 'Proceed',
                       onPressed: () async {
-                        bool isValid = _signInkey.currentState!.validate();
-                        if (isValid && !countryValueError) {
-                          setState(() {
-                            isLoading = true;
-                          });
-                          bool isSuccess = await signUpController.signUp(
-                            firstName,
-                            lastName,
-                            phoneNumber,
-                            email,
-                            password,
-                            countryValue,
-                            context,
-                          );
-                          if (isSuccess) {
-                            Get.to(() => const Verification());
+                        setState(() {
+                          isLoading = true;
+                        });
+                        try {
+                          bool isValid = _signInkey.currentState!.validate();
+                          if (isValid && !countryValueError) {
+                            bool isSuccess = await signUpController.signUp(
+                              firstName,
+                              lastName,
+                              phoneNumber,
+                              email,
+                              password,
+                              countryValue,
+                              context,
+                            );
+                            if (isSuccess) {
+                              // Navigation happens, loading will stop when widget unmounts
+                              if (mounted) {
+                                setState(() {
+                                  isLoading = false;
+                                });
+                              }
+                              Get.to(() => const Verification());
+                            } else {
+                              if (mounted) {
+                                setState(() {
+                                  isLoading = false;
+                                });
+                              }
+                            }
                           } else {
+                            if (mounted) {
+                              setState(() {
+                                isLoading = false;
+                              });
+                            }
+                          }
+                        } catch (e) {
+                          debugPrint("Signup error: $e");
+                          if (mounted) {
                             setState(() {
-                              isLoading =
-                                  false; // Set isLoading to false on failure
+                              isLoading = false;
                             });
                           }
-                        } else {
-                          // setState(() {
-                          //   countryValueError = true;
-                          // });
-                          setState(() {
-                            isLoading = false;
-                          });
                         }
                       },
                     ),

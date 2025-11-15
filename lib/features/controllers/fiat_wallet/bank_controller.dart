@@ -32,14 +32,28 @@ class BankController extends GetxController {
     }
   }
 
-  List<String> banks = [];
+  final RxList<String> banks = <String>[].obs;
+  final RxList<String> filteredBanks = <String>[].obs;
 
   sortBanks() {
     // this will clear the list to prevent multiple occurrence of courses
     banks.clear();
     // this will get each course and add it to the courses list i declared above
     for (var i = 0; i < bankModel!.data!.length; i++) {
-      banks.insert(0, bankModel!.data!.elementAt(i).bankName!);
+      banks.add(bankModel!.data!.elementAt(i).bankName!);
+    }
+    // Sort alphabetically
+    banks.sort((a, b) => a.compareTo(b));
+    filteredBanks.value = List<String>.from(banks);
+  }
+  
+  void filterBanks(String query) {
+    if (query.isEmpty) {
+      filteredBanks.value = List<String>.from(banks);
+    } else {
+      filteredBanks.value = banks
+          .where((bank) => bank.toLowerCase().contains(query.toLowerCase()))
+          .toList();
     }
   }
 

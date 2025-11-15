@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart' as getx;
+import 'package:get/get.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/core/services/cache_service.dart';
@@ -33,6 +33,7 @@ class CartController extends BaseController {
   RxInt selectedItemsCount = 0.obs;
   String item = "";
   var couriers = <CourierModel>[].obs;
+  var courierModel = Rx<CourierModel?>(null);
 
   void updateQuantityPerItem(int newQuantity) {
     quantity.value = newQuantity;
@@ -536,26 +537,23 @@ class CartController extends BaseController {
     }
   }
 
-  CourierModel? courierModel;
   Future<bool> fetchActiveCourier() async {
     try {
       var res = await NetworkApi().authGetData(ApiRoute.fetchCourier);
       final result = jsonDecode(res.body);
-      //courierModel = courierModelFromJson(res.body);
       if (res.statusCode == 200) {
         log("Couriers: $result");
-        courierModel = courierModelFromJson(res.body);
-        update();
+        courierModel.value = courierModelFromJson(res.body);
         return true;
       } else {
         log("Fail Couriers: $result");
-        update();
+        courierModel.value = null;
         return false;
       }
     } catch (e, s) {
       log("fetchActiveCourier Error=> $e");
       log("fetchActiveCourier Stack=> $s");
-      update();
+      courierModel.value = null;
       return false;
     }
   }

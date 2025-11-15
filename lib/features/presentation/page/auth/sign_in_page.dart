@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:gonana/consts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../services/local_auth_service.dart';
+import 'package:local_auth/local_auth.dart';
 import '../../../controllers/auth/get_details.dart';
 import '../../../controllers/auth/password_controller.dart';
 import '../../../controllers/auth/sign_in_controller.dart';
@@ -33,26 +34,108 @@ class _LoginState extends State<Login> {
   bool isLoading = false;
 
   bool authenticate = false;
+  bool isBiometricAvailable = false;
+  
+  Future<void> checkBiometricAvailability() async {
+    try {
+      final auth = LocalAuthentication();
+      isBiometricAvailable = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+    } catch (e) {
+      isBiometricAvailable = false;
+    }
+  }
+  
   Future<bool> getBiometrics() async {
-    authenticate = await LocalAuth.authenticate();
-    return authenticate;
+    try {
+      final result = await LocalAuth.authenticate();
+      authenticate = result;
+      return result;
+    } catch (e) {
+      debugPrint("Biometric error: $e");
+      authenticate = false;
+      return false;
+    }
   }
 
-  var userEmail;
-  Future getEmail() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    userEmail = prefs.getString("userEmail") ?? "";
-    print(userEmail);
+  String userEmail = "";
+  bool _emailMatchesCached = true;
+  
+  Future<void> getEmail() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final email = prefs.getString("userEmail") ?? "";
+      print("🔍 Retrieved userEmail from SharedPreferences: '$email'");
+      if (mounted) {
+        setState(() {
+          userEmail = email;
+          // Pre-fill email field if available
+          if (email.isNotEmpty && _email.text.isEmpty) {
+            _email.text = email;
+            _emailMatchesCached = true;
+          } else if (_email.text.isNotEmpty) {
+            // Check if current email matches cached
+            _emailMatchesCached = _email.text.trim() == email.trim();
+          }
+        });
+      }
+      print("✅ userEmail state updated: '$userEmail'");
+    } catch (e) {
+      debugPrint("❌ Error retrieving userEmail: $e");
+    }
+  }
+  
+  void _checkEmailMatch() {
+    final currentEmail = _email.text.trim();
+    final matches = currentEmail == userEmail.trim();
+    if (_emailMatchesCached != matches) {
+      setState(() {
+        _emailMatchesCached = matches;
+      });
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    getEmail();
+    _initializeData();
+    // Listen to email field changes to check if it matches cached email
+    _email.addListener(_checkEmailMatch);
+  }
+  
+  @override
+  void dispose() {
+    _email.removeListener(_checkEmailMatch);
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+  
+  Future<void> _initializeData() async {
+    await getEmail();
+    await checkBiometricAvailability();
+    if (mounted) {
+      setState(() {}); // Trigger rebuild to show/hide biometric button
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Always check for email when widget builds (e.g., after navigation from logout)
+    // This ensures the biometric button shows even after logout/restart
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        // Re-check email and biometric availability to ensure UI is up-to-date
+        // This is especially important after logout or app restart
+        final prefs = await SharedPreferences.getInstance();
+        final email = prefs.getString("userEmail") ?? "";
+        // If email exists in storage but not in state, or if state is empty, refresh
+        if (email.isNotEmpty && (userEmail.isEmpty || userEmail != email)) {
+          await getEmail();
+          await checkBiometricAvailability();
+        }
+      }
+    });
+    
     SignInController signInController = Get.put(SignInController());
     return Scaffold(
         backgroundColor: const Color(0xffF1F1F1),
@@ -74,26 +157,30 @@ class _LoginState extends State<Login> {
               padding: const EdgeInsets.fromLTRB(20, 50, 20, 10),
               child: ListView(children: [
                 Container(
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         'Hey There,',
                         style: TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.bold),
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1A1A1A),
+                        ),
                       ),
-                      SizedBox(
-                        height: 10,
-                      ),
+                      const SizedBox(height: 12),
                       Text(
                         'The Gonana universe is here.',
                         style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w400),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF444444),
+                        ),
                       )
                     ],
                   ),
                 ),
-                const SizedBox(height: 65),
+                const SizedBox(height: 50),
                 SizedBox(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,37 +201,73 @@ class _LoginState extends State<Login> {
                                     controller: _email,
                                     validator: emailValidator,
                                     label: 'Email',
-                                    hint: 'Enter your email address'),
-                                const SizedBox(height: 12),
-                                const Text('Password'),
+                                    hint: 'Enter your email address',
+                                    onChanged: (value) {
+                                      _checkEmailMatch();
+                                    }),
+                                const SizedBox(height: 20),
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 4.0, bottom: 8.0),
+                                  child: Text(
+                                    'Password',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
                                 TextFormField(
                                   controller: _password,
                                   obscureText: visibility,
                                   validator: inputValidator,
                                   decoration: InputDecoration(
-                                      focusedBorder: OutlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: greenColor)),
-                                      suffixIcon: IconButton(
-                                        onPressed: () {
-                                          visibility == true
-                                              ? setState(() {
-                                                  visibility = false;
-                                                })
-                                              : setState(() {
-                                                  visibility = true;
-                                                });
-                                        },
-                                        icon: visibility == true
-                                            ? const Icon(
-                                                Icons.visibility_outlined,
-                                              )
-                                            : const Icon(
-                                                Icons.visibility_off_outlined,
-                                              ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(
+                                        color: greenColor,
+                                        width: 2,
                                       ),
-                                      border: const OutlineInputBorder(),
-                                      hintText: 'Enter your password'),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(
+                                        color: Color(0xFF444444),
+                                      ),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      onPressed: () {
+                                        visibility == true
+                                            ? setState(() {
+                                                visibility = false;
+                                              })
+                                            : setState(() {
+                                                visibility = true;
+                                              });
+                                      },
+                                      icon: visibility == true
+                                          ? Icon(
+                                              Icons.visibility_outlined,
+                                              color: greenColor,
+                                            )
+                                          : const Icon(
+                                              Icons.visibility_off_outlined,
+                                              color: Color(0xFF444444),
+                                            ),
+                                    ),
+                                    hintText: 'Enter your password',
+                                    hintStyle: const TextStyle(
+                                      color: Color(0xFF444444),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -153,50 +276,105 @@ class _LoginState extends State<Login> {
                         const SizedBox(
                           height: 15,
                         ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                Get.to(() => ForgotPassword());
-                              },
-                              child: const Padding(
-                                padding: EdgeInsets.only(left: 30.0),
-                                child: Text('Forgot Password?',
-                                    style: TextStyle(color: Colors.grey)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  Get.to(() => ForgotPassword());
+                                },
+                                borderRadius: BorderRadius.circular(4),
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8.0,
+                                    vertical: 4.0,
+                                  ),
+                                  child: Text(
+                                    'Forgot Password?',
+                                    style: TextStyle(
+                                      color: Color(0xFF29844B),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            userEmail != ""
-                                ? Flexible(
-                                    child: InkWell(
-                                      onTap: () async {
-                                        await getBiometrics();
-                                        if (authenticate) {
-                                          setState(() {
-                                            isLoading = true;
-                                          });
-                                          bool isSuccess =
-                                              await signInController
-                                                  .signInWithBiometrics(
-                                                      userEmail, context);
-                                          if (isSuccess) {
-                                            Get.to(() => HomePage(navIndex: 0));
+                              if (userEmail.isNotEmpty && 
+                                  isBiometricAvailable && 
+                                  _emailMatchesCached)
+                                InkWell(
+                                  onTap: () async {
+                                    try {
+                                      final success = await getBiometrics();
+                                      if (success) {
+                                        setState(() {
+                                          isLoading = true;
+                                        });
+                                        bool isSuccess = await signInController
+                                            .signInWithBiometrics(
+                                                userEmail, context);
+                                        if (isSuccess) {
+                                          // Navigation happens in controller, loading will stop when widget unmounts
+                                          if (mounted) {
                                             setState(() {
                                               isLoading = false;
                                             });
-                                          } else {
+                                          }
+                                        } else {
+                                          if (mounted) {
                                             setState(() {
                                               isLoading = false;
                                             });
                                           }
                                         }
-                                      },
-                                      child: Text('Login with biometrics',
-                                          style: TextStyle(color: Colors.grey)),
+                                      } else {
+                                        // User cancelled biometric authentication
+                                        if (mounted) {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                        }
+                                      }
+                                    } catch (e) {
+                                      debugPrint("Biometric login error: $e");
+                                      if (mounted) {
+                                        setState(() {
+                                          isLoading = false;
+                                        });
+                                      }
+                                    }
+                                  },
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0,
+                                      vertical: 4.0,
                                     ),
-                                  )
-                                : Container()
-                          ],
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.fingerprint,
+                                          color: greenColor,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'Login with biometrics',
+                                          style: TextStyle(
+                                            color: greenColor,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         const SizedBox(
                           height: 20,
@@ -209,24 +387,41 @@ class _LoginState extends State<Login> {
                                   setState(() {
                                     isLoading = true;
                                   });
-                                  bool isValid =
-                                      _signInkey.currentState!.validate();
-                                  if (isValid) {
-                                    bool isSuccess = await signInController
-                                        .signIn(email, password, context);
-                                    log('isSuccess: $isSuccess');
-                                    if (isSuccess == true) {
-                                      // Get.to(() => HomePage(navIndex: 0));
+                                  try {
+                                    bool isValid =
+                                        _signInkey.currentState!.validate();
+                                    if (isValid) {
+                                      bool isSuccess = await signInController
+                                          .signIn(email, password, context);
+                                      log('isSuccess: $isSuccess');
+                                      if (isSuccess == true) {
+                                        // Navigation happens in controller, loading will stop when widget unmounts
+                                        if (mounted) {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                        }
+                                      } else {
+                                        if (mounted) {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                        }
+                                      }
                                     } else {
+                                      if (mounted) {
+                                        setState(() {
+                                          isLoading = false;
+                                        });
+                                      }
+                                    }
+                                  } catch (e) {
+                                    debugPrint("Login error: $e");
+                                    if (mounted) {
                                       setState(() {
-                                        isLoading =
-                                            false; // Set isLoading to false on failure
+                                        isLoading = false;
                                       });
                                     }
-                                  } else {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
                                   }
                                 })),
                         const SizedBox(
@@ -237,8 +432,31 @@ class _LoginState extends State<Login> {
                             onTap: () {
                               Get.offAll(() => const SignUp());
                             },
-                            child: const Text('signup as new user',
-                                style: TextStyle(color: Colors.blue)),
+                            borderRadius: BorderRadius.circular(4),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8.0,
+                                vertical: 8.0,
+                              ),
+                              child: RichText(
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                    color: Color(0xFF444444),
+                                    fontSize: 14,
+                                  ),
+                                  children: [
+                                    const TextSpan(text: "Don't have an account? "),
+                                    TextSpan(
+                                      text: 'Sign up',
+                                      style: TextStyle(
+                                        color: greenColor,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ]),

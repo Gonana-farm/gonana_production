@@ -1,13 +1,10 @@
 import 'dart:math';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/controllers/crypto/cryptoController.dart';
-import 'package:gonana/features/presentation/page/auth/emailverification.dart';
 import 'package:gonana/features/presentation/page/crypto_pay/crypto_pay.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,14 +14,10 @@ import '../../../consts.dart';
 import '../../controllers/fiat_wallet/transaction_controller.dart';
 import '../../controllers/swap/swap_controller.dart';
 import '../../controllers/user/user_controller.dart';
-import '../page/home.dart';
 import '../page/market/product_checkout.dart';
-import '../page/swap/swap_page.dart';
 import '../page/verification/verification.dart';
 import '../page/wallet/wallet_page.dart';
 import 'CheckoutButton.dart';
-import 'DeliveryCard.dart';
-import 'PaymentCard.dart';
 
 tokenBottomSheet1(BuildContext context) {
   List<String> tokenNames = [
@@ -48,9 +41,17 @@ tokenBottomSheet1(BuildContext context) {
   showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (context) {
         return Container(
             height: MediaQuery.of(context).size.height * 0.85,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
@@ -74,7 +75,8 @@ tokenBottomSheet1(BuildContext context) {
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                   ),
                   const Text(
-                      'Complete your verification and unlock amazing features on gonana.'),
+                      'Complete your verification and unlock amazing features on Gonana.',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF444444))),
                   // const EnterText(label: '', hint: 'Search a token name'),
                   SizedBox(height: 10),
                   Container(
@@ -190,7 +192,8 @@ tokenBottomSheet2(BuildContext context) {
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                   ),
                   const Text(
-                      'Complete your verification and unlock amazing features on gonana.'),
+                      'Complete your verification and unlock amazing features on Gonana.',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF444444))),
                   // const EnterText(label: '', hint: 'Search a token name'),
                   SizedBox(height: 10),
                   Container(
@@ -278,6 +281,7 @@ checkout(BuildContext context, var courier) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    backgroundColor: Colors.transparent,
     builder: (context) {
       String selectedRadioValue = '';
       UserController userController = Get.put(UserController());
@@ -294,6 +298,7 @@ checkout(BuildContext context, var courier) {
           builder: (BuildContext context, StateSetter setState) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.6,
+          color: Colors.white,
           child: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 25.0),
@@ -590,7 +595,11 @@ cryptoPayBottomSheet(BuildContext context) {
                     'Payment Option',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                   ),
-                  const Text('Select a payment option.'),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Select a payment option.',
+                    style: TextStyle(fontSize: 15, color: Color(0xFF444444)),
+                  ),
                   // const EnterText(label: '', hint: 'Search a token name'),
                   SizedBox(height: 10),
                   Container(
@@ -732,13 +741,13 @@ class completeVerificationBottomSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 10),
                     Text(
-                      'Complete your verification and unlock  amazing\nfeatures on gonana.',
+                      'Complete your verification and unlock amazing features on Gonana.',
                       style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 14,
+                        color: Color(0xFF444444),
+                        fontSize: 15,
                         fontFamily: 'Proxima Nova',
                         fontWeight: FontWeight.w400,
-                        height: 1,
+                        height: 1.5,
                       ),
                     ),
                     SizedBox(height: 20),

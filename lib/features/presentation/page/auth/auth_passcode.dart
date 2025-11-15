@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/auth/passcode_controller.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../services/local_auth_service.dart';
-import '../../../controllers/user/user_controller.dart';
-import '../../widgets/bottomsheets.dart';
-import '/features/presentation/page/home.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '/features/presentation/page/home.dart';
+import '../../../../consts.dart';
+import '../../../controllers/user/user_controller.dart';
 import '../../widgets/numpad.dart';
 import '../../widgets/widgets.dart';
+import 'sign_in_page.dart';
 
 class SetPasscode extends StatefulWidget {
   const SetPasscode({super.key});
@@ -90,9 +91,10 @@ class _SetPasscodeState extends State<SetPasscode> {
                           borderWidth: 1,
                           fieldHeight: 60.0,
                           fieldWidth: 64.0,
-                          activeColor: const Color(0xff444444),
-                          disabledColor: const Color(0xff444444),
+                          activeColor: greenColor,
+                          selectedColor: greenColor,
                           inactiveColor: const Color(0xff444444),
+                          disabledColor: const Color(0xff444444),
                         ),
                         appContext: context,
                         length: 4,
@@ -133,14 +135,16 @@ class _SetPasscodeState extends State<SetPasscode> {
                   setState(() {
                     isLoading = true;
                   });
-                  bool created = false;
-                  print("passcode: $passCode");
-                  created = await passcodeController.createPasscode(passCode);
-                  if (created) {
-                    setState(() {
-                      isLoading = false;
-                    });
-                    showDialog(
+                  try {
+                    print("passcode: $passCode");
+                    bool created = await passcodeController.createPasscode(passCode);
+                    if (created) {
+                      if (mounted) {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
+                      showDialog(
                       context: context,
                       barrierDismissible:
                           true, // Set to true if you want to allow dismissing the dialog by tapping outside it
@@ -170,9 +174,18 @@ class _SetPasscodeState extends State<SetPasscode> {
                                     title: 'Proceed',
                                     onPressed: () async {
                                       Navigator.pop(context);
-                                      Get.offAll(() => HomePage(navIndex: 0));
-                                      signInController
-                                          .startLogoutTimer(context);
+                                      // Check if user has a token
+                                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                                      String? token = prefs.getString('token');
+                                      
+                                      if (token != null && token.isNotEmpty) {
+                                        // User has token, navigate to home
+                                        Get.offAll(() => HomePage(navIndex: 0));
+                                        signInController.startLogoutTimer(context);
+                                      } else {
+                                        // No token, navigate to sign-in screen
+                                        Get.offAll(() => const Login());
+                                      }
                                     },
                                   ),
                                 ),
@@ -183,10 +196,21 @@ class _SetPasscodeState extends State<SetPasscode> {
                       },
                     );
                   } else {
+                    if (mounted) {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
                     ErrorSnackbar.show(context, "Unsuccessful");
-                    setState(() {
-                      isLoading = true;
-                    });
+                  }
+                  } catch (e) {
+                    debugPrint("Passcode creation error: $e");
+                    if (mounted) {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
+                    ErrorSnackbar.show(context, "An error occurred");
                   }
                 })
           ],

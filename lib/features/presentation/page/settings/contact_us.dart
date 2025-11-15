@@ -116,21 +116,43 @@ class _ContactUsState extends State<ContactUs> {
                           setState(() {
                             isLoading = true;
                           });
-                          bool isValid = _contactKey.currentState!.validate();
-                          if (isValid) {
-                            bool created = await userController.contactUs(
-                              _title.text.trim(),
-                              _body.text.trim(),
-                              userController.userModel.value.email ?? "",
-                              "${userController.userModel.value.firstName ?? ""} ${userController.userModel.value.lastName ?? ""}"
-                                  .trim(),
-                              context,
-                            );
+                          try {
+                            bool isValid = _contactKey.currentState!.validate();
+                            if (isValid) {
+                              bool created = await userController.contactUs(
+                                _title.text.trim(),
+                                _body.text.trim(),
+                                userController.userModel.value.email ?? "",
+                                "${userController.userModel.value.firstName ?? ""} ${userController.userModel.value.lastName ?? ""}"
+                                    .trim(),
+                                context,
+                              );
 
-                            if (created) {
-                              Get.offAll(() => HomePage(navIndex: 3));
-                              isLoading = false;
+                              if (created) {
+                                // Navigation happens, loading will stop when widget unmounts
+                                if (mounted) {
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                }
+                                Get.offAll(() => HomePage(navIndex: 3));
+                              } else {
+                                if (mounted) {
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                }
+                              }
                             } else {
+                              if (mounted) {
+                                setState(() {
+                                  isLoading = false;
+                                });
+                              }
+                            }
+                          } catch (e) {
+                            debugPrint("Contact us error: $e");
+                            if (mounted) {
                               setState(() {
                                 isLoading = false;
                               });

@@ -198,10 +198,14 @@ class TransactionController extends GetxController {
 
   Rx<Transaction.GetTransactionModel> transactionModel =
       Rx<Transaction.GetTransactionModel>(Transaction.GetTransactionModel());
-  int transactionLimit = 15;
+  int transactionLimit = 10; // Changed to 10 per page
   int transactionPage = 1;
+  bool hasMoreTransactions = true;
+  bool isLoadingMore = false;
+  
   Future<bool> fetchTransactions() async {
     transactionPage = 1;
+    hasMoreTransactions = true;
     try {
       var responseBody = await NetworkApi().authGetData(
           "api/transaction/user-transactions?limit=$transactionLimit&page=$transactionPage");
@@ -210,9 +214,12 @@ class TransactionController extends GetxController {
       if (responseBody.statusCode == 200) {
         transactionModel.value =
             Transaction.getTransactionModelFromJson(responseBody.body);
+        // Check if there are more transactions
+        final transactions = response["transactions"] as List<dynamic>?;
+        if (transactions == null || transactions.length < transactionLimit) {
+          hasMoreTransactions = false;
+        }
         print("Wallet transactions || $response");
-        print(
-            "Wallet transactions | || ${transactionModel!.value.transactions![0].transactions!.amountSettled}");
         return true;
       } else {
         print("Wallet transactions got here again (error)");
@@ -225,39 +232,49 @@ class TransactionController extends GetxController {
     }
   }
 
-  Future fetchMoreTransactions() async {
-    await transactionPage++;
+  Future<bool> fetchMoreTransactions() async {
+    if (isLoadingMore || !hasMoreTransactions) return false;
+    
+    isLoadingMore = true;
+    transactionPage++;
     try {
       print("page test 1 $transactionPage");
       var responseBody = await NetworkApi().authGetData(
           "api/transaction/user-transactions?limit=$transactionLimit&page=$transactionPage");
       var response = jsonDecode(responseBody.body);
-      if (response != null &&
-          transactionModel.value != null &&
-          transactionModel.value!.transactions != null &&
-          transactionModel.value!.transactions!.isNotEmpty) {
+      if (responseBody.statusCode == 200) {
         final dataToAdd =
             (response["transactions"] as List<dynamic>?)?.map((item) {
                   return Transaction.Transaction.fromJson(item);
                 })?.toList() ??
                 [];
-        // if (dataToAdd.length < limit) {
-        //   updateHasMore(false);
-        // }
+        
         if (dataToAdd.isNotEmpty) {
+          transactionModel.value.transactions ??= [];
           transactionModel.value.transactions!.addAll(dataToAdd);
+          // Check if there are more transactions
+          if (dataToAdd.length < transactionLimit) {
+            hasMoreTransactions = false;
+          }
           update();
           print("pagination got here $transactionPage");
-          print(
-              "New data body: ${transactionModel.value.transactions!.length}");
-          print(
-              "New data body: ${transactionModel.value.transactions![0].transactions!.amountSettled}");
+          print("New data body: ${transactionModel.value.transactions!.length}");
+        } else {
+          hasMoreTransactions = false;
         }
         print(response);
+        isLoadingMore = false;
+        return true;
+      } else {
+        isLoadingMore = false;
+        hasMoreTransactions = false;
+        return false;
       }
     } catch (e, s) {
       print(e);
       print(s);
+      isLoadingMore = false;
+      return false;
     }
   }
 

@@ -131,12 +131,15 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Colors.white,
         currentIndex: widget.navIndex,
         onTap: (index) => setState(() {
-          // currentIndex = widget.navIndex;
           widget.navIndex = index;
         }),
         selectedItemColor: const Color.fromRGBO(41, 132, 75, 1),
         unselectedItemColor: const Color.fromRGBO(41, 45, 50, 1),
-        iconSize: 30,
+        selectedFontSize: 12,
+        unselectedFontSize: 12,
+        type: BottomNavigationBarType.fixed,
+        elevation: 8,
+        iconSize: 26,
         items: [
           BottomNavigationBarItem(
             icon: SvgPicture.asset(

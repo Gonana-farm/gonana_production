@@ -46,50 +46,110 @@ class Splash4 extends StatelessWidget {
                           'Crypto as a \nmeans of \npayment.',
                           style: TextStyle(
                               fontSize: MediaQuery.of(context).size.width * 0.1,
-                              fontWeight: FontWeight.w400,
-                              color: const Color(0xffFFFFFF)),
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xffFFFFFF),
+                              height: 1.2),
                           textAlign: TextAlign.left,
                         ),
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12.0),
+                      padding: const EdgeInsets.only(top: 24.0, bottom: 16.0),
                       child: Center(
+                        child: Container(
+                          width: double.infinity,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
                           child: ElevatedButton(
-                        onPressed: () {
-                          Get.offAll(() => const Login());
-                        },
-                        style: ElevatedButton.styleFrom(
-                            side: const BorderSide(
-                              color: Color(0xffFFFFFF),
+                            onPressed: () {
+                              Get.offAll(() => const Login());
+                            },
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(5.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Login',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 12.0),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                              ],
                             ),
-                            minimumSize: const Size(342, 60),
-                            backgroundColor: const Color(0xffFFFFFF)),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text('Login',
-                                style: TextStyle(color: Colors.black)),
-                            SizedBox(width: 10.0),
-                            Icon(
-                              Icons.arrow_forward,
-                              color: Colors.black,
-                            ),
-                          ],
+                          ),
                         ),
-                      )),
+                      ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 0.0),
+                      padding: const EdgeInsets.only(top: 0.0, bottom: 20.0),
                       child: Center(
-                        child: LongTransparentButton(
-                          title: 'Signup',
-                          onPressed: () {
-                            Get.offAll(() => const SignUp());
-                          },
+                        child: Container(
+                          width: double.infinity,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 2,
+                            ),
+                          ),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Get.offAll(() => const SignUp());
+                            },
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Signup',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 12.0),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     )

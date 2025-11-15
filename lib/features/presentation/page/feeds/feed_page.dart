@@ -2,20 +2,21 @@
 
 import 'dart:async';
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/post/post_controllers.dart';
 import 'package:gonana/features/data/models/post_model.dart';
-import 'package:gonana/features/presentation/page/feeds/share_post_bottomsheet.dart';
 import 'package:gonana/features/presentation/page/feeds/story_view.dart';
 import 'package:gonana/features/presentation/page/feeds/user_store.dart';
 import 'package:gonana/features/presentation/page/market/cart_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 // import 'package:uni_links/uni_links.dart';
 import '../../../../consts.dart';
-import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../../core/widgets/cached_image.dart';
+import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../controllers/cart/cart_controller.dart';
 import '../../../controllers/user/user_controller.dart';
 import '../../widgets/warning_widget.dart';
@@ -52,7 +53,7 @@ class _FeedsPageState extends State<FeedsPage> {
   ];
   String placeholderAssetName = 'assets/images/gonanas_profile.png';
   bool isCommentLoading = false;
-  bool isVisitStoreLoading = false;
+  final Set<int> _loadingStoreIndices = <int>{};
   Widget getImageWidget(String imageUrl) {
     try {
       if (imageUrl.isNotEmpty && Uri.parse(imageUrl).isAbsolute) {
@@ -80,6 +81,8 @@ class _FeedsPageState extends State<FeedsPage> {
 
   ScrollController scrollController = ScrollController();
   bool loading = false;
+  bool isInitialLoading = true;
+
   getMoreData() async {
     setState(() {
       loading = true;
@@ -94,12 +97,33 @@ class _FeedsPageState extends State<FeedsPage> {
   void initState() {
     super.initState();
     getBVNStatus();
+    // Fetch posts if not already loaded
+    if (postController.postModel == null ||
+        postController.postModel!.data == null ||
+        postController.postModel!.data!.isEmpty) {
+      postController.getPosts().then((_) {
+        if (mounted) {
+          setState(() {
+            isInitialLoading = false;
+          });
+        }
+      });
+    } else {
+      setState(() {
+        isInitialLoading = false;
+      });
+    }
+
     scrollController.addListener(() {
-      if (scrollController.position.pixels ==
-          scrollController.position.maxScrollExtent) {
-        getMoreData();
+      if (scrollController.hasClients &&
+          scrollController.position.pixels >=
+              scrollController.position.maxScrollExtent - 200) {
+        if (!loading) {
+          getMoreData();
+        }
       }
     });
+
     if (postController.postModel != null) {
       for (int i = 0; i < postController.postModel!.data!.length; i++) {
         final product = postController.postModel!.data![i].product;
@@ -167,11 +191,13 @@ class _FeedsPageState extends State<FeedsPage> {
                                         width: 50,
                                         child: ClipOval(
                                           child: CachedImage(
-                                            imageUrl: userController.userModel.value.profilePhoto,
+                                            imageUrl: userController
+                                                .userModel.value.profilePhoto,
                                             fit: BoxFit.cover,
                                             borderRadius: 25,
                                             placeholder: const Image(
-                                              image: AssetImage("assets/images/gonanas_profile.png"),
+                                              image: AssetImage(
+                                                  "assets/images/gonanas_profile.png"),
                                             ),
                                           ),
                                         ),
@@ -223,588 +249,591 @@ class _FeedsPageState extends State<FeedsPage> {
                   child: Container(
                     // height: MediaQuery.of(context).size.height * 0.3,
                     // width: 342,
-                    child:
-                        postController.postModel != null &&
-                                postController.postModel!.data!.isNotEmpty &&
-                                postController.postModel!.data != null
-                            ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  ((BVNisSubmited != null && BVNisSubmited!) ||
-                                              (userController.userModel != null &&
-                                                  userController.userModel.value
-                                                          .virtualAccountNumber !=
+                    child: isInitialLoading
+                        ? Container(
+                            height: MediaQuery.of(context).size.height * 0.5,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: greenColor,
+                              ),
+                            ),
+                          )
+                        : Obx(() {
+                            final hasData = postController.postModel != null &&
+                                postController.postModel!.data != null &&
+                                postController.postModel!.data!.isNotEmpty;
+
+                            return hasData
+                                ? Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ((BVNisSubmited != null &&
+                                                      BVNisSubmited!) ||
+                                                  (userController.userModel !=
+                                                          null &&
+                                                      userController
+                                                              .userModel
+                                                              .value
+                                                              .virtualAccountNumber !=
+                                                          null &&
+                                                      userController
+                                                          .userModel
+                                                          .value
+                                                          .virtualAccountNumber!
+                                                          .isNotEmpty)) ||
+                                              (userController.userModel !=
                                                       null &&
-                                                  userController
-                                                      .userModel
-                                                      .value
-                                                      .virtualAccountNumber!
-                                                      .isNotEmpty)) ||
-                                          (userController.userModel != null &&
-                                              userController.userModel.value
-                                                      .country !=
-                                                  null &&
-                                              !userController
-                                                  .userModel.value.country!
-                                                  .contains("Nigeria"))
-                                      ? Container(height: 1)
-                                      : const WarningWidget(),
-                                  Container(
-                                    height: MediaQuery.of(context).size.height *
-                                        0.7,
-                                    child: Column(
-                                      children: [
-                                        Expanded(
-                                          child: ListView.builder(
-                                              controller: scrollController,
-                                              itemCount: postController
-                                                      .postModel
-                                                      ?.data
-                                                      ?.length ??
-                                                  0,
-                                              // itemCount: postModel.body!.length,
-                                              itemBuilder:
-                                                  (BuildContext context,
-                                                      int index) {
-                                                final reversedIndex =
-                                                    (postController.postModel!
-                                                                .data!.length -
-                                                            1) -
-                                                        index;
-                                                // bool postLiked = likedPostIndices
-                                                //     .contains(index);
-                                                bool postLiked = postController
-                                                    .postModel!
-                                                    .data![index]
-                                                    .product!
-                                                    .likes!
-                                                    .any((like) =>
-                                                        like is Map<String,
-                                                            dynamic> &&
-                                                        like['id'] ==
-                                                            userController
-                                                                .userModel
-                                                                .value
-                                                                .id);
-                                                bool unliked = true;
-                                                // if (postController.postModel!
-                                                //     .data![index].product!.likes!
-                                                //     .any((like) =>
-                                                //         like.id ==
-                                                //         userController.userModel
-                                                //             .value.id)) {
-                                                //   likedPostIndices.add(index);
-                                                //   // postLiked = true;
-                                                //   unliked = false;
-                                                // }
-                                                return Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    SizedBox(
-                                                      //Posters name and profile pic
-                                                      // height: 40,
-                                                      child: ListTile(
-                                                        contentPadding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                    15.0),
-                                                        leading: postController
+                                                  userController.userModel.value
+                                                          .country !=
+                                                      null &&
+                                                  !userController
+                                                      .userModel.value.country!
+                                                      .contains("Nigeria"))
+                                          ? Container(height: 1)
+                                          : const WarningWidget(),
+                                      Container(
+                                        height:
+                                            MediaQuery.of(context).size.height *
+                                                0.7,
+                                        child: Column(
+                                          children: [
+                                            Expanded(
+                                              child: ListView.builder(
+                                                  controller: scrollController,
+                                                  itemCount: postController
+                                                          .postModel
+                                                          ?.data
+                                                          ?.length ??
+                                                      0,
+                                                  // itemCount: postModel.body!.length,
+                                                  itemBuilder:
+                                                      (BuildContext context,
+                                                          int index) {
+                                                    final reversedIndex =
+                                                        (postController
                                                                     .postModel!
-                                                                    .data?[
-                                                                        index]
-                                                                    ?.ownerPhoto
-                                                                    ?.isEmpty ??
-                                                                true
-                                                            ? Container(
-                                                                height: 30,
-                                                                width: 30,
-                                                                child: ClipOval(
-                                                                  child: getImageWidget(postController
-                                                                          .postModel!
-                                                                          .data?[
-                                                                              index]
-                                                                          ?.ownerPhoto ??
-                                                                      ''),
-                                                                ),
-                                                              )
-                                                            : Container(
-                                                                height: 30,
-                                                                width: 30,
-                                                                child: ClipOval(
-                                                                  child: CachedImage(
-                                                                    imageUrl: postController
+                                                                    .data!
+                                                                    .length -
+                                                                1) -
+                                                            index;
+                                                    // bool postLiked = likedPostIndices
+                                                    //     .contains(index);
+                                                    bool postLiked = postController
+                                                        .postModel!
+                                                        .data![index]
+                                                        .product!
+                                                        .likes!
+                                                        .any((like) =>
+                                                            like is Map<String,
+                                                                dynamic> &&
+                                                            like['id'] ==
+                                                                userController
+                                                                    .userModel
+                                                                    .value
+                                                                    .id);
+                                                    bool unliked = true;
+                                                    // if (postController.postModel!
+                                                    //     .data![index].product!.likes!
+                                                    //     .any((like) =>
+                                                    //         like.id ==
+                                                    //         userController.userModel
+                                                    //             .value.id)) {
+                                                    //   likedPostIndices.add(index);
+                                                    //   // postLiked = true;
+                                                    //   unliked = false;
+                                                    // }
+                                                    return Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        SizedBox(
+                                                          //Posters name and profile pic
+                                                          // height: 40,
+                                                          child: ListTile(
+                                                            contentPadding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        15.0),
+                                                            leading: postController
                                                                         .postModel!
-                                                                        .data?[index]
-                                                                        ?.ownerPhoto,
-                                                                    fit: BoxFit.cover,
-                                                                    borderRadius: 25,
-                                                                    placeholder: const Image(
-                                                                      image: AssetImage("assets/images/gonanas_profile.png"),
+                                                                        .data?[
+                                                                            index]
+                                                                        ?.ownerPhoto
+                                                                        ?.isEmpty ??
+                                                                    true
+                                                                ? Container(
+                                                                    height: 30,
+                                                                    width: 30,
+                                                                    child:
+                                                                        ClipOval(
+                                                                      child: getImageWidget(postController
+                                                                              .postModel!
+                                                                              .data?[index]
+                                                                              ?.ownerPhoto ??
+                                                                          ''),
+                                                                    ),
+                                                                  )
+                                                                : Container(
+                                                                    height: 30,
+                                                                    width: 30,
+                                                                    child:
+                                                                        ClipOval(
+                                                                      child:
+                                                                          CachedImage(
+                                                                        imageUrl: postController
+                                                                            .postModel!
+                                                                            .data?[index]
+                                                                            ?.ownerPhoto,
+                                                                        fit: BoxFit
+                                                                            .cover,
+                                                                        borderRadius:
+                                                                            25,
+                                                                        placeholder:
+                                                                            const Image(
+                                                                          image:
+                                                                              AssetImage("assets/images/gonanas_profile.png"),
+                                                                        ),
+                                                                      ),
                                                                     ),
                                                                   ),
-                                                                ),
-                                                              ),
-                                                        title: Row(
-                                                          children: [
-                                                            Flexible(
-                                                              child: Column(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceEvenly,
-                                                                children: [
-                                                                  Text(
-                                                                    postController
-                                                                        .postModel!
-                                                                        .data![
-                                                                            index]
-                                                                        .ownerName!,
-                                                                    style: const TextStyle(
-                                                                        fontSize:
-                                                                            16,
-                                                                        fontWeight:
-                                                                            FontWeight.w600),
+                                                            title: Row(
+                                                              children: [
+                                                                Flexible(
+                                                                  child: Column(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceEvenly,
+                                                                    children: [
+                                                                      Text(
+                                                                        postController
+                                                                            .postModel!
+                                                                            .data![index]
+                                                                            .ownerName!,
+                                                                        style: const TextStyle(
+                                                                            fontSize:
+                                                                                16,
+                                                                            fontWeight:
+                                                                                FontWeight.w600),
+                                                                      ),
+                                                                    ],
                                                                   ),
-                                                                ],
-                                                              ),
+                                                                ),
+                                                              ],
                                                             ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              15.0),
-                                                      child: Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                            postController
-                                                                .postModel!
-                                                                .data![index]
-                                                                .product!
-                                                                .body!,
-                                                            style: const TextStyle(
-                                                                fontSize: 15,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400),
                                                           ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    SizedBox(
-                                                        width: MediaQuery.of(
-                                                                    context)
-                                                                .size
-                                                                .width *
-                                                            0.85,
-                                                        child:
-                                                            postController
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(15.0),
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Text(
+                                                                postController
                                                                     .postModel!
                                                                     .data![
                                                                         index]
                                                                     .product!
-                                                                    .images!
-                                                                    .isNotEmpty
-                                                                ? CachedImage(
-                                                                    imageUrl: postController
-                                                                        .postModel!
-                                                                        .data![
-                                                                            index]
-                                                                        .product!
-                                                                        .images![0],
-                                                                    fit: BoxFit.cover,
-                                                                  )
-                                                                : Container()),
-                                                    sizeVer(5),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              8.0),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 90,
-                                                            child: Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .spaceEvenly,
-                                                              children: [
-                                                                IconButton(
-                                                                  icon: likedPostIndices
-                                                                          .contains(
-                                                                              index)
-                                                                      ? const Icon(
-                                                                          Icons
-                                                                              .favorite,
-                                                                          color:
-                                                                              Colors.red,
-                                                                          size:
-                                                                              30,
-                                                                        )
-                                                                      : const Icon(
-                                                                          Icons
-                                                                              .favorite_outline,
-                                                                          size:
-                                                                              30,
-                                                                        ),
-                                                                  onPressed:
-                                                                      () async {
-                                                                    bool liked;
-                                                                    if (likedPostIndices
-                                                                        .contains(
-                                                                            index)) {
-                                                                      setState(
-                                                                          () {
-                                                                        likedPostIndices
-                                                                            .remove(index);
-                                                                      });
-                                                                      liked = await postController
-                                                                          .unlikePost(
-                                                                        postController
-                                                                            .postModel!
-                                                                            .data![index]
-                                                                            .product!
-                                                                            .id,
-                                                                      );
-                                                                      setState(
-                                                                          () {
-                                                                        unliked =
-                                                                            true;
-                                                                      });
-                                                                    } else {
-                                                                      setState(
-                                                                          () {
-                                                                        likedPostIndices
-                                                                            .add(index);
-                                                                      });
-                                                                      unliked =
-                                                                          await postController
-                                                                              .likePost(
-                                                                        postController
-                                                                            .postModel!
-                                                                            .data![index]
-                                                                            .product!
-                                                                            .id,
-                                                                      );
-                                                                    }
-
-                                                                    print(
-                                                                        likedPostIndices);
-                                                                    setState(
-                                                                        () {
-                                                                      postLiked =
-                                                                          likedPostIndices
-                                                                              .contains(index);
-                                                                      log(postLiked
-                                                                          ? "post liked"
-                                                                          : "post unliked");
-                                                                      log("likedPostIndices: $likedPostIndices");
-                                                                    });
-                                                                  },
-                                                                ),
-                                                                InkWell(
-                                                                    onTap: () {
-                                                                      _makeComment(
-                                                                          context,
-                                                                          index);
-                                                                    },
-                                                                    child: SvgPicture.asset(
-                                                                        'assets/svgs/emails_messages_icon.svg',
-                                                                        height:
-                                                                            30,
-                                                                        width:
-                                                                            30)),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          //Visit Store button
-                                                          Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    right:
-                                                                        10.0),
-                                                            child: SizedBox(
-                                                              height: 30,
-                                                              width: 92.5,
-                                                              child: ElevatedButton(
-                                                                  style: ElevatedButton.styleFrom(
-                                                                    backgroundColor:
-                                                                        const Color(
-                                                                            0xff29844B),
-                                                                    shape:
-                                                                        RoundedRectangleBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              5.0),
-                                                                    ),
-                                                                  ),
-                                                                  onPressed: () async {
-                                                                    setState(
-                                                                        () {
-                                                                      isVisitStoreLoading =
-                                                                          true;
-                                                                    });
-                                                                    bool
-                                                                        created =
-                                                                        false;
-                                                                    created = await postController.getPostsById(
-                                                                        postController
-                                                                            .postModel!
-                                                                            .data![index]
-                                                                            .ownerId,
-                                                                        "product");
-                                                                    log("${postController.postModel!.data![index].ownerId}");
-                                                                    if (created) {
-                                                                      log("${postController.idPostModel!.data!.length}");
-                                                                      Get.to(() =>
-                                                                          const UserStore());
-                                                                      setState(
-                                                                          () {
-                                                                        isVisitStoreLoading =
-                                                                            false;
-                                                                      });
-                                                                    } else {
-                                                                      setState(
-                                                                          () {
-                                                                        isVisitStoreLoading =
-                                                                            false;
-                                                                      });
-                                                                    }
-                                                                  },
-                                                                  child: isVisitStoreLoading
-                                                                      ? Container(
-                                                                          height: 15,
-                                                                          width: 15,
-                                                                          child: const CircularProgressIndicator(
-                                                                            color:
-                                                                                Colors.white,
-                                                                          ))
-                                                                      : const Text('Visit Store', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600))),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    // SizedBox(
-                                                    //     height: 45,
-                                                    //     width:
-                                                    //         MediaQuery.of(context)
-                                                    //                 .size
-                                                    //                 .width *
-                                                    //             0.01,
-                                                    //     child: ListView.builder(
-                                                    //         itemCount: 2,
-                                                    //         itemBuilder:
-                                                    //             (BuildContext
-                                                    //                     context,
-                                                    //                 int index) {
-                                                    //           return CommentWidget(
-                                                    //             userName:
-                                                    //                 "Za Khiing",
-                                                    //             userComment: postController
-                                                    //                     .postModel
-                                                    //                     .data![
-                                                    //                         index]
-                                                    //                     .product!
-                                                    //                     .comments![index]! ??
-                                                    //                 "Nuffin",
-                                                    //           );
-                                                    //         })),
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: 8.0),
-                                                      child: SizedBox(
-                                                        width: MediaQuery.of(
-                                                                    context)
-                                                                .size
-                                                                .width *
-                                                            0.85,
-                                                        //height: 43,
-                                                        child: TextField(
-                                                            // expands: true,
-                                                            minLines: null,
-                                                            maxLines: null,
-                                                            controller:
-                                                                commentController,
-                                                            decoration:
-                                                                InputDecoration(
-                                                              suffixIcon:
-                                                                  InkWell(
-                                                                      onTap:
-                                                                          () {
-                                                                        log("Commentted");
-                                                                      },
-                                                                      child:
-                                                                          Padding(
-                                                                        padding:
-                                                                            EdgeInsets.only(top: 15.0),
-                                                                        child:
-                                                                            InkWell(
-                                                                          onTap:
-                                                                              () async {
-                                                                            bool
-                                                                                commented;
-                                                                            setState(() {
-                                                                              isCommentLoading = true;
-                                                                            });
-                                                                            commented = await postController.makeComment(
-                                                                                postController.postModel!.data![index].product!.id!,
-                                                                                commentController.text,
-                                                                                context);
-                                                                            if (commented) {
-                                                                              commentController.clear();
-                                                                              setState(() {
-                                                                                isCommentLoading = false;
-                                                                              });
-                                                                            } else {
-                                                                              setState(() {
-                                                                                isCommentLoading = false;
-                                                                              });
-                                                                            }
-                                                                          },
-                                                                          child: isCommentLoading
-                                                                              ? Padding(
-                                                                                  padding: const EdgeInsets.all(15.0),
-                                                                                  child: Container(
-                                                                                      height: 25,
-                                                                                      width: 25,
-                                                                                      child: const CircularProgressIndicator(
-                                                                                        color: Color.fromRGBO(41, 132, 75, 1),
-                                                                                      )),
-                                                                                )
-                                                                              : const Text('Post',
-                                                                                  style: TextStyle(
-                                                                                    color: greenColor,
-                                                                                  )),
-                                                                        ),
-                                                                      )),
-                                                              hintText:
-                                                                  'Add a comment',
-                                                              enabledBorder:
-                                                                  const OutlineInputBorder(
-                                                                borderSide: BorderSide(
-                                                                    width: 1,
-                                                                    color: Colors
-                                                                        .black),
+                                                                    .body!,
+                                                                style: const TextStyle(
+                                                                    fontSize:
+                                                                        15,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400),
                                                               ),
-                                                              focusedBorder:
-                                                                  const OutlineInputBorder(
-                                                                //<-- SEE HERE
-                                                                borderSide:
-                                                                    BorderSide(
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        postController
+                                                                .postModel!
+                                                                .data![index]
+                                                                .product!
+                                                                .images!
+                                                                .isNotEmpty
+                                                            ? Container(
+                                                                width: double
+                                                                    .infinity,
+                                                                height: MediaQuery.of(
+                                                                            context)
+                                                                        .size
+                                                                        .height *
+                                                                    0.4,
+                                                                child:
+                                                                    CachedImage(
+                                                                  imageUrl: postController
+                                                                      .postModel!
+                                                                      .data![
+                                                                          index]
+                                                                      .product!
+                                                                      .images![0],
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                ),
+                                                              )
+                                                            : const SizedBox
+                                                                .shrink(),
+                                                        sizeVer(5),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(8.0),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              SizedBox(
+                                                                width: 90,
+                                                                child: Row(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceEvenly,
+                                                                  children: [
+                                                                    IconButton(
+                                                                      icon: likedPostIndices
+                                                                              .contains(index)
+                                                                          ? const Icon(
+                                                                              Icons.favorite,
+                                                                              color: Colors.red,
+                                                                              size: 30,
+                                                                            )
+                                                                          : const Icon(
+                                                                              Icons.favorite_outline,
+                                                                              size: 30,
+                                                                            ),
+                                                                      onPressed:
+                                                                          () async {
+                                                                        bool
+                                                                            liked;
+                                                                        if (likedPostIndices
+                                                                            .contains(index)) {
+                                                                          setState(
+                                                                              () {
+                                                                            likedPostIndices.remove(index);
+                                                                          });
+                                                                          liked =
+                                                                              await postController.unlikePost(
+                                                                            postController.postModel!.data![index].product!.id,
+                                                                          );
+                                                                          setState(
+                                                                              () {
+                                                                            unliked =
+                                                                                true;
+                                                                          });
+                                                                        } else {
+                                                                          setState(
+                                                                              () {
+                                                                            likedPostIndices.add(index);
+                                                                          });
+                                                                          unliked =
+                                                                              await postController.likePost(
+                                                                            postController.postModel!.data![index].product!.id,
+                                                                          );
+                                                                        }
+
+                                                                        print(
+                                                                            likedPostIndices);
+                                                                        setState(
+                                                                            () {
+                                                                          postLiked =
+                                                                              likedPostIndices.contains(index);
+                                                                          log(postLiked
+                                                                              ? "post liked"
+                                                                              : "post unliked");
+                                                                          log("likedPostIndices: $likedPostIndices");
+                                                                        });
+                                                                      },
+                                                                    ),
+                                                                    InkWell(
+                                                                        onTap:
+                                                                            () {
+                                                                          _makeComment(
+                                                                              context,
+                                                                              index);
+                                                                        },
+                                                                        child: SvgPicture.asset(
+                                                                            'assets/svgs/emails_messages_icon.svg',
+                                                                            height:
+                                                                                30,
+                                                                            width:
+                                                                                30)),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                              //Visit Store button
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        right:
+                                                                            10.0),
+                                                                child: SizedBox(
+                                                                  height: 40,
+                                                                  width: 92.5,
+                                                                  child: ElevatedButton(
+                                                                      style: ElevatedButton.styleFrom(
+                                                                        backgroundColor:
+                                                                            const Color(0xff29844B),
+                                                                        shape:
+                                                                            RoundedRectangleBorder(
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(5.0),
+                                                                        ),
+                                                                      ),
+                                                                      onPressed: _loadingStoreIndices.contains(index)
+                                                                          ? null
+                                                                          : () async {
+                                                                              setState(() {
+                                                                                _loadingStoreIndices.add(index);
+                                                                              });
+                                                                              try {
+                                                                                bool created = await postController.getPostsById(postController.postModel!.data![index].ownerId, "product");
+                                                                                log("${postController.postModel!.data![index].ownerId}");
+                                                                                if (created) {
+                                                                                  log("${postController.idPostModel!.data!.length}");
+                                                                                  Get.to(() => const UserStore());
+                                                                                }
+                                                                              } finally {
+                                                                                if (mounted) {
+                                                                                  setState(() {
+                                                                                    _loadingStoreIndices.remove(index);
+                                                                                  });
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                      child: _loadingStoreIndices.contains(index)
+                                                                          ? Container(
+                                                                              height: 15,
+                                                                              width: 15,
+                                                                              child: const CircularProgressIndicator(
+                                                                                color: Colors.white,
+                                                                              ))
+                                                                          : const Text('Visit Store', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        // SizedBox(
+                                                        //     height: 45,
+                                                        //     width:
+                                                        //         MediaQuery.of(context)
+                                                        //                 .size
+                                                        //                 .width *
+                                                        //             0.01,
+                                                        //     child: ListView.builder(
+                                                        //         itemCount: 2,
+                                                        //         itemBuilder:
+                                                        //             (BuildContext
+                                                        //                     context,
+                                                        //                 int index) {
+                                                        //           return CommentWidget(
+                                                        //             userName:
+                                                        //                 "Za Khiing",
+                                                        //             userComment: postController
+                                                        //                     .postModel
+                                                        //                     .data![
+                                                        //                         index]
+                                                        //                     .product!
+                                                        //                     .comments![index]! ??
+                                                        //                 "Nuffin",
+                                                        //           );
+                                                        //         })),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      8.0),
+                                                          child: SizedBox(
+                                                            width: MediaQuery.of(
+                                                                        context)
+                                                                    .size
+                                                                    .width *
+                                                                0.85,
+                                                            //height: 43,
+                                                            child: TextField(
+                                                                // expands: true,
+                                                                minLines: null,
+                                                                maxLines: null,
+                                                                controller:
+                                                                    commentController,
+                                                                decoration:
+                                                                    InputDecoration(
+                                                                  suffixIcon:
+                                                                      InkWell(
+                                                                          onTap:
+                                                                              () {
+                                                                            log("Commentted");
+                                                                          },
+                                                                          child:
+                                                                              Padding(
+                                                                            padding:
+                                                                                EdgeInsets.only(top: 15.0),
+                                                                            child:
+                                                                                InkWell(
+                                                                              onTap: () async {
+                                                                                bool commented;
+                                                                                setState(() {
+                                                                                  isCommentLoading = true;
+                                                                                });
+                                                                                commented = await postController.makeComment(postController.postModel!.data![index].product!.id!, commentController.text, context);
+                                                                                if (commented) {
+                                                                                  commentController.clear();
+                                                                                  setState(() {
+                                                                                    isCommentLoading = false;
+                                                                                  });
+                                                                                } else {
+                                                                                  setState(() {
+                                                                                    isCommentLoading = false;
+                                                                                  });
+                                                                                }
+                                                                              },
+                                                                              child: isCommentLoading
+                                                                                  ? Padding(
+                                                                                      padding: const EdgeInsets.all(15.0),
+                                                                                      child: Container(
+                                                                                          height: 25,
+                                                                                          width: 25,
+                                                                                          child: const CircularProgressIndicator(
+                                                                                            color: Color.fromRGBO(41, 132, 75, 1),
+                                                                                          )),
+                                                                                    )
+                                                                                  : const Text('Post',
+                                                                                      style: TextStyle(
+                                                                                        color: greenColor,
+                                                                                      )),
+                                                                            ),
+                                                                          )),
+                                                                  hintText:
+                                                                      'Add a comment',
+                                                                  enabledBorder:
+                                                                      const OutlineInputBorder(
+                                                                    borderSide: BorderSide(
+                                                                        width:
+                                                                            1,
+                                                                        color: Colors
+                                                                            .black),
+                                                                  ),
+                                                                  focusedBorder:
+                                                                      const OutlineInputBorder(
+                                                                    //<-- SEE HERE
+                                                                    borderSide: BorderSide(
                                                                         width:
                                                                             2,
                                                                         color:
                                                                             greenColor),
-                                                              ),
-                                                            )),
-                                                      ),
-                                                    ),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              8.0),
-                                                      child: const Divider(
-                                                        thickness: 2,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                );
-                                              }),
+                                                                  ),
+                                                                )),
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(8.0),
+                                                          child: const Divider(
+                                                            thickness: 2,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  }),
+                                            ),
+                                            sizeVer(10),
+                                            !loading
+                                                ? Container(height: 1)
+                                                : const SizedBox(
+                                                    height: 30,
+                                                    width: 30,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      color: Color.fromRGBO(
+                                                          41, 132, 75, 1),
+                                                    ))
+                                          ],
                                         ),
-                                        sizeVer(10),
-                                        !loading
-                                            ? Container(height: 1)
-                                            : const SizedBox(
-                                                height: 30,
-                                                width: 30,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color: Color.fromRGBO(
-                                                      41, 132, 75, 1),
-                                                ))
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Column(
-                                children: [
-                                  ((BVNisSubmited != null && BVNisSubmited!) ||
-                                              (userController.userModel != null &&
-                                                  userController.userModel.value
-                                                          .virtualAccountNumber !=
-                                                      null &&
-                                                  userController
-                                                      .userModel
-                                                      .value
-                                                      .virtualAccountNumber!
-                                                      .isNotEmpty)) ||
-                                          (userController.userModel != null &&
-                                              userController.userModel.value
-                                                      .country !=
-                                                  null &&
-                                              !userController
-                                                  .userModel.value.country!
-                                                  .contains("Nigeria"))
-                                      ? Container(height: 0)
-                                      : const WarningWidget(),
-                                  Center(
-                                    child: Padding(
-                                      padding: EdgeInsets.only(
-                                          top: MediaQuery.of(context)
-                                                  .size
-                                                  .height *
-                                              0.15),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          SvgPicture.asset(
-                                            "assets/svgs/empty_product.svg",
-                                            width: 189.71,
-                                            height: 156.03,
-                                          ),
-                                          const Text(
-                                            'Sorry! no post yet',
-                                            style: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 24,
-                                              fontFamily: 'Proxima Nova',
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          const Text(
-                                            'All post will be visible here',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 14,
-                                              fontFamily: 'Proxima Nova',
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ],
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                    ],
+                                  )
+                                : Column(
+                                    children: [
+                                      ((BVNisSubmited != null &&
+                                                      BVNisSubmited!) ||
+                                                  (userController.userModel !=
+                                                          null &&
+                                                      userController
+                                                              .userModel
+                                                              .value
+                                                              .virtualAccountNumber !=
+                                                          null &&
+                                                      userController
+                                                          .userModel
+                                                          .value
+                                                          .virtualAccountNumber!
+                                                          .isNotEmpty)) ||
+                                              (userController.userModel !=
+                                                      null &&
+                                                  userController.userModel.value
+                                                          .country !=
+                                                      null &&
+                                                  !userController
+                                                      .userModel.value.country!
+                                                      .contains("Nigeria"))
+                                          ? Container(height: 0)
+                                          : const WarningWidget(),
+                                      // Empty state when no data
+                                      Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.only(
+                                              top: MediaQuery.of(context)
+                                                      .size
+                                                      .height *
+                                                  0.15),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              SvgPicture.asset(
+                                                "assets/svgs/empty_product.svg",
+                                                width: 189.71,
+                                                height: 156.03,
+                                              ),
+                                              const Text(
+                                                'Sorry! No posts yet',
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 24,
+                                                  fontFamily: 'Proxima Nova',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              const Text(
+                                                'All posts will be visible here',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 16,
+                                                  fontFamily: 'Proxima Nova',
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                          }),
                   ),
-                ),
+                )
               ],
             ),
           ),
@@ -907,11 +936,15 @@ class _FeedsPageState extends State<FeedsPage> {
                                             width: 25,
                                             child: ClipOval(
                                                 child: CachedImage(
-                                              imageUrl: postController.commentModel!.comments![index].image,
+                                              imageUrl: postController
+                                                  .commentModel!
+                                                  .comments![index]
+                                                  .image,
                                               fit: BoxFit.cover,
                                               borderRadius: 12.5,
                                               placeholder: const Image(
-                                                image: AssetImage("assets/images/gonanas_profile.png"),
+                                                image: AssetImage(
+                                                    "assets/images/gonanas_profile.png"),
                                               ),
                                             )),
                                           )
@@ -994,10 +1027,10 @@ class CommentWidget extends StatelessWidget {
     return Row(
       children: [
         const Text('Daniel Cho',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         sizeHor(8),
         const Text('I love these',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400))
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400))
       ],
     );
   }

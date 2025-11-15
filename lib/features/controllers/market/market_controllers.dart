@@ -469,6 +469,7 @@ class ProductController extends BaseController {
           try {
             discountMarketModel =
                 DiscountedModel.discountedProductModelFromJson(jsonEncode(cachedData));
+            update(); // Notify GetBuilder listeners
             log("Discounted products loaded from cache");
             // Refresh in background
             _fetchDiscountedProductsFromApi();
@@ -508,6 +509,7 @@ class ProductController extends BaseController {
         await _cacheService.saveCache(_cacheKeyDiscounted, response);
         
         setLoading(false);
+        update(); // Notify GetBuilder listeners
         log("Discounted products fetched from API");
         return true;
       } else {

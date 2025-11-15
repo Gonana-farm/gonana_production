@@ -2,11 +2,11 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gonana/consts.dart';
+import 'package:gonana/core/widgets/cached_image.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:gonana/features/presentation/page/market/product_checkout.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
-import 'package:gonana/consts.dart';
-import 'package:gonana/core/widgets/cached_image.dart';
 
 import 'cart_page.dart';
 
@@ -32,6 +32,7 @@ class _AddressCourierState extends State<AddressCourier> {
   @override
   void initState() {
     super.initState();
+    // Fetch couriers immediately when screen loads
     cartController.fetchActiveCourier();
   }
 
@@ -147,95 +148,97 @@ class _AddressCourierState extends State<AddressCourier> {
                                                   .size
                                                   .height *
                                               0.4,
-                                          child: cartController.courierModel !=
-                                                  null
-                                              ? ListView.builder(
-                                                  itemCount: cartController
-                                                          .courierModel
-                                                          ?.couriers
-                                                          ?.length ??
-                                                      0,
-                                                  shrinkWrap: true,
-                                                  itemBuilder:
-                                                      (context, index) {
-                                                    final courierModel =
-                                                        cartController
-                                                            .courierModel;
-                                                    if (courierModel == null ||
-                                                        courierModel.couriers ==
-                                                            null) {
-                                                      // Handle null values as needed, e.g., return a placeholder widget.
-                                                      return SizedBox(
-                                                          child: Container());
-                                                    }
-                                                    if (index >=
-                                                        courierModel
-                                                            .couriers!.length) {
-                                                      // Handle the case where the index is out of bounds.
-                                                      return const SizedBox(); // Or any other appropriate handling.
-                                                    }
-                                                    courierItem = courierModel
-                                                        .couriers![index];
-                                                    return Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              8.0),
-                                                      child: Container(
-                                                          decoration: BoxDecoration(
-                                                              color:
-                                                                  Colors.white,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          7)),
-                                                          child: RadioListTile<
-                                                              String>(
-                                                            activeColor:
-                                                                greenColor,
-                                                            controlAffinity:
-                                                                ListTileControlAffinity
-                                                                    .trailing,
-                                                            toggleable: true,
-                                                            value: courierItem
-                                                                .serviceCode,
-                                                            groupValue:
-                                                                selectedValue,
-                                                            title: Text(
-                                                              courierItem.name,
-                                                              style: const TextStyle(
-                                                                  fontSize: 16,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600),
-                                                            ),
-                                                            secondary:
-                                                                CachedImage(
-                                                                    imageUrl: courierItem.pinImage,
-                                                                    height: 38,
-                                                                    width: 38,
-                                                                    fit: BoxFit.contain),
-                                                            onChanged: (value) {
-                                                              log("tapped");
-                                                              setState(() {
-                                                                if (value ==
-                                                                    null) {
-                                                                  selectedValue !=
-                                                                      value;
-                                                                } else {
-                                                                  selectedValue =
-                                                                      value;
-                                                                }
-                                                                //selectedValue = widget.value;
-                                                                isiTemSelected =
-                                                                    true;
-                                                                log("selectedValue: $selectedValue");
-                                                              });
-                                                            },
-                                                          )),
-                                                    );
-                                                  },
-                                                )
-                                              : SizedBox(child: Container())),
+                                          child: Obx(() {
+                                            final courierModel = cartController
+                                                .courierModel.value;
+                                            if (courierModel == null) {
+                                              return const Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  color: greenColor,
+                                                ),
+                                              );
+                                            }
+                                            if (courierModel.couriers == null ||
+                                                courierModel
+                                                    .couriers!.isEmpty) {
+                                              return const Center(
+                                                child: Text(
+                                                  'No courier services available',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                            return ListView.builder(
+                                              itemCount:
+                                                  courierModel.couriers!.length,
+                                              shrinkWrap: true,
+                                              itemBuilder: (context, index) {
+                                                if (index >=
+                                                    courierModel
+                                                        .couriers!.length) {
+                                                  return const SizedBox();
+                                                }
+                                                courierItem = courierModel
+                                                    .couriers![index];
+                                                return Padding(
+                                                  padding:
+                                                      const EdgeInsets.all(8.0),
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              7),
+                                                    ),
+                                                    child:
+                                                        RadioListTile<String>(
+                                                      activeColor: greenColor,
+                                                      controlAffinity:
+                                                          ListTileControlAffinity
+                                                              .trailing,
+                                                      toggleable: true,
+                                                      value: courierItem
+                                                          .serviceCode,
+                                                      groupValue: selectedValue,
+                                                      title: Text(
+                                                        courierItem.name,
+                                                        style: const TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                      secondary: CachedImage(
+                                                        imageUrl: courierItem
+                                                            .pinImage,
+                                                        height: 38,
+                                                        width: 38,
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                      onChanged: (value) {
+                                                        log("tapped");
+                                                        setState(() {
+                                                          if (value == null) {
+                                                            selectedValue !=
+                                                                value;
+                                                          } else {
+                                                            selectedValue =
+                                                                value;
+                                                          }
+                                                          isiTemSelected = true;
+                                                          log("selectedValue: $selectedValue");
+                                                        });
+                                                      },
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            );
+                                          })),
                                       // sizeVer(20),
                                     ]),
                               ),
@@ -265,29 +268,51 @@ class _AddressCourierState extends State<AddressCourier> {
                           // setState(() {
                           //   isLoading = false;
                           // });
+                          if (!isValidated) {
+                            ErrorSnackbar.show(
+                                context, "Validate your address");
+                            return;
+                          }
+                          if (!isiTemSelected) {
+                            ErrorSnackbar.show(
+                                context, "Select your Courier service");
+                          }
                           if (isValidated && isiTemSelected) {
                             setState(() {
                               isLoading = true;
                             });
-                            if (isiTemSelected) {
-                              setState(() {
-                                isLoading = true;
-                              });
+                            try {
                               bool isSuccess = await cartController.getRates(
                                   orderList, courierItem.serviceCode, context);
                               if (isSuccess) {
+                                // Navigation happens, loading will stop when widget unmounts
+                                if (mounted) {
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                }
                                 Get.to(() => const ProductCheckout(),
                                     arguments: {
                                       "courier": courierItem.serviceCode
                                     });
+                              } else {
+                                if (mounted) {
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                }
                               }
-                              setState(() {
-                                isLoading = false;
-                              });
-                            } else {
-                              ErrorSnackbar.show(context,
-                                  "Validate your address and select your Courier service");
+                            } catch (e) {
+                              debugPrint("Get rates error: $e");
+                              if (mounted) {
+                                setState(() {
+                                  isLoading = false;
+                                });
+                              }
                             }
+                          } else {
+                            ErrorSnackbar.show(
+                                context, "Select your Courier service");
                           }
                         }))
               ],
@@ -339,7 +364,9 @@ class _CourierWidgetState extends State<CourierWidget> {
             ),
             secondary: CachedImage(
                 imageUrl: widget.imageUrl,
-                height: 38, width: 38, fit: BoxFit.contain),
+                height: 38,
+                width: 38,
+                fit: BoxFit.contain),
             onChanged: (value) {
               log("tapped");
               setState(() {

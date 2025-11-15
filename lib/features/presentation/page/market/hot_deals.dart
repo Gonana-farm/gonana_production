@@ -40,24 +40,50 @@ class _HotDealsPageState extends State<HotDealsPage> {
   @override
   void initState() {
     super.initState();
+    // Fetch initial data if not already loaded
+    if (marketController.discountMarketModel == null) {
+      marketController.fetchDiscountedProducts();
+    }
+    
     scrollController.addListener(() {
-      if (scrollController.position.pixels ==
-          scrollController.position.maxScrollExtent) {
-        getMoreData();
+      if (scrollController.hasClients &&
+          scrollController.position.pixels >=
+              scrollController.position.maxScrollExtent - 200) {
+        if (!loading && hasMore) {
+          getMoreData();
+        }
       }
     });
   }
 
   bool loading = false;
-  getMoreData() async {
-    print(loading);
+  bool hasMore = true;
+  
+  Future<void> getMoreData() async {
+    if (loading || !hasMore) return;
+    
     setState(() {
       loading = true;
     });
-    await marketController.fetchMoreDiscountedProducts();
-    setState(() {
-      loading = false;
-    });
+    
+    try {
+      final currentLength = marketController.discountMarketModel?.data?.length ?? 0;
+      await marketController.fetchMoreDiscountedProducts();
+      final newLength = marketController.discountMarketModel?.data?.length ?? 0;
+      
+      // Check if we got more data
+      if (newLength == currentLength) {
+        hasMore = false;
+      }
+    } catch (e) {
+      debugPrint("Error loading more hot deals: $e");
+    } finally {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -88,9 +114,11 @@ class _HotDealsPageState extends State<HotDealsPage> {
           ),
         ],
       ),
-      body: Obx(() {
-        final products = marketController.discountMarketModel?.data ?? [];
-        final isEmpty = products.isEmpty && !marketController.isLoading.value;
+      body: GetBuilder<ProductController>(
+        builder: (controller) {
+          final products = controller.discountMarketModel?.data ?? [];
+          final isLoading = controller.isLoading.value;
+          final isEmpty = products.isEmpty && !isLoading;
 
         return ThemedRefreshIndicator(
           onRefresh: () async {
@@ -170,7 +198,8 @@ class _HotDealsPageState extends State<HotDealsPage> {
             ],
           ),
         );
-      }),
+        },
+      ),
     );
   }
 }
@@ -190,6 +219,7 @@ class HotDealsCard extends StatefulWidget {
 class _HotDealsCardState extends State<HotDealsCard> {
   final marketController = Get.find<ProductController>();
   final cartController = Get.find<CartController>();
+  bool _isAddingToCart = false;
 
   @override
   Widget build(BuildContext context) {
@@ -314,20 +344,29 @@ class _HotDealsCardState extends State<HotDealsCard> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  Obx(() {
-                    return LoadingSmallButton(
-                      title: 'Add to Cart',
-                      onPressed: () async {
-                        final productId = product.datumId ?? product.id;
-                        if (productId != null) {
+                  LoadingSmallButton(
+                    title: 'Add to Cart',
+                    onPressed: _isAddingToCart ? null : () async {
+                      final productId = product.datumId ?? product.id;
+                      if (productId != null) {
+                        setState(() {
+                          _isAddingToCart = true;
+                        });
+                        try {
                           await cartController.addToCart(productId, context);
+                        } finally {
+                          if (mounted) {
+                            setState(() {
+                              _isAddingToCart = false;
+                            });
+                          }
                         }
-                      },
-                      isLoading: cartController.isSubmitting.value,
-                      backgroundColor: greenColor,
-                      textColor: Colors.white,
-                    );
-                  }),
+                      }
+                    },
+                    isLoading: _isAddingToCart,
+                    backgroundColor: greenColor,
+                    textColor: Colors.white,
+                  ),
                 ],
               ),
             ),

@@ -328,22 +328,34 @@ class _CreatePost2State extends State<CreatePost2> {
                     setState(() {
                       isLoading = true;
                     });
-                    bool created = false;
                     try {
-                      created = await postController.createPost(
+                      bool created = await postController.createPost(
                         postController.body.value,
                         postController.image.value,
                       );
+                      if (created) {
+                        await postController.getPosts();
+                        // Navigation happens, loading will stop when widget unmounts
+                        if (mounted) {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                        Get.offAll(() => HomePage(navIndex: 2));
+                      } else {
+                        if (mounted) {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                      }
                     } catch (e, s) {
-                      print(e);
-                      print(s);
-                    }
-                    if (created) {
-                      setState(() {
-                        isLoading = false;
-                      });
-                      await postController.getPosts();
-                      Get.offAll(() => HomePage(navIndex: 2));
+                      debugPrint("Post creation error: $e $s");
+                      if (mounted) {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
                     }
                   })
             ],

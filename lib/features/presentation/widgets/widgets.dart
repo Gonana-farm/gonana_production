@@ -854,10 +854,21 @@ class ErrorSnackbar {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: redColor,
-        padding: const EdgeInsets.all(25),
-        margin: EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        margin: const EdgeInsets.all(8),
         behavior: SnackBarBehavior.floating,
-        content: Text(text),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        content: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -868,10 +879,21 @@ class SuccessSnackbar {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: greenColor,
-        padding: const EdgeInsets.all(25),
-        margin: EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        margin: const EdgeInsets.all(8),
         behavior: SnackBarBehavior.floating,
-        content: Text(text),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        content: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -893,10 +915,21 @@ class WarningSnackbar {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: yellowColor,
-        padding: const EdgeInsets.all(25),
-        margin: EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        margin: const EdgeInsets.all(8),
         behavior: SnackBarBehavior.floating,
-        content: Text(text),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        content: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        duration: const Duration(seconds: 3),
       ),
     );
   }

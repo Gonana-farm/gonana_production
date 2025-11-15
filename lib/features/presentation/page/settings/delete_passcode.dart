@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/features/presentation/page/auth/auth_splash1.dart';
 import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
+import '../../../../consts.dart';
 import '../../../../services/local_auth_service.dart';
 import '../../../controllers/auth/passcode_controller.dart';
 import '../../widgets/numpad.dart';
@@ -54,18 +54,27 @@ class DeletePassoce extends StatelessWidget {
                                 // crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text('Four Digit Passcode',
-                                      textAlign: TextAlign.start,
+                                      textAlign: TextAlign.center,
                                       style: TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600)),
-                                  const Text(
-                                      'Enter you four digit password to delete your account',
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w400)),
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF1A1A1A))),
+                                  const SizedBox(height: 12),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                    child: const Text(
+                                        'Enter your four digit password to delete your account',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w400,
+                                            color: Color(0xFF444444),
+                                            height: 1.5)),
+                                  ),
+                                  const SizedBox(height: 40),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 50.0, vertical: 50.0),
+                                        horizontal: 40.0),
                                     child: PinCodeTextField(
                                       controller: _passCodeController,
                                       obscureText: true,
@@ -75,9 +84,10 @@ class DeletePassoce extends StatelessWidget {
                                         borderWidth: 1,
                                         fieldHeight: 60.0,
                                         fieldWidth: 52.0,
-                                        activeColor: const Color(0xff444444),
-                                        disabledColor: const Color(0xff444444),
+                                        activeColor: greenColor,
+                                        selectedColor: greenColor,
                                         inactiveColor: const Color(0xff444444),
+                                        disabledColor: const Color(0xff444444),
                                       ),
                                       appContext: context,
                                       length: 4,

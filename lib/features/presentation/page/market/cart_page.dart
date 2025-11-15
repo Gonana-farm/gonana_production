@@ -591,7 +591,7 @@ class _CartBottomBar extends StatelessWidget {
               return LoadingGradientButton(
                 title: 'Checkout',
                 onPressed: hasSelectedItems
-                    ? () {
+                    ? () async {
                         if (checkedItems.isEmpty) {
                           return;
                         }
@@ -602,6 +602,8 @@ class _CartBottomBar extends StatelessWidget {
                             units: product.unit ?? 1,
                           ));
                         }
+                        // Pre-fetch couriers before navigating
+                        await cartController.fetchActiveCourier();
                         Get.to(() => const AddressCourier());
                       }
                     : null,

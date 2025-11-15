@@ -13,6 +13,9 @@ import 'package:intl/intl.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../controllers/auth/passcode_controller.dart';
+import 'package:gonana/core/mixins/biometric_auth_mixin.dart';
+import '../../../../services/local_auth_service.dart';
+import 'package:local_auth/local_auth.dart';
 import '../../widgets/numpad.dart';
 import '../feeds/user_store.dart';
 import 'cart_page.dart';
@@ -332,8 +335,9 @@ class PayWithWalletPasscode extends StatefulWidget {
   State<PayWithWalletPasscode> createState() => _SendPasscodeState();
 }
 
-class _SendPasscodeState extends State<PayWithWalletPasscode> {
+class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuthMixin {
   bool isLoading = false;
+  bool _biometricAvailable = false;
 
   PasscodeController passcodeController = Get.put(PasscodeController());
   final cartController = Get.find<CartController>();
@@ -343,6 +347,61 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
   dynamic argument = Get.arguments;
 
   late String courier = argument['courier'];
+  
+  @override
+  void initState() {
+    super.initState();
+    // Check biometric availability asynchronously and update state
+    checkBiometricAvailability().then((_) {
+      if (mounted) {
+        setState(() {
+          _biometricAvailable = isBiometricAvailable;
+        });
+      }
+    });
+  }
+  
+  Future<void> _executeOrder() async {
+    setState(() {
+      isLoading = true;
+    });
+    
+    try {
+      bool isSuccess = await cartController.placeOrder(orderList, courier, context);
+      
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+        
+        if (isSuccess) {
+          cartController.totalPrice.value = 0;
+          orderList.clear();
+          SuccessSnackbar.show(context, 'Order placed successfully');
+        } else {
+          ErrorSnackbar.show(context, 'Failed to place order');
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+        ErrorSnackbar.show(context, 'Order error: $e');
+      }
+    }
+  }
+  
+  Future<void> _handleBiometricAuth() async {
+    await handleBiometricAuth(
+      onSuccess: _executeOrder,
+      onError: (error) {
+        if (mounted) {
+          ErrorSnackbar.show(context, error);
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -382,18 +441,27 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
                                 // crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text('Four Digit Passcode',
-                                      textAlign: TextAlign.start,
+                                      textAlign: TextAlign.center,
                                       style: TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600)),
-                                  const Text(
-                                      'Enter you four digit password to verify your transaction',
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w400)),
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF1A1A1A))),
+                                  const SizedBox(height: 12),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                    child: const Text(
+                                        'Enter your four digit password to verify your transaction',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w400,
+                                            color: Color(0xFF444444),
+                                            height: 1.5)),
+                                  ),
+                                  const SizedBox(height: 40),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 50.0, vertical: 50.0),
+                                        horizontal: 40.0),
                                     child: PinCodeTextField(
                                       controller: _passCodeController,
                                       obscureText: true,
@@ -403,9 +471,10 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
                                         borderWidth: 1,
                                         fieldHeight: 60.0,
                                         fieldWidth: 52.0,
-                                        activeColor: const Color(0xff444444),
-                                        disabledColor: const Color(0xff444444),
+                                        activeColor: greenColor,
+                                        selectedColor: greenColor,
                                         inactiveColor: const Color(0xff444444),
+                                        disabledColor: const Color(0xff444444),
                                       ),
                                       appContext: context,
                                       length: 4,
@@ -420,6 +489,7 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
+                                    faceIdFunction: _biometricAvailable ? _handleBiometricAuth : null,
                                   )),
                                 ],
                               ),
@@ -437,81 +507,26 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> {
                     setState(() {
                       isLoading = true;
                     });
-                    bool isPasscode = await passcodeController.verifyPasscode(
-                        _passCodeController.text, context);
-                    if (isPasscode == true) {
-                      log("Correct passcode");
-                      bool isSuccess = await cartController.placeOrder(
-                          orderList, courier, context);
-                      if (isSuccess) {
-                        setState(() {
-                          isLoading = false;
-                        });
-                        log("Successfull Transaction");
-                        cartController.totalPrice.value = 0;
-                        orderList.clear();
-                        SuccessSnackbar.show(
-                            context, 'Order placed successfully');
-                        showDialog(
-                          context: context,
-                          barrierDismissible:
-                              false, // Set to true if you want to allow dismissing the dialog by tapping outside it
-                          builder: (BuildContext context) {
-                            return BackdropFilter(
-                              filter: ImageFilter.blur(
-                                  sigmaX: 20,
-                                  sigmaY:
-                                      20), // Adjust the blur intensity as needed
-                              child: Container(
-                                height: 100,
-                                child: AlertDialog(
-                                  title: const Center(
-                                    child: Icon(
-                                      size: 60,
-                                      Icons.check_circle_outlined,
-                                    ),
-                                  ),
-                                  content: const Padding(
-                                    padding: EdgeInsets.only(left: 60.0),
-                                    child: Text(
-                                      'Your order has been placed, it would take about 3-5 days to get to you',
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                  actions: [
-                                    Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 30.0),
-                                      child: DialogGradientButton(
-                                        title: 'Proceed',
-                                        onPressed: () async {
-                                          Navigator.pop(context);
-                                          Future.delayed(
-                                              const Duration(milliseconds: 500),
-                                              () {
-                                            Get.offAll(
-                                                () => HomePage(navIndex: 0));
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
+                    try {
+                      bool isPasscode = await passcodeController.verifyPasscode(
+                          _passCodeController.text, context);
+                      if (isPasscode == true) {
+                        await _executeOrder();
                       } else {
+                        if (mounted) {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                        ErrorSnackbar.show(context, 'Incorrect passcode');
+                      }
+                    } catch (e) {
+                      debugPrint("Order error: $e");
+                      if (mounted) {
                         setState(() {
                           isLoading = false;
                         });
                       }
-                    } else {
-                      log("Passcode Invalid");
-                      ErrorSnackbar.show(context, 'Passcode Invalid');
-                      setState(() {
-                        isLoading = false;
-                      });
                     }
                   },
                   title: 'Proceed',

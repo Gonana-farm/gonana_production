@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/auth/get_details.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
 import 'package:gonana/features/controllers/cart/cart_controller.dart';
@@ -27,7 +28,25 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(CartController());
   PushNotifier().initPlatform();
-  runApp(MaterialApp(debugShowCheckedModeBanner: false, home: const MyApp()));
+    runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primaryColor: greenColor,
+        scaffoldBackgroundColor: const Color(0xffF1F1F1),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          iconTheme: IconThemeData(color: Color(0xff292D32)),
+        ),
+        colorScheme: ColorScheme.light(
+          primary: greenColor,
+          secondary: greenColor,
+          surface: Colors.white,
+          error: redColor,
+        ),
+      ),
+      home: const MyApp(),
+    ));
 }
 
 class MyApp extends StatefulWidget {
@@ -131,6 +150,21 @@ class _MyAppState extends State<MyApp> {
               ))
           : GetMaterialApp(
               debugShowCheckedModeBanner: false,
+              theme: ThemeData(
+                primaryColor: greenColor,
+                scaffoldBackgroundColor: const Color(0xffF1F1F1),
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Colors.white,
+                  elevation: 0,
+                  iconTheme: IconThemeData(color: Color(0xff292D32)),
+                ),
+                colorScheme: ColorScheme.light(
+                  primary: greenColor,
+                  secondary: greenColor,
+                  surface: Colors.white,
+                  error: redColor,
+                ),
+              ),
               home: token != null && registrationStage == 5
                   ? UpgradeAlert(child: const Login())
                   // ? UpgradeAlert(child:  HomePage(navIndex: 0))
