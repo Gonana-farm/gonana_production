@@ -22,6 +22,7 @@ class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with Bi
   PasscodeController passcodeController = Get.put(PasscodeController());
   final TextEditingController _passCodeController = TextEditingController();
   bool isLoading = false;
+  bool _biometricAvailable = false;
   
   String get passCode => _passCodeController.text;
   
@@ -29,11 +30,27 @@ class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with Bi
   void initState() {
     super.initState();
     // Check biometric availability asynchronously and update state
-    checkBiometricAvailability().then((_) {
+    _checkBiometricAvailability();
+  }
+  
+  Future<void> _checkBiometricAvailability() async {
+    await checkBiometricAvailability();
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = isBiometricAvailable;
+      });
+    }
+    
+    // If still not available, try one more time after a delay
+    if (!_biometricAvailable && mounted) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await checkBiometricAvailability();
       if (mounted) {
-        setState(() {}); // Trigger rebuild to show/hide biometric button
+        setState(() {
+          _biometricAvailable = isBiometricAvailable;
+        });
       }
-    });
+    }
   }
   
   Future<void> _executeAction() async {
@@ -182,7 +199,7 @@ class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with Bi
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
-                                    faceIdFunction: isBiometricAvailable ? _handleBiometricAuth : null,
+                                    faceIdFunction: _biometricAvailable ? _handleBiometricAuth : null,
                                   )),
                                 ],
                               ),

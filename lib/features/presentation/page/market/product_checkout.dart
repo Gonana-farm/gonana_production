@@ -352,13 +352,29 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuth
   void initState() {
     super.initState();
     // Check biometric availability asynchronously and update state
-    checkBiometricAvailability().then((_) {
+    _checkBiometricAvailability();
+  }
+  
+  Future<void> _checkBiometricAvailability() async {
+    await checkBiometricAvailability();
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = isBiometricAvailable;
+        debugPrint("🔐 Biometric available in product checkout: $_biometricAvailable");
+      });
+    }
+    
+    // If still not available, try one more time after a delay
+    if (!_biometricAvailable && mounted) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await checkBiometricAvailability();
       if (mounted) {
         setState(() {
           _biometricAvailable = isBiometricAvailable;
+          debugPrint("🔐 Biometric available (retry) in product checkout: $_biometricAvailable");
         });
       }
-    });
+    }
   }
   
   Future<void> _executeOrder() async {
@@ -405,6 +421,17 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuth
 
   @override
   Widget build(BuildContext context) {
+    // Re-check biometric availability if not already checked (fallback)
+    if (!_biometricAvailable) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_biometricAvailable) {
+          _checkBiometricAvailability();
+        }
+      });
+    }
+    
+    debugPrint("🔐 Building product checkout - Biometric available: $_biometricAvailable");
+    
     return Scaffold(
         backgroundColor: const Color(0xffF1F1F1),
         appBar: AppBar(
@@ -489,7 +516,12 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuth
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
-                                    faceIdFunction: _biometricAvailable ? _handleBiometricAuth : null,
+                                    faceIdFunction: _biometricAvailable 
+                                        ? () async {
+                                            debugPrint("🔐 Biometric button tapped in product checkout");
+                                            await _handleBiometricAuth();
+                                          }
+                                        : null,
                                   )),
                                 ],
                               ),

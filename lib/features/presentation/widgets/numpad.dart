@@ -1,9 +1,6 @@
 // ignore_for_file: avoid_print
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gonana/services/local_auth_service.dart';
-
-import 'bottomsheets.dart';
 
 class NumPad extends StatefulWidget {
   final double buttonSize;
@@ -121,15 +118,22 @@ class _NumPadState extends State<NumPad> {
               widget.faceIdFunction != null
                   ? SizedBox(
                       width: 70,
+                      height: 70,
                       child: GestureDetector(
                         onTap: widget.faceIdFunction,
                         child: Container(
+                          width: 70,
+                          height: 70,
                           decoration: BoxDecoration(
                             color: const Color(0xff082D28),
                             borderRadius: BorderRadius.circular(5),
                           ),
-                          child: SvgPicture.asset('assets/svgs/fingerprint_auth.svg',
-                              height: 70, width: 70, fit: BoxFit.fitWidth),
+                          child: SvgPicture.asset(
+                            'assets/svgs/fingerprint_auth.svg',
+                            height: 70,
+                            width: 70,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     )

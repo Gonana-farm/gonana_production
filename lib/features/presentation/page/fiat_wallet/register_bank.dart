@@ -325,22 +325,22 @@ class _RegisterBankState extends State<RegisterBank> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                        'Send to bank',
-                        style: TextStyle(
+                                'Send to bank',
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF1A1A1A),
-                      ),
-                    ),
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(
                                 'Transfer funds to your bank account',
-                      style: TextStyle(
+                                style: TextStyle(
                                   color:
                                       const Color(0xFF444444).withOpacity(0.7),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                      ),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
                             ],
                           ),
@@ -369,7 +369,7 @@ class _RegisterBankState extends State<RegisterBank> {
                           Expanded(
                             child: Text(
                               'A withdrawal fee of NGN 15 will be charged',
-                      style: TextStyle(
+                              style: TextStyle(
                                 color: Colors.orange[700],
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -512,14 +512,14 @@ class _RegisterBankState extends State<RegisterBank> {
                           ),
                           if (isLoadingAccountName ||
                               (bankController.resolveBankModel != null &&
-                                    bankController.resolveBankModel!.data !=
-                                        null &&
+                                  bankController.resolveBankModel!.data !=
+                                      null &&
                                   bankController.resolveBankModel!.data!.data !=
-                                        null &&
-                                    bankController.resolveBankModel!.data!.data!
-                                            .accountName !=
-                                        null &&
-                                    bankController.resolveBankModel!.data!.data!
+                                      null &&
+                                  bankController.resolveBankModel!.data!.data!
+                                          .accountName !=
+                                      null &&
+                                  bankController.resolveBankModel!.data!.data!
                                       .accountName!.isNotEmpty))
                             Container(
                               margin: const EdgeInsets.only(top: 8),
@@ -577,7 +577,7 @@ class _RegisterBankState extends State<RegisterBank> {
                                           Text(
                                             bankController.resolveBankModel!
                                                 .data!.data!.accountName!,
-                                          style: TextStyle(
+                                            style: TextStyle(
                                               color: greenColor,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
@@ -589,9 +589,9 @@ class _RegisterBankState extends State<RegisterBank> {
                                       ),
                                     ),
                                   ],
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
                           sizeVer(5),
                           EnterFormText(
                             controller: _amount,
@@ -626,6 +626,14 @@ class _RegisterBankState extends State<RegisterBank> {
                           });
                     String balance =
                         transactionController.balanceModel!.value.balance ?? '';
+                    if (bankController
+                                .resolveBankModel?.data?.data?.accountName! ==
+                            null ||
+                        bankController.resolveBankModel!.data!.data!
+                            .accountName!.isEmpty) {
+                      ErrorSnackbar.show(
+                          context, "Account name retrieval failed");
+                    }
                     if (int.parse(_amount.text) < 0) {
                       ErrorSnackbar.show(
                           context, "You can't withdraw this amount");
@@ -650,11 +658,11 @@ class _RegisterBankState extends State<RegisterBank> {
                           });
                           try {
                             await Get.to(() => SendPasscode(), arguments: {
-                            "bankName": selectedBank,
-                            "accountNumber": _accountNumber.text,
-                            "amount": _amount.text,
-                            "narration": _narration.text
-                          });
+                              "bankName": selectedBank,
+                              "accountNumber": _accountNumber.text,
+                              "amount": _amount.text,
+                              "narration": _narration.text
+                            });
                             // Reset loading when returning from passcode screen
                             if (mounted) {
                               setState(() {
@@ -687,6 +695,7 @@ class SendPasscode extends StatefulWidget {
 
 class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
   bool isLoading = false;
+  bool _biometricAvailable = false;
 
   PasscodeController passcodeController = Get.put(PasscodeController());
 
@@ -710,11 +719,27 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
   void initState() {
     super.initState();
     // Check biometric availability asynchronously and update state
-    checkBiometricAvailability().then((_) {
+    _checkBiometricAvailability();
+  }
+
+  Future<void> _checkBiometricAvailability() async {
+    await checkBiometricAvailability();
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = isBiometricAvailable;
+      });
+    }
+
+    // If still not available, try one more time after a delay
+    if (!_biometricAvailable && mounted) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await checkBiometricAvailability();
       if (mounted) {
-        setState(() {}); // Trigger rebuild to show/hide biometric button
+        setState(() {
+          _biometricAvailable = isBiometricAvailable;
+        });
       }
-    });
+    }
   }
 
   Future<void> _executeTransaction() async {
@@ -862,11 +887,12 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
                                           color: Color(0xFF1A1A1A))),
                                   const SizedBox(height: 12),
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20.0),
                                     child: const Text(
                                         'Enter your four digit password to withdraw from your account',
                                         textAlign: TextAlign.center,
-                                      style: TextStyle(
+                                        style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),
@@ -903,7 +929,7 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
                                       child: NumPad(
                                     controller: _passCodeController,
                                     delete: () {},
-                                    faceIdFunction: isBiometricAvailable
+                                    faceIdFunction: _biometricAvailable
                                         ? _handleBiometricAuth
                                         : null,
                                   )),
@@ -925,9 +951,9 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
                     });
                     try {
                       // Verify passcode first
-                    bool isPasscode = await passcodeController.verifyPasscode(
-                        _passCodeController.text, context);
-                    if (isPasscode == true) {
+                      bool isPasscode = await passcodeController.verifyPasscode(
+                          _passCodeController.text, context);
+                      if (isPasscode == true) {
                         // Passcode verified, execute transaction
                         await _executeTransaction();
                       } else {
