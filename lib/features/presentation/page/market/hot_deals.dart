@@ -5,6 +5,7 @@ import 'package:gonana/features/controllers/cart/cart_controller.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../consts.dart';
+import '../../../../core/utils/pagination_manager.dart';
 import '../../../../core/widgets/cached_image.dart';
 import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../../core/widgets/debounced_search.dart';
@@ -26,38 +27,37 @@ class HotDealsPage extends StatefulWidget {
 
 class _HotDealsPageState extends State<HotDealsPage> {
   final TextEditingController _searchController = TextEditingController();
+  final ProductController marketController = Get.find<ProductController>();
+  final ScrollController scrollController = ScrollController();
+  PaginationManager? _paginationManager;
+
   String get searchItem => _searchController.text;
+
+  bool loading = false;
+  bool hasMore = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (marketController.discountMarketModel == null) {
+      marketController.fetchDiscountedProducts();
+    }
+
+    _paginationManager = PaginationManager(
+      controller: scrollController,
+      onLoadMore: getMoreData,
+      canLoadMore: () => hasMore,
+      isLoading: () => loading,
+    )..attach();
+  }
 
   @override
   void dispose() {
+    _paginationManager?.detach();
     _searchController.dispose();
     scrollController.dispose();
     super.dispose();
   }
-
-  final marketController = Get.find<ProductController>();
-  ScrollController scrollController = ScrollController();
-  @override
-  void initState() {
-    super.initState();
-    // Fetch initial data if not already loaded
-    if (marketController.discountMarketModel == null) {
-      marketController.fetchDiscountedProducts();
-    }
-    
-    scrollController.addListener(() {
-      if (scrollController.hasClients &&
-          scrollController.position.pixels >=
-              scrollController.position.maxScrollExtent - 200) {
-        if (!loading && hasMore) {
-          getMoreData();
-        }
-      }
-    });
-  }
-
-  bool loading = false;
-  bool hasMore = true;
   
   Future<void> getMoreData() async {
     if (loading || !hasMore) return;
@@ -122,6 +122,12 @@ class _HotDealsPageState extends State<HotDealsPage> {
 
         return ThemedRefreshIndicator(
           onRefresh: () async {
+            if (mounted) {
+              setState(() {
+                hasMore = true;
+                loading = false;
+              });
+            }
             await marketController.fetchDiscountedProducts(forceRefresh: true);
           },
           child: Column(

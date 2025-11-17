@@ -53,7 +53,7 @@ class LoadingGradientButton extends BaseLoadingButton {
         const LinearGradient(
           colors: [Color(0xff29844B), Color(0xff072C27)],
         );
-    
+
     final isButtonEnabled = !isLoading && isEnabled && onPressed != null;
     final effectiveTextColor = isButtonEnabled ? textColor : Colors.white.withOpacity(0.6);
 
@@ -67,10 +67,10 @@ class LoadingGradientButton extends BaseLoadingButton {
           splashColor: isButtonEnabled ? Colors.white.withOpacity(0.2) : Colors.transparent,
           highlightColor: isButtonEnabled ? Colors.white.withOpacity(0.1) : Colors.transparent,
           child: Container(
-            height: height,
-            width: effectiveWidth,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(5),
+      height: height,
+      width: effectiveWidth,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
               gradient: isButtonEnabled 
                   ? effectiveGradient 
                   : LinearGradient(
@@ -78,40 +78,40 @@ class LoadingGradientButton extends BaseLoadingButton {
                     ),
             ),
             alignment: Alignment.center,
-            child: isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (icon != null) ...[
+        child: isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
                         Icon(icon, color: effectiveTextColor),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Text(
-                          title,
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      title,
                           style: TextStyle(color: effectiveTextColor),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      const SizedBox(width: 10.0),
-                      Icon(
-                        Icons.arrow_forward,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(width: 10.0),
+                  Icon(
+                    Icons.arrow_forward,
                         color: effectiveTextColor,
-                        size: 20,
-                      ),
-                    ],
+                    size: 20,
+                  ),
+                ],
                   ),
           ),
-        ),
+              ),
       ),
     );
   }

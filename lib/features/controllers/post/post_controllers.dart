@@ -27,6 +27,8 @@ class PostController extends GetxController {
   RxString comment = "".obs;
   var posts = <PostModel>[].obs;
   String postItem = "";
+  RxBool hasMorePosts = true.obs;
+  RxBool isFetchingMorePosts = false.obs;
 
   void updateTitle(String newTitle) {
     title.value = newTitle;
@@ -107,14 +109,19 @@ class PostController extends GetxController {
   int postLimit = 15;
   Future<bool> getPosts() async {
     postPage = 1;
+    hasMorePosts.value = true;
     try {
       log("posts got");
       var res = await NetworkApi().authGetData(
           "api/catalog/posts?page=$postPage&limit=$postLimit&type=post");
       log("posts got hereeeeee");
-      // final response = jsonDecode(res.body);
+      final decoded = jsonDecode(res.body);
       postModel = FeedsModel.feedsModelFromJson(res.body);
-      // log("posts got here || $response");
+      final data = decoded['data'] as List<dynamic>? ?? [];
+      if (data.length < postLimit) {
+        hasMorePosts.value = false;
+      }
+      update();
       return true;
     } catch (e) {
       print(e);
@@ -122,36 +129,39 @@ class PostController extends GetxController {
     }
   }
 
-  Future getMorePosts() async {
-    await postPage++;
+  Future<void> getMorePosts() async {
+    if (postModel == null ||
+        postModel!.data == null ||
+        isFetchingMorePosts.value ||
+        !hasMorePosts.value) {
+      return;
+    }
+    isFetchingMorePosts.value = true;
+    postPage++;
     try {
-      print("page test 1 $postPage");
       var responseBody = await NetworkApi().authGetData(
           "api/catalog/posts?page=$postPage&limit=$postLimit&type=post");
       var response = jsonDecode(responseBody.body);
-      if (response != null &&
-          postModel != null &&
-          postModel!.data != null &&
-          postModel!.data!.isNotEmpty) {
+      if (response != null) {
         final dataToAdd = (response["data"] as List<dynamic>?)?.map((item) {
               return FeedsModel.Datum.fromJson(item);
             })?.toList() ??
             [];
-        // if (dataToAdd.length < limit) {
-        //   updateHasMore(false);
-        // }
-        if (dataToAdd.isNotEmpty) {
+        if (dataToAdd.isEmpty) {
+          hasMorePosts.value = false;
+        } else {
           postModel!.data!.addAll(dataToAdd);
+          if (dataToAdd.length < postLimit) {
+            hasMorePosts.value = false;
+          }
           update();
-          print("pagination got here $postPage");
-          print("New data body: ${postModel!.data!.length}");
-          print("New data body: ${postModel!.data![0]!.product!.body}");
         }
-        print(response);
       }
     } catch (e, s) {
       print(e);
       print(s);
+    } finally {
+      isFetchingMorePosts.value = false;
     }
   }
 

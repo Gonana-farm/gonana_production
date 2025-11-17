@@ -32,7 +32,20 @@ class OrderController extends BaseController {
       Rx<GetOutgoingOrdersModel>(GetOutgoingOrdersModel());
   RxInt unopenedCount = 0.obs;
 
+  int incomingLimit = 20;
+  int incomingPage = 1;
+  bool incomingHasMore = true;
+  bool isFetchingIncoming = false;
+
+  int outgoingLimit = 20;
+  int outgoingPage = 1;
+  bool outgoingHasMore = true;
+  bool isFetchingOutgoing = false;
+
   Future<bool> getOrders({bool forceRefresh = false}) async {
+    incomingPage = 1;
+    incomingHasMore = true;
+    isFetchingIncoming = false;
     try {
       // Check cache first if not forcing refresh
       if (!forceRefresh) {
@@ -49,12 +62,17 @@ class OrderController extends BaseController {
 
       // Fetch from API
       setLoading(true);
-      var responseBody =
-          await NetworkApi().authGetData(ApiRoute.getIncomingOrders);
+      var responseBody = await NetworkApi().authGetData(
+          '${ApiRoute.getIncomingOrders}?limit=$incomingLimit&page=$incomingPage');
       final response = jsonDecode(responseBody.body);
       
       if (responseBody.statusCode == 200) {
-        getOrderModel.value = getOrdersModelFromJson(responseBody.body);
+        final parsedModel = getOrdersModelFromJson(responseBody.body);
+        getOrderModel.value = parsedModel;
+        final data = parsedModel.data ?? [];
+        if (data.length < incomingLimit) {
+          incomingHasMore = false;
+        }
         
         // Save to cache
         await _cacheService.saveCache(_cacheKeyIncoming, response);
@@ -77,6 +95,9 @@ class OrderController extends BaseController {
   }
 
   Future<bool> getOutGoingOrders({bool forceRefresh = false}) async {
+    outgoingPage = 1;
+    outgoingHasMore = true;
+    isFetchingOutgoing = false;
     try {
       // Check cache first if not forcing refresh
       if (!forceRefresh) {
@@ -94,13 +115,18 @@ class OrderController extends BaseController {
 
       // Fetch from API
       setLoadingMore(true);
-      var responseBody =
-          await NetworkApi().authGetData(ApiRoute.getOutgoingOrders);
+      var responseBody = await NetworkApi().authGetData(
+          '${ApiRoute.getOutgoingOrders}?limit=$outgoingLimit&page=$outgoingPage');
       final response = jsonDecode(responseBody.body);
       
       if (responseBody.statusCode == 200) {
-        getOutGoingOrderModel.value =
+        final parsedModel =
             getOutgoingOrdersModelFromJson(responseBody.body);
+        getOutGoingOrderModel.value = parsedModel;
+        final data = parsedModel.data ?? [];
+        if (data.length < outgoingLimit) {
+          outgoingHasMore = false;
+        }
         
         // Save to cache
         await _cacheService.saveCache(_cacheKeyOutgoing, response);
@@ -120,6 +146,69 @@ class OrderController extends BaseController {
       setLoadingMore(false);
       return false;
     }
+  }
+
+  Future<bool> fetchMoreIncoming() async {
+    if (isFetchingIncoming || !incomingHasMore) return false;
+    isFetchingIncoming = true;
+    incomingPage++;
+    try {
+      final responseBody = await NetworkApi().authGetData(
+          '${ApiRoute.getIncomingOrders}?limit=$incomingLimit&page=$incomingPage');
+      if (responseBody.statusCode == 200) {
+        final parsedModel = getOrdersModelFromJson(responseBody.body);
+        final data = parsedModel.data ?? [];
+        if (data.isEmpty) {
+          incomingHasMore = false;
+        } else {
+          getOrderModel.value.data ??= [];
+          getOrderModel.value.data!.addAll(data);
+          if (data.length < incomingLimit) {
+            incomingHasMore = false;
+          }
+          update();
+        }
+        isFetchingIncoming = false;
+        return true;
+      }
+    } catch (e) {
+      log('fetchMoreIncoming error: $e');
+    }
+    isFetchingIncoming = false;
+    incomingHasMore = false;
+    return false;
+  }
+
+  Future<bool> fetchMoreOutgoing() async {
+    if (isFetchingOutgoing || !outgoingHasMore) return false;
+    isFetchingOutgoing = true;
+    outgoingPage++;
+    try {
+      final responseBody = await NetworkApi().authGetData(
+          '${ApiRoute.getOutgoingOrders}?limit=$outgoingLimit&page=$outgoingPage');
+      if (responseBody.statusCode == 200) {
+        final parsedModel =
+            getOutgoingOrdersModelFromJson(responseBody.body);
+        final data = parsedModel.data ?? [];
+        if (data.isEmpty) {
+          outgoingHasMore = false;
+        } else {
+          getOutGoingOrderModel.value.data ??= [];
+          getOutGoingOrderModel.value.data!.addAll(data);
+          if (data.length < outgoingLimit) {
+            outgoingHasMore = false;
+          }
+          update();
+        }
+        isFetchingOutgoing = false;
+        return true;
+      }
+    } catch (e) {
+      log('fetchMoreOutgoing error: $e');
+    }
+    isFetchingOutgoing = false;
+    outgoingHasMore = false;
+    return false;
   }
 
   Future<Map<String, dynamic>> confirmOrderSent(

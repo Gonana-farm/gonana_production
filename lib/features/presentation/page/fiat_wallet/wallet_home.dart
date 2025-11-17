@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../controllers/user/user_controller.dart';
 import '../../widgets/warning_widget.dart';
 import 'fiat_withdrawal.dart';
+import 'transaction_receipt_page.dart';
 
 class FiatWalletHome extends StatefulWidget {
   const FiatWalletHome({super.key});
@@ -249,44 +250,44 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                             .contains("Nigeria"))
                 ? sizeVer(1)
                 : sizeVer(20),
-            Obx(() {
+                                                                Obx(() {
               final transactions =
                   transactionController.transactionModel.value.transactions;
               if (transactions == null || transactions.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      sizeVer(MediaQuery.of(context).size.height * 0.05),
-                      SvgPicture.asset(
-                        "assets/svgs/empty_product.svg",
-                        width: 189.71,
-                        height: 156.03,
-                      ),
-                      const Text(
-                        'Sorry! no transaction yet',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 24,
-                          fontFamily: 'Proxima Nova',
-                          fontWeight: FontWeight.w600,
+                                      return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        sizeVer(MediaQuery.of(context).size.height * 0.05),
+                        SvgPicture.asset(
+                          "assets/svgs/empty_product.svg",
+                          width: 189.71,
+                          height: 156.03,
                         ),
-                      ),
-                      sizeVer(10),
-                      const Text(
-                        'All transactions would show here',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                          fontFamily: 'Proxima Nova',
-                          fontWeight: FontWeight.w400,
+                        const Text(
+                          'Sorry! no transaction yet',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 24,
+                            fontFamily: 'Proxima Nova',
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                        sizeVer(10),
+                        const Text(
+                          'All transactions would show here',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 14,
+                            fontFamily: 'Proxima Nova',
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
                 );
               }
 
@@ -332,7 +333,13 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                           final date = tx?.time ?? transaction.createdAt;
                           final narration = tx?.narration ?? '';
 
-                          return Container(
+                          return GestureDetector(
+                            onTap: () {
+                              Get.to(() => TransactionReceiptPage(
+                                    transaction: transaction,
+                                  ));
+                            },
+                            child: Container(
                             margin: const EdgeInsets.only(bottom: 12),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -463,6 +470,7 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                                 ],
                               ),
                             ),
+                          ),
                           );
                         },
                       ),

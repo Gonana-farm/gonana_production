@@ -5,47 +5,66 @@ import 'package:get/get.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
 
 class SessionTimeoutListener extends StatefulWidget {
-  Widget child;
-  Duration duration;
-  VoidCallback onTimeout;
-  SessionTimeoutListener(
+  final Widget child;
+  final Duration duration;
+  final VoidCallback onTimeout;
+  final bool enabled;
+
+  const SessionTimeoutListener(
       {super.key,
       required this.child,
       required this.duration,
-      required this.onTimeout});
+      required this.onTimeout,
+      this.enabled = true});
 
   @override
   State<SessionTimeoutListener> createState() => _SessionTimeoutListenerState();
 }
 
 class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
-  SignInController signInController = Get.put(SignInController());
+  final SignInController signInController = Get.put(SignInController());
   Timer? _timer;
 
-  _startTimer() {
-    print("Timer reset");
-    if (_timer != null) {
-      _timer?.cancel();
-      _timer = null;
-    }
+  void _startTimer() {
+    if (!widget.enabled) return;
+    _timer?.cancel();
     _timer = Timer(widget.duration, () {
-      print("Elapsed");
-      widget.onTimeout();
+      if (widget.enabled) {
+        widget.onTimeout();
+      }
     });
+  }
+
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
   }
 
   @override
   void initState() {
-    _startTimer();
     super.initState();
+    if (widget.enabled) {
+      _startTimer();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SessionTimeoutListener oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled != widget.enabled) {
+      if (widget.enabled) {
+        _startTimer();
+      } else {
+        _cancelTimer();
+      }
+    } else if (oldWidget.duration != widget.duration && widget.enabled) {
+      _startTimer();
+    }
   }
 
   @override
   void dispose() {
-    if (_timer != null) {
-      _timer?.cancel();
-      _timer = null;
-    }
+    _cancelTimer();
     super.dispose();
   }
 
@@ -54,6 +73,9 @@ class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _startTimer(),
+      onPointerMove: (_) => _startTimer(),
+      onPointerSignal: (_) => _startTimer(),
+      onPointerHover: (_) => _startTimer(),
       child: widget.child,
     );
   }

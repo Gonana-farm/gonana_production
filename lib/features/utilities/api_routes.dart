@@ -43,6 +43,9 @@ class ApiRoute {
   static const comment = "api/catalog/posts/comment";
   static const getComments = "api/catalog/posts/post-comments";
 
+  //message urls
+  static const sendMessage = "api/message/send";
+
   // static const getProducts = "api/catalog/posts?$page=1&limit=2&type=product";
   static const getUserProduct = "api/catalog/posts/user-products?type=product";
   static const getDiscountedProducts = "api/catalog/posts/discounted-products";

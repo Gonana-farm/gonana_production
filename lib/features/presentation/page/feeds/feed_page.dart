@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // import 'package:uni_links/uni_links.dart';
 import '../../../../consts.dart';
+import '../../../../core/utils/pagination_manager.dart';
 import '../../../../core/widgets/cached_image.dart';
 import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../controllers/cart/cart_controller.dart';
@@ -80,17 +81,25 @@ class _FeedsPageState extends State<FeedsPage> {
   }
 
   ScrollController scrollController = ScrollController();
-  bool loading = false;
+  PaginationManager? paginationManager;
+  bool isPaginating = false;
   bool isInitialLoading = true;
 
-  getMoreData() async {
+  Future<void> getMoreData() async {
+    if (isPaginating ||
+        !postController.hasMorePosts.value ||
+        postController.isFetchingMorePosts.value) {
+      return;
+    }
     setState(() {
-      loading = true;
+      isPaginating = true;
     });
     await postController.getMorePosts();
-    setState(() {
-      loading = false;
-    });
+    if (mounted) {
+      setState(() {
+        isPaginating = false;
+      });
+    }
   }
 
   @override
@@ -114,15 +123,12 @@ class _FeedsPageState extends State<FeedsPage> {
       });
     }
 
-    scrollController.addListener(() {
-      if (scrollController.hasClients &&
-          scrollController.position.pixels >=
-              scrollController.position.maxScrollExtent - 200) {
-        if (!loading) {
-          getMoreData();
-        }
-      }
-    });
+    paginationManager = PaginationManager(
+      controller: scrollController,
+      onLoadMore: getMoreData,
+      canLoadMore: () => postController.hasMorePosts.value,
+      isLoading: () => isPaginating,
+    )..attach();
 
     if (postController.postModel != null) {
       for (int i = 0; i < postController.postModel!.data!.length; i++) {
@@ -138,6 +144,14 @@ class _FeedsPageState extends State<FeedsPage> {
         }
       }
     }
+  }
+
+  @override
+  void dispose() {
+    paginationManager?.detach();
+    scrollController.dispose();
+    commentController.dispose();
+    super.dispose();
   }
 
   Set<int> likedPostIndices = Set<int>();
@@ -746,16 +760,20 @@ class _FeedsPageState extends State<FeedsPage> {
                                                   }),
                                             ),
                                             sizeVer(10),
-                                            !loading
-                                                ? Container(height: 1)
-                                                : const SizedBox(
+                                            isPaginating
+                                                ? const SizedBox(
                                                     height: 30,
                                                     width: 30,
                                                     child:
                                                         CircularProgressIndicator(
                                                       color: Color.fromRGBO(
                                                           41, 132, 75, 1),
-                                                    ))
+                                                    ),
+                                                  )
+                                                : (!postController
+                                                        .hasMorePosts.value
+                                                    ? const SizedBox(height: 16)
+                                                    : Container(height: 1))
                                           ],
                                         ),
                                       ),

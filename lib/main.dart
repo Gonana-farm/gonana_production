@@ -102,23 +102,15 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     token = prefs?.getString('token') ?? null;
+    final bool isSessionActive = token != null;
+
     return SessionTimeoutListener(
       duration: Duration(minutes: minutes),
+      enabled: isSessionActive,
       onTimeout: () {
         print(signInController.isSignedIn.value);
         print("Time out");
         signInController.logout(context);
-        // if (signInController.isSignedIn.value) {
-        //   print(signInController.isSignedIn.value);
-        //   print("Time out");
-        //   signInController.logout(context);
-        // } else {
-        //   print("Time out ??");
-        //   setState(() {
-        //     minutes = 5;
-        //   });
-        // }
-        // Get.to(() => const Login());
       },
       // child: Directionality(
       //   textDirection: TextDirection.ltr,

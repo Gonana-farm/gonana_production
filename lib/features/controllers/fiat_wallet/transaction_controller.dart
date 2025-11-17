@@ -198,7 +198,7 @@ class TransactionController extends GetxController {
 
   Rx<Transaction.GetTransactionModel> transactionModel =
       Rx<Transaction.GetTransactionModel>(Transaction.GetTransactionModel());
-  int transactionLimit = 10; // Changed to 10 per page
+  int transactionLimit = 20; // Show 20 records per page
   int transactionPage = 1;
   bool hasMoreTransactions = true;
   bool isLoadingMore = false;

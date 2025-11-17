@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:gonana/features/controllers/cart/cart_controller.dart';
-import 'package:gonana/consts.dart';
+
+import '../../consts.dart';
+import '../../features/controllers/cart/cart_controller.dart';
 
 class CartBadgeIcon extends StatelessWidget {
   final VoidCallback? onTap;
@@ -11,59 +11,74 @@ class CartBadgeIcon extends StatelessWidget {
   const CartBadgeIcon({
     super.key,
     this.onTap,
-    this.iconSize = 40,
+    this.iconSize = 26,
   });
 
   @override
   Widget build(BuildContext context) {
     final cartController = Get.find<CartController>();
-    
-    return GestureDetector(
-      onTap: onTap ?? () => Get.toNamed('/cart'),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          SvgPicture.asset(
-            height: iconSize,
-            width: iconSize,
-            "assets/svgs/cart.svg",
-          ),
-          Positioned(
-            top: -4,
-            right: -4,
-            child: Obx(() {
-              final products = cartController.cartModel.value.products ?? [];
-              final count = products.length;
-              if (count == 0) {
-                return const SizedBox.shrink();
-              }
-              return Container(
-                constraints: const BoxConstraints(
-                  minWidth: 18,
-                  minHeight: 18,
+
+    return Obx(() {
+      final products = cartController.cartModel.value.products ?? [];
+      final count = products.length;
+
+      return GestureDetector(
+        onTap: onTap ?? () => Get.toNamed('/cart'),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: iconSize + 30,
+              height: iconSize + 30,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xffFDFDFD), Color(0xffF1F1F1)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.red[500],
-                  shape: BoxShape.circle,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.shopping_cart_outlined,
+                  size: iconSize,
+                  color: const Color(0xff1A1A1A),
                 ),
-                child: Center(
+              ),
+            ),
+            if (count > 0)
+              Positioned(
+                top: -4,
+                right: -4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.red[500],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
                   child: Text(
                     count > 99 ? '99+' : '$count',
                     style: const TextStyle(
-                      color: primaryColor,
+                      color: Colors.white,
                       fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ),
-              );
-            }),
-          ),
-        ],
-      ),
-    );
+              ),
+          ],
+        ),
+      );
+    });
   }
 }
 

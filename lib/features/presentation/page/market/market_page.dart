@@ -14,10 +14,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../consts.dart';
 import '../../../../core/widgets/cached_image.dart';
-import '../../../../core/widgets/cart_badge_icon.dart';
 import '../../../../services/push_notifier.dart';
 import '../../../controllers/auth/get_details.dart';
 import '../../../controllers/auth/sign_in_controller.dart';
+import '../../../controllers/cart/cart_controller.dart';
+import '../../../controllers/chat/chat_badge_controller.dart';
 import '../../../controllers/order/order_controller.dart';
 import '../../../controllers/post/post_controllers.dart';
 import '../../../controllers/user/user_controller.dart';
@@ -45,6 +46,11 @@ class _MarketPageState extends State<MarketPage> {
       Get.put(TransactionController());
   final userController = Get.find<UserController>();
   ProductController marketController = Get.put(ProductController());
+  final ChatBadgeController chatBadgeController =
+      Get.isRegistered<ChatBadgeController>()
+          ? Get.find<ChatBadgeController>()
+          : Get.put(ChatBadgeController(), permanent: true);
+  final CartController cartController = Get.find<CartController>();
 
   late Future<bool> fetchData;
   GetDetailsController detailsController = Get.put(GetDetailsController());
@@ -106,6 +112,7 @@ class _MarketPageState extends State<MarketPage> {
 
     if (!hasOrders) {
       orderController.getOrders(forceRefresh: false);
+      orderController.getOutGoingOrders(forceRefresh: false);
     }
 
     if (!hasNotifications) {
@@ -117,7 +124,9 @@ class _MarketPageState extends State<MarketPage> {
       Future.delayed(const Duration(milliseconds: 500), () {
         marketController.fetchProduct(forceRefresh: true);
         orderController.getOrders(forceRefresh: true);
+        orderController.getOutGoingOrders(forceRefresh: true);
         notificationController.fetchNotification(forceRefresh: true);
+        _refreshChatBadges();
       });
       _hasInitialized = true;
     }
@@ -129,6 +138,20 @@ class _MarketPageState extends State<MarketPage> {
     orderController.getUnopenedCount().then((count) {
       orderController.unopenedCount.value = count;
     });
+    _refreshChatBadges();
+  }
+
+  void _refreshChatBadges() {
+    final currentUserId = userController.userModel.value.id ?? '';
+    if (currentUserId.isEmpty) return;
+    final incoming = orderController.getOrderModel.value.data ?? [];
+    final outgoing = orderController.getOutGoingOrderModel.value.data ?? [];
+    final refs = ChatBadgeController.buildChannelRefs(
+      incomingOrders: incoming,
+      outgoingOrders: outgoing,
+      currentUserId: currentUserId,
+    );
+    chatBadgeController.refreshUnreadStatuses(refs, currentUserId);
   }
 
   setStage() async {
@@ -205,105 +228,57 @@ class _MarketPageState extends State<MarketPage> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              GestureDetector(
-                                onTap: () async {
-                                  await notificationController
-                                      .markAllAsOpened();
-                                  Get.to(() => const Notifications());
-                                },
-                                child: Stack(
-                                  children: [
-                                    // SvgPicture.asset(
-                                    //     height: 40,
-                                    //     width: 40,
-                                    //     "assets/svgs/Notification.svg"),
-                                    Icon(
-                                      Icons.notifications_outlined,
-                                      size: 40,
-                                    ),
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              final count =
-                                                  notificationController
-                                                      .unopenedCount.value;
-                                              if (count == 0) {
-                                                return const SizedBox.shrink();
-                                              }
-                                              return Text(
-                                                '$count',
-                                                style: TextStyle(
-                                                  color: primaryColor,
-                                                ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              Obx(() {
+                                final count =
+                                    notificationController.unopenedCount.value;
+                                return _ActionIcon(
+                                  icon: const Icon(
+                                    Icons.notifications_none_rounded,
+                                    color: Color(0xff1A1A1A),
+                                    size: 26,
+                                  ),
+                                  badgeCount: count,
+                                  onTap: () {
+                                    Get.to(() => const Notifications());
+                                  },
+                                );
+                              }),
                               sizeHor(10),
-                              GestureDetector(
-                                onTap: () async {
-                                  await orderController.markAllAsOpened();
-                                  Get.to(() => const Orders());
-                                },
-                                child: Stack(
-                                  children: [
-                                    SvgPicture.asset(
-                                        height: 40,
-                                        width: 40,
-                                        "assets/svgs/order.svg"),
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        // width: 15,
-                                        // height: 15,
-                                        decoration: BoxDecoration(
-                                          color: Colors.red[500],
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3.0),
-                                          child: Center(
-                                            child: Obx(() {
-                                              final count = orderController
-                                                  .unopenedCount.value;
-                                              if (count == 0) {
-                                                return const SizedBox.shrink();
-                                              }
-                                              return Text(
-                                                '$count',
-                                                style: TextStyle(
-                                                  color: primaryColor,
-                                                ),
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              Obx(() {
+                                final orderCount =
+                                    orderController.unopenedCount.value;
+                                final chatCount =
+                                    chatBadgeController.unreadChannels.length;
+                                final total = orderCount + chatCount;
+                                return _ActionIcon(
+                                  icon: const Icon(
+                                    Icons.receipt_long_outlined,
+                                    color: Color(0xff1A1A1A),
+                                    size: 26,
+                                  ),
+                                  badgeCount: total,
+                                  onTap: () async {
+                                    await orderController.markAllAsOpened();
+                                    Get.to(() => const Orders());
+                                  },
+                                );
+                              }),
                               sizeHor(10),
-                              CartBadgeIcon(
-                                onTap: () => Get.to(() => CartPage()),
-                              )
+                              Obx(() {
+                                final products = cartController
+                                        .cartModel.value.products ??
+                                    [];
+                                final count = products.length;
+                                return _ActionIcon(
+                                  icon: const Icon(
+                                    Icons.shopping_cart_outlined,
+                                    color: Color(0xff1A1A1A),
+                                    size: 26,
+                                  ),
+                                  badgeCount: count,
+                                  onTap: () => Get.to(() => CartPage()),
+                                );
+                              }),
                             ],
                           ),
                         ),
@@ -538,6 +513,72 @@ class _MarketPageState extends State<MarketPage> {
   //     return title.contains(query.toLowerCase());
   //   });
   // }
+}
+
+class _ActionIcon extends StatelessWidget {
+  final Widget icon;
+  final int badgeCount;
+  final VoidCallback onTap;
+
+  const _ActionIcon({
+    required this.icon,
+    required this.badgeCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xffFDFDFD), Color(0xffF1F1F1)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(child: icon),
+          ),
+          if (badgeCount > 0)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.red[500],
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text(
+                  badgeCount > 99 ? '99+' : '$badgeCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class HotDealsCard extends StatefulWidget {
