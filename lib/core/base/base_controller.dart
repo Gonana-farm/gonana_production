@@ -1,13 +1,17 @@
 import 'package:get/get.dart';
+import 'package:gonana/core/errors/app_exceptions.dart';
+import 'package:gonana/core/errors/error_handler.dart';
+import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 /// Base controller with common functionality for all controllers
-/// Provides loading state management and error handling
+/// Provides loading state management, error handling, and standardized async operations
 abstract class BaseController extends GetxController {
   // Loading states
   final RxBool isLoading = false.obs;
   final RxBool isSubmitting = false.obs;
   final RxBool isLoadingMore = false.obs;
-  final RxString? errorMessage = RxString('');
+  final RxString errorMessage = ''.obs;
+  final Rxn<AppException> currentError = Rxn<AppException>();
 
   /// Set loading state
   void setLoading(bool value) {
@@ -24,20 +28,30 @@ abstract class BaseController extends GetxController {
     isLoadingMore.value = value;
   }
 
-  /// Set error message
-  void setError(String? message) {
-    errorMessage?.value = message ?? '';
+  /// Set error from exception
+  void setError(AppException exception) {
+    currentError.value = exception;
+    errorMessage.value = ErrorHandler.getErrorMessage(exception);
+  }
+
+  /// Set error message directly
+  void setErrorMessage(String message) {
+    errorMessage.value = message;
+    currentError.value = UnknownException(message);
   }
 
   /// Clear error
   void clearError() {
-    errorMessage?.value = '';
+    errorMessage.value = '';
+    currentError.value = null;
   }
 
-  /// Execute async operation with loading state
+  /// Execute async operation with loading state and error handling
   Future<T?> executeWithLoading<T>(
     Future<T> Function() operation, {
     bool useSubmitting = false,
+    bool showErrorSnackbar = true,
+    String? successMessage,
   }) async {
     try {
       if (useSubmitting) {
@@ -46,10 +60,25 @@ abstract class BaseController extends GetxController {
         setLoading(true);
       }
       clearError();
+      
       final result = await operation();
+      
+      if (successMessage != null && result != null) {
+        SuccessSnackbar.show(Get.context!, successMessage);
+      }
+      
       return result;
     } catch (e) {
-      setError(e.toString());
+      final exception = ErrorHandler.handleError(e);
+      setError(exception);
+      
+      if (showErrorSnackbar) {
+        ErrorSnackbar.show(
+          Get.context!,
+          ErrorHandler.getErrorMessage(exception),
+        );
+      }
+      
       return null;
     } finally {
       if (useSubmitting) {
@@ -60,12 +89,36 @@ abstract class BaseController extends GetxController {
     }
   }
 
+  /// Execute async operation without loading state (for background operations)
+  Future<T?> executeSilently<T>(
+    Future<T> Function() operation, {
+    bool showErrorSnackbar = false,
+  }) async {
+    try {
+      clearError();
+      return await operation();
+    } catch (e) {
+      final exception = ErrorHandler.handleError(e);
+      setError(exception);
+      
+      if (showErrorSnackbar) {
+        ErrorSnackbar.show(
+          Get.context!,
+          ErrorHandler.getErrorMessage(exception),
+        );
+      }
+      
+      return null;
+    }
+  }
+
   @override
   void onClose() {
     isLoading.close();
     isSubmitting.close();
     isLoadingMore.close();
-    errorMessage?.close();
+    errorMessage.close();
+    currentError.close();
     super.onClose();
   }
 }

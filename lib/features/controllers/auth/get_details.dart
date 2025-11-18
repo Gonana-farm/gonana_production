@@ -7,12 +7,12 @@ import '../post/post_controllers.dart';
 import '../user/user_controller.dart';
 
 class GetDetailsController extends GetxController {
-  PostController postsController = Get.put(PostController());
-  ProductController productController = Get.put(ProductController());
-  UserController userController = Get.put(UserController());
-  TransactionController transactionController =
-      Get.put(TransactionController());
-  CartController cartController = Get.put(CartController());
+  // Use Get.find() instead of Get.put() - controllers are registered in bindings
+  PostController get postsController => Get.find<PostController>();
+  ProductController get productController => Get.find<ProductController>();
+  UserController get userController => Get.find<UserController>();
+  TransactionController get transactionController => Get.find<TransactionController>();
+  CartController get cartController => Get.find<CartController>();
   Future<bool> getPosts() async {
     var data = await postsController.getPosts();
     //var data = await postsController.getCommentsForPost();

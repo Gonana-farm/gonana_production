@@ -10,7 +10,6 @@ import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
 import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/services/push_notifier.dart';
 import 'package:gonana/services/session_listener.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:uni_links/uni_links.dart';
 import 'package:upgrader/upgrader.dart';
 import 'features/controllers/user/user_controller.dart';
@@ -22,31 +21,55 @@ import 'features/presentation/page/profile_photo/add_profile_photo1.dart';
 // import 'features/utilities/page_routes.dart';
 // import 'package:flutter/services.dart' show PlatformException;
 
+import 'package:gonana/core/di/app_bindings.dart';
+import 'package:gonana/core/storage/storage_service.dart';
+import 'package:gonana/features/controllers/auth/get_details.dart';
+
 late Future<bool> fetchData;
-GetDetailsController detailsController = Get.put(GetDetailsController());
+GetDetailsController? detailsController;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Get.put(CartController());
+  
+  // Initialize GetX with bindings
+  Get.config(
+    enableLog: true,
+    defaultPopGesture: true,
+    defaultTransition: Transition.cupertino,
+  );
+  
+  // Initialize dependencies
+  final bindings = AppBindings();
+  bindings.dependencies();
+  
+  // Initialize storage service
+  await StorageService.instance.init();
+  
+  // Initialize push notifications
   PushNotifier().initPlatform();
-    runApp(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primaryColor: greenColor,
-        scaffoldBackgroundColor: const Color(0xffF1F1F1),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          iconTheme: IconThemeData(color: Color(0xff292D32)),
-        ),
-        colorScheme: ColorScheme.light(
-          primary: greenColor,
-          secondary: greenColor,
-          surface: Colors.white,
-          error: redColor,
-        ),
+  
+  // Initialize details controller after bindings
+  detailsController = Get.find<GetDetailsController>();
+  
+  runApp(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      primaryColor: greenColor,
+      scaffoldBackgroundColor: const Color(0xffF1F1F1),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: IconThemeData(color: Color(0xff292D32)),
       ),
-      home: const MyApp(),
-    ));
+      colorScheme: ColorScheme.light(
+        primary: greenColor,
+        secondary: greenColor,
+        surface: Colors.white,
+        error: redColor,
+      ),
+    ),
+    home: const MyApp(),
+  ));
 }
 
 class MyApp extends StatefulWidget {
@@ -57,17 +80,17 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  UserController userController = Get.put(UserController());
-  SignInController signInController = Get.put(SignInController());
+  // Use Get.find() instead of Get.put() - controllers are already registered in bindings
+  late final UserController userController = Get.find<UserController>();
+  late final SignInController signInController = Get.find<SignInController>();
+  
   @override
   void initState() {
     super.initState();
     getToken();
     setState(() {
-      // postController.getPosts();
-      fetchData = detailsController.getUserDetails();
+      fetchData = detailsController?.getUserDetails() ?? Future.value(false);
     });
-    // initUniLinks();
     setStage();
     Future.delayed(const Duration(seconds: 5), () {
       if (mounted) {
@@ -81,27 +104,26 @@ class _MyAppState extends State<MyApp> {
 
   int? registrationStage;
   setStage() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    registrationStage = prefs.getInt('registrationStage');
-    bool? BVNisSubmited = prefs.getBool('bvnSubmission');
+    final storage = StorageService.instance;
+    registrationStage = storage.getRegistrationStage();
+    bool? BVNisSubmited = storage.getBool('bvnSubmission');
     print("BVN status $BVNisSubmited");
   }
 
   void getToken() async {
-    prefs = await SharedPreferences.getInstance();
+    // StorageService is already initialized in main()
+    // Token is now accessed via StorageService.instance.getToken()
   }
 
   bool showLoading = true;
-
-  var token;
-  SharedPreferences? prefs;
 
   int minutes = 5;
 
   // final _navKey = GlobalKey<NavigatorSate>();
   @override
   Widget build(BuildContext context) {
-    token = prefs?.getString('token') ?? null;
+    final storage = StorageService.instance;
+    final token = storage.getToken();
 
     return SessionTimeoutListener(
       duration: Duration(minutes: minutes),
