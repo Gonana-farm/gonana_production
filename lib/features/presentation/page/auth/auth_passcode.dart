@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/auth/passcode_controller.dart';
-import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,7 +23,6 @@ class SetPasscode extends StatefulWidget {
 class _SetPasscodeState extends State<SetPasscode> {
   final TextEditingController _passCodeController = TextEditingController();
   PasscodeController passcodeController = Get.put(PasscodeController());
-  SignInController signInController = Get.put(SignInController());
   final userController = Get.find<UserController>();
   String get passCode => _passCodeController.text;
   @override
@@ -181,7 +179,6 @@ class _SetPasscodeState extends State<SetPasscode> {
                                       if (token != null && token.isNotEmpty) {
                                         // User has token, navigate to home
                                         Get.offAll(() => HomePage(navIndex: 0));
-                                        signInController.startLogoutTimer(context);
                                       } else {
                                         // No token, navigate to sign-in screen
                                         Get.offAll(() => const Login());

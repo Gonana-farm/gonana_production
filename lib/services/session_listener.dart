@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SessionTimeoutListener extends StatefulWidget {
   final Widget child;
   final Duration duration;
   final VoidCallback onTimeout;
-  final bool enabled;
 
-  const SessionTimeoutListener(
-      {super.key,
-      required this.child,
-      required this.duration,
-      required this.onTimeout,
-      this.enabled = true});
+  const SessionTimeoutListener({
+    super.key,
+    required this.child,
+    required this.duration,
+    required this.onTimeout,
+  });
 
   @override
   State<SessionTimeoutListener> createState() => _SessionTimeoutListenerState();
@@ -24,13 +24,55 @@ class SessionTimeoutListener extends StatefulWidget {
 class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
   final SignInController signInController = Get.put(SignInController());
   Timer? _timer;
+  Timer? _checkTokenTimer;
+  bool _hasToken = false;
+
+  Future<void> _checkToken() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      final newHasToken = token != null && token.isNotEmpty;
+      
+      if (newHasToken != _hasToken) {
+        debugPrint('SessionTimeout: Token state changed - hasToken: $newHasToken');
+        setState(() {
+          _hasToken = newHasToken;
+        });
+        
+        if (_hasToken) {
+          debugPrint('SessionTimeout: Token detected, starting timer');
+          _startTimer();
+        } else {
+          debugPrint('SessionTimeout: Token removed, canceling timer');
+          _cancelTimer();
+        }
+      } else if (_hasToken) {
+        // Token still exists, ensure timer is running
+        if (_timer == null || !_timer!.isActive) {
+          debugPrint('SessionTimeout: Token exists but timer not active, restarting');
+          _startTimer();
+        }
+      }
+    } catch (e) {
+      debugPrint('SessionTimeout: Error checking token: $e');
+    }
+  }
 
   void _startTimer() {
-    if (!widget.enabled) return;
+    if (!_hasToken) {
+      debugPrint('SessionTimeout: Cannot start timer - no token');
+      return;
+    }
+    
     _timer?.cancel();
+    debugPrint('SessionTimeout: Timer reset for ${widget.duration.inMinutes} minutes');
     _timer = Timer(widget.duration, () {
-      if (widget.enabled) {
+      debugPrint('SessionTimeout: Timer expired, checking token...');
+      if (_hasToken) {
+        debugPrint('SessionTimeout: Token still present, calling onTimeout');
         widget.onTimeout();
+      } else {
+        debugPrint('SessionTimeout: Token no longer present, skipping timeout');
       }
     });
   }
@@ -43,28 +85,18 @@ class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
   @override
   void initState() {
     super.initState();
-    if (widget.enabled) {
-      _startTimer();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant SessionTimeoutListener oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.enabled != widget.enabled) {
-      if (widget.enabled) {
-        _startTimer();
-      } else {
-        _cancelTimer();
-      }
-    } else if (oldWidget.duration != widget.duration && widget.enabled) {
-      _startTimer();
-    }
+    // Check token immediately
+    _checkToken();
+    // Check token periodically to catch login/logout events
+    _checkTokenTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _checkToken();
+    });
   }
 
   @override
   void dispose() {
     _cancelTimer();
+    _checkTokenTimer?.cancel();
     super.dispose();
   }
 
@@ -72,10 +104,30 @@ class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
   Widget build(BuildContext context) {
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _startTimer(),
-      onPointerMove: (_) => _startTimer(),
-      onPointerSignal: (_) => _startTimer(),
-      onPointerHover: (_) => _startTimer(),
+      onPointerDown: (_) {
+        if (_hasToken) {
+          debugPrint('SessionTimeout: User interaction detected (pointer down), resetting timer');
+          _startTimer();
+        }
+      },
+      onPointerMove: (_) {
+        if (_hasToken) {
+          debugPrint('SessionTimeout: User interaction detected (pointer move), resetting timer');
+          _startTimer();
+        }
+      },
+      onPointerSignal: (_) {
+        if (_hasToken) {
+          debugPrint('SessionTimeout: User interaction detected (pointer signal), resetting timer');
+          _startTimer();
+        }
+      },
+      onPointerHover: (_) {
+        if (_hasToken) {
+          debugPrint('SessionTimeout: User interaction detected (pointer hover), resetting timer');
+          _startTimer();
+        }
+      },
       child: widget.child,
     );
   }
