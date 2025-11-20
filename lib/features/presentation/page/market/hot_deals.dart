@@ -58,7 +58,7 @@ class _HotDealsPageState extends State<HotDealsPage> {
     scrollController.dispose();
     super.dispose();
   }
-  
+
   Future<void> getMoreData() async {
     if (loading || !hasMore) return;
     
@@ -68,7 +68,7 @@ class _HotDealsPageState extends State<HotDealsPage> {
     
     try {
       final currentLength = marketController.discountMarketModel?.data?.length ?? 0;
-      await marketController.fetchMoreDiscountedProducts();
+    await marketController.fetchMoreDiscountedProducts();
       final newLength = marketController.discountMarketModel?.data?.length ?? 0;
       
       // Check if we got more data
@@ -79,9 +79,9 @@ class _HotDealsPageState extends State<HotDealsPage> {
       debugPrint("Error loading more hot deals: $e");
     } finally {
       if (mounted) {
-        setState(() {
-          loading = false;
-        });
+    setState(() {
+      loading = false;
+    });
       }
     }
   }
@@ -351,10 +351,10 @@ class _HotDealsCardState extends State<HotDealsCard> {
                   ),
                   const SizedBox(height: 12),
                   LoadingSmallButton(
-                    title: 'Add to Cart',
+                      title: 'Add to Cart',
                     onPressed: _isAddingToCart ? null : () async {
-                      final productId = product.datumId ?? product.id;
-                      if (productId != null) {
+                        final productId = product.datumId ?? product.id;
+                        if (productId != null) {
                         setState(() {
                           _isAddingToCart = true;
                         });
@@ -367,11 +367,11 @@ class _HotDealsCardState extends State<HotDealsCard> {
                             });
                           }
                         }
-                      }
-                    },
+                        }
+                      },
                     isLoading: _isAddingToCart,
-                    backgroundColor: greenColor,
-                    textColor: Colors.white,
+                      backgroundColor: greenColor,
+                      textColor: Colors.white,
                   ),
                 ],
               ),

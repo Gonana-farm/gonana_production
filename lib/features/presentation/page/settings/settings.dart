@@ -2,12 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:gonana/consts.dart';
 import 'package:gonana/features/presentation/page/auth/auth_splash4.dart';
-import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
-import 'package:gonana/features/presentation/page/nextofkin/nextofkin.dart';
-import 'package:gonana/features/presentation/page/referrals/referrals.dart';
 import 'package:gonana/features/presentation/page/security/security.dart';
 import 'package:gonana/features/presentation/page/settings/settiings_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,10 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../controllers/post/post_controllers.dart';
 import '../../../controllers/user/user_controller.dart';
 import '../../widgets/widgets.dart';
-import '../bank_account/bank_account.dart';
-import '../home.dart';
 import '../verification/verification.dart';
-import '../store/store_add_poduct.dart';
 import 'contact_us.dart';
 
 class Settings extends StatefulWidget {
@@ -29,8 +22,8 @@ class Settings extends StatefulWidget {
 }
 
 class _SettingsState extends State<Settings> {
-  PostController postController = Get.put(PostController());
-  UserController userController = Get.put(UserController());
+  final PostController postController = Get.find<PostController>();
+  final UserController userController = Get.find<UserController>();
   bool? BVNisSubmited = false;
 
   @override
@@ -447,7 +440,7 @@ Future<dynamic> successDialog(BuildContext context) {
                   children: [
                     Center(
                       child: Text(
-                        'Are you sure you logout',
+                        'Are you sure you want to logout',
                         textAlign: TextAlign.center,
                       ),
                     ),

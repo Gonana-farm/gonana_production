@@ -71,20 +71,20 @@ class Splash4 extends StatelessWidget {
                             ],
                           ),
                           child: ElevatedButton(
-                            onPressed: () {
-                              Get.offAll(() => const Login());
-                            },
-                            style: ElevatedButton.styleFrom(
+                        onPressed: () {
+                          Get.offAll(() => const Login());
+                        },
+                        style: ElevatedButton.styleFrom(
                               elevation: 0,
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
+                            shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                              ),
+                            ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
+                          children: [
                                 Text(
                                   'Login',
                                   style: TextStyle(
@@ -94,9 +94,9 @@ class Splash4 extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 12.0),
-                                Icon(
+                            Icon(
                                   Icons.arrow_forward_rounded,
-                                  color: Colors.black,
+                              color: Colors.black,
                                   size: 20,
                                 ),
                               ],
@@ -119,9 +119,9 @@ class Splash4 extends StatelessWidget {
                             ),
                           ),
                           child: ElevatedButton(
-                            onPressed: () {
-                              Get.offAll(() => const SignUp());
-                            },
+                          onPressed: () {
+                            Get.offAll(() => const SignUp());
+                          },
                             style: ElevatedButton.styleFrom(
                               elevation: 0,
                               backgroundColor: Colors.transparent,

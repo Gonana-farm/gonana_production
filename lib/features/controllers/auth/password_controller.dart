@@ -75,7 +75,7 @@ class ForgotPassWordController extends GetxController {
 
   Future<bool> initPasswordReset(var context) async {
     try {
-      var res = await NetworkApi().authGetData(ApiRoute.resetPassword);
+      var res = await NetworkApi().authPostData({}, ApiRoute.resetPassword);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("result: $result");

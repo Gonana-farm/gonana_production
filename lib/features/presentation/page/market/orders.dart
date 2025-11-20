@@ -170,10 +170,10 @@ class _OrdersState extends State<Orders> {
         return false;
       },
       child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         itemCount:
             orders.length + (getOrdersController.incomingHasMore ? 1 : 0),
-        itemBuilder: (context, index) {
+      itemBuilder: (context, index) {
           if (index == orders.length) {
             return const Padding(
               padding: EdgeInsets.all(12.0),
@@ -182,15 +182,15 @@ class _OrdersState extends State<Orders> {
               ),
             );
           }
-          return _OrderCard(
-            order: orders[index],
-            isIncoming: true,
+        return _OrderCard(
+          order: orders[index],
+          isIncoming: true,
             currentUserId: currentUserId,
             chatBadgeController: chatBadgeController,
-            onComplain: () => _showComplainDialog(context, orders[index].id),
-            onReceived: () => _showReceivedDialog(context, orders[index].id),
-          );
-        },
+          onComplain: () => _showComplainDialog(context, orders[index].id),
+          onReceived: () => _showReceivedDialog(context, orders[index].id),
+        );
+      },
       ),
     );
   }
@@ -213,10 +213,10 @@ class _OrdersState extends State<Orders> {
         return false;
       },
       child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         itemCount:
             orders.length + (getOrdersController.outgoingHasMore ? 1 : 0),
-        itemBuilder: (context, index) {
+      itemBuilder: (context, index) {
           if (index == orders.length) {
             return const Padding(
               padding: EdgeInsets.all(12.0),
@@ -225,14 +225,14 @@ class _OrdersState extends State<Orders> {
               ),
             );
           }
-          return _OrderCard(
-            outgoingOrder: orders[index],
-            isIncoming: false,
+        return _OrderCard(
+          outgoingOrder: orders[index],
+          isIncoming: false,
             currentUserId: currentUserId,
             chatBadgeController: chatBadgeController,
-            onSent: () => _showSentDialog(context, orders[index].id),
-          );
-        },
+          onSent: () => _showSentDialog(context, orders[index].id),
+        );
+      },
       ),
     );
   }
@@ -996,7 +996,7 @@ class _OrderCard extends StatelessWidget {
                                 recipientId: recipientId,
                                 channel: channelId,
                                 userId: currentUserId,
-                              ));
+                                  ));
                           await chatBadgeController
                               .markChannelAsRead(channelId);
                         },

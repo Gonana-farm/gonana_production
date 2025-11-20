@@ -1,18 +1,16 @@
 import 'dart:async';
 import 'dart:developer';
-import 'package:flutter/material.dart';
-import 'package:gonana/consts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../services/local_auth_service.dart';
-import 'package:local_auth/local_auth.dart';
-import '../../../controllers/auth/get_details.dart';
-import '../../../controllers/auth/password_controller.dart';
-import '../../../controllers/auth/sign_in_controller.dart';
-import '../home.dart';
-import '../market/market_page.dart';
-import '/features/presentation/widgets/widgets.dart';
-import 'package:get/get.dart';
 
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:gonana/consts.dart';
+import 'package:gonana/core/storage/storage_service.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '/features/presentation/widgets/widgets.dart';
+import '../../../../services/local_auth_service.dart';
+import '../../../controllers/auth/sign_in_controller.dart';
 import 'forgotpassword.dart';
 import 'sign_up_page.dart';
 
@@ -35,16 +33,17 @@ class _LoginState extends State<Login> {
 
   bool authenticate = false;
   bool isBiometricAvailable = false;
-  
+
   Future<void> checkBiometricAvailability() async {
     try {
       final auth = LocalAuthentication();
-      isBiometricAvailable = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+      isBiometricAvailable =
+          await auth.canCheckBiometrics || await auth.isDeviceSupported();
     } catch (e) {
       isBiometricAvailable = false;
     }
   }
-  
+
   Future<bool> getBiometrics() async {
     try {
       final result = await LocalAuth.authenticate();
@@ -59,12 +58,12 @@ class _LoginState extends State<Login> {
 
   String userEmail = "";
   bool _emailMatchesCached = true;
-  
+
   Future<void> getEmail() async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      final email = prefs.getString("userEmail") ?? "";
-      print("🔍 Retrieved userEmail from SharedPreferences: '$email'");
+      final storage = StorageService.instance;
+      final email = storage.getUserEmail() ?? "";
+      print("🔍 Retrieved userEmail from StorageService: '$email'");
       if (mounted) {
         setState(() {
           userEmail = email;
@@ -83,7 +82,7 @@ class _LoginState extends State<Login> {
       debugPrint("❌ Error retrieving userEmail: $e");
     }
   }
-  
+
   void _checkEmailMatch() {
     final currentEmail = _email.text.trim();
     final matches = currentEmail == userEmail.trim();
@@ -101,7 +100,7 @@ class _LoginState extends State<Login> {
     // Listen to email field changes to check if it matches cached email
     _email.addListener(_checkEmailMatch);
   }
-  
+
   @override
   void dispose() {
     _email.removeListener(_checkEmailMatch);
@@ -109,7 +108,7 @@ class _LoginState extends State<Login> {
     _password.dispose();
     super.dispose();
   }
-  
+
   Future<void> _initializeData() async {
     await getEmail();
     await checkBiometricAvailability();
@@ -135,7 +134,7 @@ class _LoginState extends State<Login> {
         }
       }
     });
-    
+
     SignInController signInController = Get.put(SignInController());
     return Scaffold(
         backgroundColor: const Color(0xffF1F1F1),
@@ -207,7 +206,8 @@ class _LoginState extends State<Login> {
                                     }),
                                 const SizedBox(height: 20),
                                 const Padding(
-                                  padding: EdgeInsets.only(left: 4.0, bottom: 8.0),
+                                  padding:
+                                      EdgeInsets.only(left: 4.0, bottom: 8.0),
                                   child: Text(
                                     'Password',
                                     style: TextStyle(
@@ -301,8 +301,8 @@ class _LoginState extends State<Login> {
                                   ),
                                 ),
                               ),
-                              if (userEmail.isNotEmpty && 
-                                  isBiometricAvailable && 
+                              if (userEmail.isNotEmpty &&
+                                  isBiometricAvailable &&
                                   _emailMatchesCached)
                                 InkWell(
                                   onTap: () async {
@@ -445,7 +445,8 @@ class _LoginState extends State<Login> {
                                     fontSize: 14,
                                   ),
                                   children: [
-                                    const TextSpan(text: "Don't have an account? "),
+                                    const TextSpan(
+                                        text: "Don't have an account? "),
                                     TextSpan(
                                       text: 'Sign up',
                                       style: TextStyle(

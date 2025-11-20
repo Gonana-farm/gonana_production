@@ -175,68 +175,68 @@ class _AddressCourierState extends State<AddressCourier> {
                                             return ListView.builder(
                                               itemCount:
                                                   courierModel.couriers!.length,
-                                              shrinkWrap: true,
+                                                  shrinkWrap: true,
                                               itemBuilder: (context, index) {
-                                                if (index >=
-                                                    courierModel
-                                                        .couriers!.length) {
+                                                    if (index >=
+                                                        courierModel
+                                                            .couriers!.length) {
                                                   return const SizedBox();
-                                                }
-                                                courierItem = courierModel
-                                                    .couriers![index];
-                                                return Padding(
-                                                  padding:
+                                                    }
+                                                    courierItem = courierModel
+                                                        .couriers![index];
+                                                    return Padding(
+                                                      padding:
                                                       const EdgeInsets.all(8.0),
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
+                                                      child: Container(
+                                                          decoration: BoxDecoration(
                                                       color: Colors.white,
-                                                      borderRadius:
+                                                              borderRadius:
                                                           BorderRadius.circular(
                                                               7),
                                                     ),
                                                     child:
                                                         RadioListTile<String>(
                                                       activeColor: greenColor,
-                                                      controlAffinity:
-                                                          ListTileControlAffinity
-                                                              .trailing,
-                                                      toggleable: true,
-                                                      value: courierItem
-                                                          .serviceCode,
+                                                            controlAffinity:
+                                                                ListTileControlAffinity
+                                                                    .trailing,
+                                                            toggleable: true,
+                                                            value: courierItem
+                                                                .serviceCode,
                                                       groupValue: selectedValue,
-                                                      title: Text(
-                                                        courierItem.name,
-                                                        style: const TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight:
+                                                            title: Text(
+                                                              courierItem.name,
+                                                              style: const TextStyle(
+                                                                  fontSize: 16,
+                                                                  fontWeight:
                                                               FontWeight.w600,
                                                         ),
-                                                      ),
+                                                            ),
                                                       secondary: CachedImage(
                                                         imageUrl: courierItem
                                                             .pinImage,
-                                                        height: 38,
-                                                        width: 38,
+                                                                    height: 38,
+                                                                    width: 38,
                                                         fit: BoxFit.contain,
                                                       ),
-                                                      onChanged: (value) {
-                                                        log("tapped");
-                                                        setState(() {
+                                                            onChanged: (value) {
+                                                              log("tapped");
+                                                              setState(() {
                                                           if (value == null) {
-                                                            selectedValue !=
-                                                                value;
-                                                          } else {
-                                                            selectedValue =
-                                                                value;
-                                                          }
+                                                                  selectedValue !=
+                                                                      value;
+                                                                } else {
+                                                                  selectedValue =
+                                                                      value;
+                                                                }
                                                           isiTemSelected = true;
-                                                          log("selectedValue: $selectedValue");
-                                                        });
-                                                      },
+                                                                log("selectedValue: $selectedValue");
+                                                              });
+                                                            },
                                                     ),
                                                   ),
-                                                );
-                                              },
+                                                    );
+                                                  },
                                             );
                                           })),
                                       // sizeVer(20),
@@ -305,9 +305,9 @@ class _AddressCourierState extends State<AddressCourier> {
                             } catch (e) {
                               debugPrint("Get rates error: $e");
                               if (mounted) {
-                                setState(() {
-                                  isLoading = false;
-                                });
+                              setState(() {
+                                isLoading = false;
+                              });
                               }
                             }
                           } else {

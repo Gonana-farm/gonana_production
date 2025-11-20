@@ -76,7 +76,7 @@ class _SendPasscodeState extends State<SendCryptoPasscode> {
                       child: Text(
                           'Enter your four digit password to confirm this transaction',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                        style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
                               color: const Color(0xFF444444),
@@ -125,25 +125,25 @@ class _SendPasscodeState extends State<SendCryptoPasscode> {
                       isLoading = true;
                     });
                     try {
-                      print("passcode: $passCode");
-                      bool created = await passcodeController.verifyPasscode(
-                          passCode, context);
-                      if (created) {
-                        bool isSuccess = await transactionController.sendToken(
+                    print("passcode: $passCode");
+                    bool created = await passcodeController.verifyPasscode(
+                        passCode, context);
+                    if (created) {
+                      bool isSuccess = await transactionController.sendToken(
                             amount,
                             walletAddress,
                             widget.withdraw,
                             widget.coin == Coin.ETH ? Coin.ETH : Coin.CCD,
                             context);
-                        print(amount);
-                        print(walletAddress);
-                        if (isSuccess) {
+                      print(amount);
+                      print(walletAddress);
+                      if (isSuccess) {
                           if (mounted) {
                             setState(() {
                               isLoading = false;
                             });
                           }
-                          showDialog(
+                        showDialog(
                           context: context,
                           barrierDismissible: false,
                           // Set to true if you want to allow dismissing the dialog by tapping outside it
@@ -205,13 +205,13 @@ class _SendPasscodeState extends State<SendCryptoPasscode> {
                         });
                       }
                       ErrorSnackbar.show(context, 'Passcode Invalid');
-                    }
+                      }
                     } catch (e) {
                       debugPrint("Send token error: $e");
                       if (mounted) {
-                        setState(() {
+                      setState(() {
                           isLoading = false;
-                        });
+                      });
                       }
                       ErrorSnackbar.show(context, 'An error occurred');
                     }

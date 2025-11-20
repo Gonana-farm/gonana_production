@@ -3,17 +3,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
+import 'package:gonana/consts.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/data/models/user_model.dart';
-import 'package:gonana/features/presentation/page/home.dart';
 import 'package:gonana/features/presentation/page/settings/edit_profile.dart';
-import 'package:gonana/features/presentation/page/settings/settings.dart';
-import 'package:gonana/features/presentation/page/settings/settings_details.dart';
 import 'package:gonana/features/presentation/widgets/custom_tab_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:gonana/core/widgets/cached_image.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gonana/core/storage/storage_service.dart';
 
 class SettingsProfile extends StatefulWidget {
   const SettingsProfile({super.key});
@@ -23,21 +20,28 @@ class SettingsProfile extends StatefulWidget {
 }
 
 class _SettingsProfileState extends State<SettingsProfile> {
-  UserController userController = Get.put(UserController());
+  UserController userController = Get.find<UserController>();
   UserModel userModel = UserModel();
-  // late TabController  _tabController;
+  bool isLoading = false;
 
   @override
   void initState() {
-    getUserDetails();
-    // print("name: ${userController.userModel.value.user!.firstName}");
-    // _tabController = TabController(length: 2, vsync: this);
     super.initState();
+    getUserDetails();
   }
 
-  void getUserDetails() async {
+  Future<void> getUserDetails() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
     await userController.fetchUserByEmail();
-    print("User details gotten");
+    if (mounted) {
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -59,15 +63,20 @@ class _SettingsProfileState extends State<SettingsProfile> {
       });
     }
     if (imageFile != null) {
-      bool created = false;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      var userEmailAdd = prefs.getString('userEmail');
-      created =
-          await userController.uploadProfilePhoto(userEmailAdd, imageFile);
-      if (created) {
-        print("image updated");
+      if (mounted) {
         setState(() {
-          userController.fetchUserByEmail();
+          isLoading = true;
+        });
+      }
+      final storage = StorageService.instance;
+      var userEmailAdd = storage.getUserEmail();
+      final created = await userController.uploadProfilePhoto(userEmailAdd, imageFile);
+      if (created) {
+        await userController.fetchUserByEmail();
+      }
+      if (mounted) {
+        setState(() {
+          isLoading = false;
         });
       }
     }
@@ -105,7 +114,7 @@ class _SettingsProfileState extends State<SettingsProfile> {
           elevation: 0,
           leading: IconButton(
               onPressed: () {
-                Get.to(() => HomePage(navIndex: 3));
+                Get.back();
               },
               icon: const Icon(
                 Icons.arrow_back,
@@ -117,7 +126,7 @@ class _SettingsProfileState extends State<SettingsProfile> {
               padding: const EdgeInsets.only(top: 20.0, right: 20),
               child: GestureDetector(
                 onTap: () {
-                  Get.to(() => EditProfile());
+                  Get.to(() => const EditProfile());
                 },
                 child: Text(
                   'Edit',
@@ -137,7 +146,6 @@ class _SettingsProfileState extends State<SettingsProfile> {
           child: SafeArea(
             child: ListView(children: [
               Container(
-                // height: 200,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Row(
@@ -146,202 +154,111 @@ class _SettingsProfileState extends State<SettingsProfile> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          userController.userModel.value != null
-                              ? (userController.userModel.value.profilePhoto
-                                          ?.isEmpty ??
-                                      true)
-                                  ? Stack(
-                                      alignment: AlignmentDirectional.bottomEnd,
-                                      children: [
-                                        Container(
-                                          height: 82,
-                                          width: 82,
-                                          child: ClipOval(
-                                            child: getImageWidget(
-                                              "${userController.userModel.value.profilePhoto}",
+                          const SizedBox(height: 8),
+                          Obx(() {
+                            final user = userController.userModel.value;
+                            final hasPhoto = user != null &&
+                                user.profilePhoto != null &&
+                                user.profilePhoto!.isNotEmpty;
+                            
+                            return Stack(
+                              alignment: AlignmentDirectional.bottomEnd,
+                              children: [
+                                Container(
+                                  height: 100,
+                                  width: 100,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: greenColor.withOpacity(0.3),
+                                      width: 3,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: hasPhoto
+                                        ? CachedImage(
+                                            imageUrl: user.profilePhoto!,
+                                            fit: BoxFit.cover,
+                                            borderRadius: 50,
+                                            placeholder: Image.asset(
+                                              placeholderAssetName,
+                                              fit: BoxFit.cover,
                                             ),
+                                          )
+                                        : Image.asset(
+                                            placeholderAssetName,
+                                            fit: BoxFit.cover,
                                           ),
+                                  ),
+                                ),
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: GestureDetector(
+                                    onTap: pickImage,
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: greenColor,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 2.5,
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 0.0,
-                                            right: 0,
-                                          ),
-                                          child: GestureDetector(
-                                            onTap: () async {
-                                              pickImage();
-                                            },
-                                            child: Container(
-                                              width: 30, // Adjust as needed
-                                              height:
-                                                  30, // Should be equal to width for a perfect circle
-                                              decoration: const BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white,
-                                              ),
-                                              child: Center(
-                                                child: SvgPicture.asset(
-                                                  "assets/svgs/camera.svg",
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : Obx(() {
-                                      return Stack(
-                                        alignment:
-                                            AlignmentDirectional.bottomEnd,
-                                        children: [
-                                          Container(
-                                            height: 82,
-                                            width: 82,
-                                            child: ClipOval(
-                                              child: CachedImage(
-                                                imageUrl: userController.userModel.value.profilePhoto,
-                                                fit: BoxFit.cover,
-                                                borderRadius: 41,
-                                                placeholder: const Image(
-                                                  image: AssetImage("assets/images/gonanas_profile.png"),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 0.0,
-                                              right: 0,
-                                            ),
-                                            child: GestureDetector(
-                                              onTap: () async {
-                                                pickImage();
-                                              },
-                                              child: Container(
-                                                width: 30, // Adjust as needed
-                                                height:
-                                                    30, // Should be equal to width for a perfect circle
-                                                decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: Colors.white,
-                                                ),
-                                                child: Center(
-                                                  child: SvgPicture.asset(
-                                                    "assets/svgs/camera.svg",
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.2),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
                                           ),
                                         ],
-                                      );
-                                    })
-                              : Container(),
-
-                          Row(
-                            children: [
-                              if (userController.userModel.value != null &&
-                                  userController.userModel.value.firstName !=
-                                      null &&
-                                  userController
-                                      .userModel.value.firstName!.isNotEmpty &&
-                                  userController.userModel.value.lastName !=
-                                      null &&
-                                  userController
-                                      .userModel.value.lastName!.isNotEmpty)
-                                Container(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.5,
-                                  child: Text(
-                                    '${userController.userModel.value.lastName ?? ""} ${userController.userModel.value.firstName ?? ""}',
-                                    style: const TextStyle(
-                                      overflow: TextOverflow.ellipsis,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w600,
+                                      ),
+                                      child: const Icon(
+                                        Icons.camera_alt,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              // Icon(Icons.info),
-                            ],
-                          ),
-                          // const Text('Vegetable farmer',
-                          //     style: TextStyle(
-                          //       fontSize: 10,
-                          //       fontWeight: FontWeight.w400,
-                          //     )),
+                              ],
+                            );
+                          }),
+                          const SizedBox(height: 16),
+                          Obx(() {
+                            final user = userController.userModel.value;
+                            if (user != null &&
+                                user.firstName != null &&
+                                user.firstName!.isNotEmpty &&
+                                user.lastName != null &&
+                                user.lastName!.isNotEmpty) {
+                              return Container(
+                                constraints: BoxConstraints(
+                                  maxWidth: MediaQuery.of(context).size.width * 0.6,
+                                ),
+                                child: Text(
+                                  '${user.firstName ?? ""} ${user.lastName ?? ""}',
+                                  style: const TextStyle(
+                                    overflow: TextOverflow.ellipsis,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xff292D32),
+                                  ),
+                                ),
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          }),
                         ],
                       ),
-                      // Container(
-                      //   height: 100,
-                      //   child: Column(
-                      //       mainAxisAlignment: MainAxisAlignment.start,
-                      //       children: [
-                      //         const SizedBox(
-                      //           width: 167,
-                      //           child: Row(
-                      //               mainAxisAlignment:
-                      //                   MainAxisAlignment.spaceEvenly,
-                      //               children: [
-                      //                 Column(children: [
-                      //                   Text('23',
-                      //                       style: TextStyle(
-                      //                           fontSize: 14,
-                      //                           fontWeight: FontWeight.w600)),
-                      //                   Text('Followers',
-                      //                       style: TextStyle(
-                      //                           fontSize: 10,
-                      //                           fontWeight: FontWeight.w400))
-                      //                 ]),
-                      //                 Column(children: [
-                      //                   Text('30',
-                      //                       style: TextStyle(
-                      //                           fontSize: 14,
-                      //                           fontWeight: FontWeight.w600)),
-                      //                   Text('Post',
-                      //                       style: TextStyle(
-                      //                           fontSize: 10,
-                      //                           fontWeight: FontWeight.w400))
-                      //                 ]),
-                      //                 Column(children: [
-                      //                   Text('27',
-                      //                       style: TextStyle(
-                      //                           fontSize: 14,
-                      //                           fontWeight: FontWeight.w600)),
-                      //                   Text('Product post',
-                      //                       style: TextStyle(
-                      //                           fontSize: 10,
-                      //                           fontWeight: FontWeight.w400))
-                      //                 ])
-                      //               ]),
-                      //         ),
-                      //         Flexible(
-                      //           child: Padding(
-                      //             padding: const EdgeInsets.only(top: 10.0),
-                      //             child: Container(
-                      //               height: 34,
-                      //               width: 167,
-                      //               child: ElevatedButton(
-                      //                   onPressed: () {},
-                      //                   style: ElevatedButton.styleFrom(
-                      //                     backgroundColor:
-                      //                         const Color(0xff29844B),
-                      //                     shape: RoundedRectangleBorder(
-                      //                       borderRadius:
-                      //                           BorderRadius.circular(5.0),
-                      //                     ),
-                      //                   ),
-                      //                   child: const Row(
-                      //                       mainAxisAlignment:
-                      //                           MainAxisAlignment.spaceEvenly,
-                      //                       children: [
-                      //                         Text('Follow'),
-                      //                         Icon(Icons.add)
-                      //                       ])),
-                      //             ),
-                      //           ),
-                      //         )
-                      //       ]),
-                      // )
                     ],
                   ),
                 ),

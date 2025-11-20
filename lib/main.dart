@@ -3,54 +3,52 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
-import 'package:gonana/features/controllers/auth/get_details.dart';
-import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
-import 'package:gonana/features/controllers/cart/cart_controller.dart';
-import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
-import 'package:gonana/features/presentation/page/home.dart';
-import 'package:gonana/services/push_notifier.dart';
-import 'package:gonana/services/session_listener.dart';
-// import 'package:uni_links/uni_links.dart';
-import 'package:upgrader/upgrader.dart';
-import 'features/controllers/user/user_controller.dart';
-import 'features/presentation/page/auth/auth_passcode.dart';
-import 'features/presentation/page/auth/emailverification.dart';
-import 'features/presentation/page/auth/auth_splash1.dart';
-import 'features/presentation/page/auth/sign_up_page.dart';
-import 'features/presentation/page/profile_photo/add_profile_photo1.dart';
 // import 'features/utilities/page_routes.dart';
 // import 'package:flutter/services.dart' show PlatformException;
 
 import 'package:gonana/core/di/app_bindings.dart';
 import 'package:gonana/core/storage/storage_service.dart';
 import 'package:gonana/features/controllers/auth/get_details.dart';
+import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
+import 'package:gonana/features/presentation/page/auth/sign_in_page.dart';
+import 'package:gonana/services/push_notifier.dart';
+import 'package:gonana/services/session_listener.dart';
+// import 'package:uni_links/uni_links.dart';
+import 'package:upgrader/upgrader.dart';
+
+import 'features/controllers/user/user_controller.dart';
+import 'features/presentation/page/auth/auth_passcode.dart';
+import 'features/presentation/page/auth/auth_splash1.dart';
+import 'features/presentation/page/auth/emailverification.dart';
+import 'features/presentation/page/auth/sign_up_page.dart';
+import 'features/presentation/page/profile_photo/add_profile_photo1.dart';
 
 late Future<bool> fetchData;
 GetDetailsController? detailsController;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize GetX with bindings
   Get.config(
     enableLog: true,
     defaultPopGesture: true,
     defaultTransition: Transition.cupertino,
   );
-  
+
   // Initialize dependencies
   final bindings = AppBindings();
   bindings.dependencies();
-  
+
   // Initialize storage service
   await StorageService.instance.init();
-  
+
   // Initialize push notifications
   PushNotifier().initPlatform();
-  
+
   // Initialize details controller after bindings
   detailsController = Get.find<GetDetailsController>();
-  
+
   runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
@@ -83,7 +81,7 @@ class _MyAppState extends State<MyApp> {
   // Use Get.find() instead of Get.put() - controllers are already registered in bindings
   late final UserController userController = Get.find<UserController>();
   late final SignInController signInController = Get.find<SignInController>();
-  
+
   @override
   void initState() {
     super.initState();
@@ -100,7 +98,6 @@ class _MyAppState extends State<MyApp> {
       }
     });
   }
-
 
   int? registrationStage;
   setStage() async {
@@ -130,7 +127,8 @@ class _MyAppState extends State<MyApp> {
       onTimeout: () {
         print(signInController.isSignedIn.value);
         print("Time out");
-        signInController.logout(context);
+        // Pass null since logout now uses GetX dialog which doesn't need context
+        signInController.logout(null);
       },
       // child: Directionality(
       //   textDirection: TextDirection.ltr,

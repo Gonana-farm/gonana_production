@@ -12,8 +12,8 @@ class SessionTimeoutListener extends StatefulWidget {
 
   const SessionTimeoutListener({
     super.key,
-    required this.child,
-    required this.duration,
+      required this.child,
+      required this.duration,
     required this.onTimeout,
   });
 
@@ -22,10 +22,11 @@ class SessionTimeoutListener extends StatefulWidget {
 }
 
 class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
-  final SignInController signInController = Get.put(SignInController());
+  final SignInController signInController = Get.find<SignInController>();
   Timer? _timer;
   Timer? _checkTokenTimer;
   bool _hasToken = false;
+  bool _isDialogShown = false; // Track if timeout dialog is already shown
 
   Future<void> _checkToken() async {
     try {
@@ -37,17 +38,23 @@ class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
         debugPrint('SessionTimeout: Token state changed - hasToken: $newHasToken');
         setState(() {
           _hasToken = newHasToken;
+          // Reset dialog flag when token changes (user logged in/out)
+          if (!newHasToken) {
+            _isDialogShown = false;
+          }
         });
         
         if (_hasToken) {
           debugPrint('SessionTimeout: Token detected, starting timer');
+          _isDialogShown = false; // Reset flag on new login
           _startTimer();
         } else {
           debugPrint('SessionTimeout: Token removed, canceling timer');
           _cancelTimer();
+          _isDialogShown = false; // Reset flag when logged out
         }
-      } else if (_hasToken) {
-        // Token still exists, ensure timer is running
+      } else if (_hasToken && !_isDialogShown) {
+        // Token still exists and dialog not shown, ensure timer is running
         if (_timer == null || !_timer!.isActive) {
           debugPrint('SessionTimeout: Token exists but timer not active, restarting');
           _startTimer();
@@ -64,15 +71,22 @@ class _SessionTimeoutListenerState extends State<SessionTimeoutListener> {
       return;
     }
     
+    // Don't start timer if dialog is already shown
+    if (_isDialogShown) {
+      debugPrint('SessionTimeout: Timer not started - dialog already shown');
+      return;
+    }
+    
     _timer?.cancel();
     debugPrint('SessionTimeout: Timer reset for ${widget.duration.inMinutes} minutes');
     _timer = Timer(widget.duration, () {
       debugPrint('SessionTimeout: Timer expired, checking token...');
-      if (_hasToken) {
+      if (_hasToken && !_isDialogShown) {
         debugPrint('SessionTimeout: Token still present, calling onTimeout');
+        _isDialogShown = true; // Mark dialog as shown to prevent multiple dialogs
         widget.onTimeout();
       } else {
-        debugPrint('SessionTimeout: Token no longer present, skipping timeout');
+        debugPrint('SessionTimeout: Token no longer present or dialog already shown, skipping timeout');
       }
     });
   }

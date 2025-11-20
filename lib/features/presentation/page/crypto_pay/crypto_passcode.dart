@@ -81,7 +81,7 @@ class _CryptoPasscodeState extends State<CryptoPasscode> {
                                     child: const Text(
                                         'Enter your four digit password to confirm this transaction',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                      style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),
@@ -136,18 +136,18 @@ class _CryptoPasscodeState extends State<CryptoPasscode> {
                       isLoading = true;
                     });
                     try {
-                      print("passcode: $passCode");
+                    print("passcode: $passCode");
                       bool created = await passcodeController.verifyPasscode(
-                          passCode, context);
-                      if (created) {
-                        bool isSuccess = await cryptoPayController
-                            .cryptoPlaceOrder(orderList, courier, context, coin);
+                        passCode, context);
+                    if (created) {
+                      bool isSuccess = await cryptoPayController
+                          .cryptoPlaceOrder(orderList, courier, context, coin);
                         // bool isSuccess = true;
                         if (isSuccess) {
                           if (mounted) {
-                            setState(() {
-                              isLoading = false;
-                            });
+                      setState(() {
+                        isLoading = false;
+                      });
                           }
                         showDialog(
                           context: context,
@@ -214,9 +214,9 @@ class _CryptoPasscodeState extends State<CryptoPasscode> {
                     } catch (e) {
                       debugPrint("Crypto order error: $e");
                       if (mounted) {
-                        setState(() {
-                          isLoading = false;
-                        });
+                      setState(() {
+                        isLoading = false;
+                      });
                       }
                       ErrorSnackbar.show(context, 'An error occurred');
                     }

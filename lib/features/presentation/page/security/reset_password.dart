@@ -18,8 +18,8 @@ class _ResetPasswordState extends State<ResetPassword> {
 
   bool visibility1 = true;
   bool visibility2 = true;
-  ForgotPassWordController passwordController =
-      Get.put(ForgotPassWordController());
+  final ForgotPassWordController passwordController =
+      Get.find<ForgotPassWordController>();
   @override
   void initState() {
     passwordController.initPasswordReset(context);

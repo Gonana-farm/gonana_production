@@ -352,9 +352,9 @@ class _CreatePost2State extends State<CreatePost2> {
                     } catch (e, s) {
                       debugPrint("Post creation error: $e $s");
                       if (mounted) {
-                        setState(() {
-                          isLoading = false;
-                        });
+                      setState(() {
+                        isLoading = false;
+                      });
                       }
                     }
                   })

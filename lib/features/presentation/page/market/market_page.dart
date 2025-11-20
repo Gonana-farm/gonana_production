@@ -239,10 +239,10 @@ class _MarketPageState extends State<MarketPage> {
                                   ),
                                   badgeCount: count,
                                   onTap: () {
-                                    Get.to(() => const Notifications());
-                                  },
-                                );
-                              }),
+                                  Get.to(() => const Notifications());
+                                },
+                                              );
+                                            }),
                               sizeHor(10),
                               Obx(() {
                                 final orderCount =
@@ -257,12 +257,12 @@ class _MarketPageState extends State<MarketPage> {
                                     size: 26,
                                   ),
                                   badgeCount: total,
-                                  onTap: () async {
-                                    await orderController.markAllAsOpened();
-                                    Get.to(() => const Orders());
-                                  },
-                                );
-                              }),
+                                onTap: () async {
+                                  await orderController.markAllAsOpened();
+                                  Get.to(() => const Orders());
+                                },
+                                              );
+                                            }),
                               sizeHor(10),
                               Obx(() {
                                 final products = cartController
@@ -276,7 +276,7 @@ class _MarketPageState extends State<MarketPage> {
                                     size: 26,
                                   ),
                                   badgeCount: count,
-                                  onTap: () => Get.to(() => CartPage()),
+                                onTap: () => Get.to(() => CartPage()),
                                 );
                               }),
                             ],

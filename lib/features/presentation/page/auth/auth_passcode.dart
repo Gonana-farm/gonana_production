@@ -134,15 +134,15 @@ class _SetPasscodeState extends State<SetPasscode> {
                     isLoading = true;
                   });
                   try {
-                    print("passcode: $passCode");
+                  print("passcode: $passCode");
                     bool created = await passcodeController.createPasscode(passCode);
-                    if (created) {
+                  if (created) {
                       if (mounted) {
-                        setState(() {
-                          isLoading = false;
-                        });
+                    setState(() {
+                      isLoading = false;
+                    });
                       }
-                      showDialog(
+                    showDialog(
                       context: context,
                       barrierDismissible:
                           true, // Set to true if you want to allow dismissing the dialog by tapping outside it
@@ -178,7 +178,7 @@ class _SetPasscodeState extends State<SetPasscode> {
                                       
                                       if (token != null && token.isNotEmpty) {
                                         // User has token, navigate to home
-                                        Get.offAll(() => HomePage(navIndex: 0));
+                                      Get.offAll(() => HomePage(navIndex: 0));
                                       } else {
                                         // No token, navigate to sign-in screen
                                         Get.offAll(() => const Login());
@@ -203,9 +203,9 @@ class _SetPasscodeState extends State<SetPasscode> {
                   } catch (e) {
                     debugPrint("Passcode creation error: $e");
                     if (mounted) {
-                      setState(() {
+                    setState(() {
                         isLoading = false;
-                      });
+                    });
                     }
                     ErrorSnackbar.show(context, "An error occurred");
                   }

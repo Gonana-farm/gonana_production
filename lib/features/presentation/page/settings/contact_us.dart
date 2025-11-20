@@ -117,29 +117,29 @@ class _ContactUsState extends State<ContactUs> {
                             isLoading = true;
                           });
                           try {
-                            bool isValid = _contactKey.currentState!.validate();
-                            if (isValid) {
-                              bool created = await userController.contactUs(
-                                _title.text.trim(),
-                                _body.text.trim(),
-                                userController.userModel.value.email ?? "",
-                                "${userController.userModel.value.firstName ?? ""} ${userController.userModel.value.lastName ?? ""}"
-                                    .trim(),
-                                context,
-                              );
+                          bool isValid = _contactKey.currentState!.validate();
+                          if (isValid) {
+                            bool created = await userController.contactUs(
+                              _title.text.trim(),
+                              _body.text.trim(),
+                              userController.userModel.value.email ?? "",
+                              "${userController.userModel.value.firstName ?? ""} ${userController.userModel.value.lastName ?? ""}"
+                                  .trim(),
+                              context,
+                            );
 
-                              if (created) {
+                            if (created) {
                                 // Navigation happens, loading will stop when widget unmounts
                                 if (mounted) {
                                   setState(() {
                                     isLoading = false;
                                   });
                                 }
-                                Get.offAll(() => HomePage(navIndex: 3));
+                              Get.offAll(() => HomePage(navIndex: 3));
                               } else {
                                 if (mounted) {
                                   setState(() {
-                                    isLoading = false;
+                              isLoading = false;
                                   });
                                 }
                               }

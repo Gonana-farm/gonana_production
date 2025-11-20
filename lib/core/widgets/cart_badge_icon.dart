@@ -21,12 +21,12 @@ class CartBadgeIcon extends StatelessWidget {
     return Obx(() {
       final products = cartController.cartModel.value.products ?? [];
       final count = products.length;
-
-      return GestureDetector(
-        onTap: onTap ?? () => Get.toNamed('/cart'),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
+    
+    return GestureDetector(
+      onTap: onTap ?? () => Get.toNamed('/cart'),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
             Container(
               width: iconSize + 30,
               height: iconSize + 30,
@@ -54,17 +54,17 @@ class CartBadgeIcon extends StatelessWidget {
               ),
             ),
             if (count > 0)
-              Positioned(
-                top: -4,
-                right: -4,
+          Positioned(
+            top: -4,
+            right: -4,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.red[500],
+                decoration: BoxDecoration(
+                  color: Colors.red[500],
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.white, width: 1.5),
-                  ),
+                ),
                   child: Text(
                     count > 99 ? '99+' : '$count',
                     style: const TextStyle(
@@ -74,10 +74,10 @@ class CartBadgeIcon extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
     });
   }
 }

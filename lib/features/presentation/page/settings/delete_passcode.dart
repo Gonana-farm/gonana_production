@@ -65,7 +65,7 @@ class DeletePassoce extends StatelessWidget {
                                     child: const Text(
                                         'Enter your four digit password to delete your account',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                      style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),

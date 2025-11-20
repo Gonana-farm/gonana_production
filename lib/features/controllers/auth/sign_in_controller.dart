@@ -8,12 +8,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
+import 'package:gonana/core/storage/storage_service.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/data/models/user_model.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 import 'package:gonana/features/utilities/network.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../presentation/page/auth/auth_splash4.dart';
@@ -57,10 +57,10 @@ class SignInController extends GetxController {
         // androidVersion = result["versionAndroid"];
         userEmail = email;
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString("token", token);
+        final storage = StorageService.instance;
+        await storage.setToken(token);
         userController.updateEmail(email);
-        prefs.setString('userEmail', userEmail);
+        await storage.setUserEmail(userEmail);
 
         print("🟢 Email stored in SharedPreferences.");
 
@@ -209,10 +209,10 @@ class SignInController extends GetxController {
       if (res.statusCode == 200) {
         token = result["token"];
         userEmail = email;
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString("token", token);
+        final storage = StorageService.instance;
+        await storage.setToken(token);
         userController.updateEmail(email);
-        prefs.setString('userEmail', userEmail);
+        await storage.setUserEmail(userEmail);
         //print("Success $token");
         print("Email: $userEmail");
         await userController.fetchUserByEmail();
@@ -256,79 +256,69 @@ class SignInController extends GetxController {
   }
 
   // Method to handle user logout
-  void logout(BuildContext context) {
-    // Cancel the timer when the user logs out
-    // _timer!.cancel();
+  void logout(BuildContext? context) {
+    // Cancel timer immediately - stop it from running while dialog is shown
+    _timer?.cancel();
+    _timer = null;
+
+    final storage = StorageService.instance;
+
+    // Use showDialog to get the dialog context for proper closing
     showDialog(
-      context: context,
-      barrierDismissible:
-          false, // Set to true if you want to allow dismissing the dialog by tapping outside it
-      builder: (BuildContext context) {
+      context: context ?? Get.context!,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (dialogContext) {
         return BackdropFilter(
-          filter: ImageFilter.blur(
-              sigmaX: 20, sigmaY: 20), // Adjust the blur intensity as needed
-          child: Container(
-            height: 100,
-            child: AlertDialog(
-              title: const Center(
-                child: Icon(
-                  size: 60,
-                  Icons.logout_outlined,
-                  color: greenColor,
-                ),
-              ),
-              content: Padding(
-                padding: EdgeInsets.only(left: 0.0),
-                child: Container(
-                  height: 50,
-                  child: Column(
-                    // crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(
-                        child: Text(
-                          'Login again to continue using Gonana',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                Center(
-                  child: DialogGradientButton(
-                    title: 'Login',
-                    onPressed: () async {
-                      bool cleared = false;
-                      SharedPreferences preferences =
-                          await SharedPreferences.getInstance();
-                      cleared = await preferences.remove("token");
-                      if (cleared) {
-                        print("cleared");
-                        Get.offAll(() => const Splash4());
-                        Navigator.pop(context);
-                      }
-                    },
-                  ),
-                ),
-                // Padding(
-                //   padding: const EdgeInsets.only(bottom: 10, top: 20),
-                //   child: Center(
-                //     child: DialogWhiteButton(
-                //       title: 'No, go back',
-                //       onPressed: () {
-                //         Get.back();
-                //       },
-                //     ),
-                //   ),
-                // ),
-              ],
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
+            title: const Center(
+              child: Icon(
+                size: 60,
+                Icons.logout_outlined,
+                color: greenColor,
+              ),
+            ),
+            content: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.0),
+              child: Text(
+                'Login again to continue using Gonana',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            actions: [
+              Center(
+                child: DialogGradientButton(
+                  title: 'Login',
+                  onPressed: () async {
+                    // STEP 1: Close dialog FIRST using Navigator.pop with dialog's context
+                    Navigator.of(dialogContext, rootNavigator: true).pop();
+                    
+                    // STEP 2: Wait for dialog to fully close before proceeding
+                    await Future.delayed(const Duration(milliseconds: 300));
+                    
+                    // STEP 3: Now clear session data and navigate
+                    try {
+                      await storage.removeToken();
+                      await storage.setRegistrationStage(1);
+                      // Keep email for next login - don't clear it
+                    } catch (e) {
+                      log('Error clearing storage during logout: $e');
+                    }
+                    
+                    // STEP 4: Navigate to splash screen (dialog should be closed by now)
+                    Get.offAll(() => const Splash4());
+                  },
+                ),
+              ),
+            ],
           ),
         );
       },
     );
-    // Other logout logic
   }
 }
 

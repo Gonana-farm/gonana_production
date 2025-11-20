@@ -344,7 +344,7 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
                                     child: const Text(
                                         'Enter your four digit password to verify your transaction',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                      style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),
@@ -400,9 +400,9 @@ class _SendPasscodeState extends State<SendPasscode> with BiometricAuthMixin {
                       isLoading = true;
                     });
                     try {
-                      bool isPasscode = await passcodeController.verifyPasscode(
-                          _passCodeController.text, context);
-                      if (isPasscode == true) {
+                    bool isPasscode = await passcodeController.verifyPasscode(
+                        _passCodeController.text, context);
+                    if (isPasscode == true) {
                         await _executeTransaction();
                       } else {
                         if (mounted) {

@@ -479,7 +479,7 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuth
                                     child: const Text(
                                         'Enter your four digit password to verify your transaction',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                      style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),
@@ -540,15 +540,15 @@ class _SendPasscodeState extends State<PayWithWalletPasscode> with BiometricAuth
                       isLoading = true;
                     });
                     try {
-                      bool isPasscode = await passcodeController.verifyPasscode(
-                          _passCodeController.text, context);
-                      if (isPasscode == true) {
+                    bool isPasscode = await passcodeController.verifyPasscode(
+                        _passCodeController.text, context);
+                    if (isPasscode == true) {
                         await _executeOrder();
                       } else {
                         if (mounted) {
-                          setState(() {
-                            isLoading = false;
-                          });
+                        setState(() {
+                          isLoading = false;
+                        });
                         }
                         ErrorSnackbar.show(context, 'Incorrect passcode');
                       }

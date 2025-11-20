@@ -162,7 +162,7 @@ class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with Bi
                                     child: const Text(
                                         'Enter your four digit password to confirm this transaction',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                      style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w400,
                                             color: Color(0xFF444444),
@@ -219,7 +219,7 @@ class _WithdrawalBankPasscodeState extends State<WithdrawalBankPasscode> with Bi
                     });
                     try {
                       bool isPasscode = await passcodeController.verifyPasscode(
-                          passCode, context);
+                        passCode, context);
                       if (isPasscode) {
                         await _executeAction();
                       } else {
