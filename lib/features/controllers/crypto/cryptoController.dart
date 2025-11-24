@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 
 import '../../data/models/order_model.dart';
 import '../../presentation/page/market/product_checkout.dart';
 import '../../presentation/page/wallet/wallet_page.dart';
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 import '../fiat_wallet/transaction_controller.dart';
 
-class CryptoPayController extends GetxController {
+class CryptoPayController extends BaseController {
   RxString tokenName = "CCD".obs;
   RxList<String> tokenNamesList = <String>[].obs;
   RxString tokenLogo = "ccd".obs;
@@ -45,7 +45,7 @@ class CryptoPayController extends GetxController {
         print('Order ID: ${item.id}');
         print('Units: ${item.units}');
       }
-      var res = await NetworkApi().authPostData(data,
+      var res = await apiRepository.authPost(data,
           coin == Coin.ETH ? ApiRoute.ethPlaceOrder : ApiRoute.ccdPlaceOrder);
       var response = jsonDecode(res.body);
       print("got here");

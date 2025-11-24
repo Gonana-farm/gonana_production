@@ -1,3 +1,4 @@
+import 'package:gonana/core/base/base_controller.dart';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -6,16 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
-class OTPController extends GetxController {
+class OTPController extends BaseController {
   Future<bool> otpVerification(String otp, var context) async {
     var data = {
       'otp': otp,
     };
     try {
       var responseBody =
-          await NetworkApi().postData(data, ApiRoute.otpVerification);
+          await apiRepository.post(data, ApiRoute.otpVerification);
       final response = jsonDecode(responseBody.body);
       log("otp response || $response");
       print(responseBody.statusCode);
@@ -41,7 +41,7 @@ class OTPController extends GetxController {
     };
     try {
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.resendOtp);
+          await apiRepository.authPost(data, ApiRoute.resendOtp);
       final response = jsonDecode(responseBody.body);
       log("otp response || $response");
       print(responseBody.statusCode);

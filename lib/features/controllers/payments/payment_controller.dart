@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 
-class PaymentController extends GetxController {
+class PaymentController extends BaseController {
   Future<bool> transferFunds(
       String requestReference,
       double amount,
@@ -21,7 +21,7 @@ class PaymentController extends GetxController {
         'nameEnquirySessionId': nameEnquirySessionId,
         'narration': narration
       };
-      var res = await NetworkApi().postData(data, ApiRoute.transferFunds);
+      var res = await apiRepository.post(data, ApiRoute.transferFunds);
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log("result: $result");

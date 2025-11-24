@@ -40,11 +40,17 @@ This document summarizes the comprehensive refactoring performed to optimize the
   - `authPatch()` - Authenticated PATCH
   - `authDelete()` - Authenticated DELETE
 
-#### Legacy NetworkApi (`lib/features/utilities/network.dart`)
-- Refactored to delegate to new `ApiClient`
-- Maintains backward compatibility
-- Removed duplicate code and redundant methods
-- Cleaner, more maintainable implementation
+#### Network Layer Simplification
+- Controllers call `ApiClient` directly
+- Removed the legacy `NetworkApi` wrapper
+- Eliminated duplicate request helpers
+- Single place to maintain headers, auth, and error handling
+
+#### Repository Layer (`lib/features/data/repositories/api_repository.dart`)
+- Introduced `ApiRepository` contract plus `ApiRepositoryImpl`
+- Registered in `AppBindings` for dependency injection
+- `BaseController` now exposes `apiRepository` so controllers stay UI-focused
+- All controllers route network calls through the repository instead of `ApiClient`
 
 ### 3. UI Component Improvements
 
@@ -207,7 +213,7 @@ class MyController extends BaseController with PaginationMixin {
 
 ## Next Steps (Recommended)
 
-1. **Migrate Controllers**: Gradually migrate existing controllers to use `BaseController` and `PaginationMixin`
+1. **Feature Repositories**: Build domain-specific repositories on top of `ApiRepository`
 2. **Update Buttons**: Update all button usages to include loading states
 3. **Implement Pagination**: Use `PaginationMixin` in all list controllers
 4. **Performance Audit**: Review and optimize widget rebuilds
@@ -219,8 +225,8 @@ class MyController extends BaseController with PaginationMixin {
 ⚠️ **Note**: The refactoring maintains backward compatibility. However, when migrating to new patterns:
 
 1. Button `onPressed` callbacks are now nullable (`VoidCallback?`)
-2. NetworkApi methods now return typed responses
-3. Controllers should extend `BaseController` for new features
+2. Controllers should extend `BaseController` to access `apiRepository`
+3. `NetworkApi` has been removed; use `ApiRepository` instead
 
 ## Benefits
 

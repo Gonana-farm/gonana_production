@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../presentation/page/auth/emailverification.dart';
@@ -9,7 +9,7 @@ import '../../presentation/page/auth/number_verification_screen.dart';
 import '../../presentation/widgets/widgets.dart';
 import '../user/user_controller.dart';
 
-class SignUpController extends GetxController {
+class SignUpController extends BaseController {
   String token = '';
   String userEmail = '';
   UserController userController = Get.put(UserController());
@@ -33,7 +33,7 @@ class SignUpController extends GetxController {
         'password': password,
         'country': countryValue,
       };
-      var res = await NetworkApi().postData(data, 'api/auth/signup');
+      var res = await apiRepository.post(data, 'api/auth/signup');
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         token = result["token"];

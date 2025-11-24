@@ -8,11 +8,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gonana/consts.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/core/storage/storage_service.dart';
 import 'package:gonana/features/controllers/user/user_controller.dart';
 import 'package:gonana/features/data/models/user_model.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,7 +20,7 @@ import '../../presentation/page/auth/auth_splash4.dart';
 import '../../presentation/page/home.dart';
 import '../../presentation/widgets/widgets.dart';
 
-class SignInController extends GetxController {
+class SignInController extends BaseController {
   String token = '';
   String userEmail = '';
   String tier = '';
@@ -32,69 +32,12 @@ class SignInController extends GetxController {
   String androidVersion = "0.0.0";
   Future<bool> signIn(
       String email, String password, BuildContext context) async {
-    try {
-      print("🔵 signIn() started...");
-
-      var data = {
-        'email': email,
-        'password': password,
-        'account_type': "FARMER"
-      };
-
-      print("🟡 Sending login request...");
-      var res = await NetworkApi().postData(data, ApiRoute.login);
-      print("🟡 Response received!");
-
-      final result = jsonDecode(res.body);
-      log("🟢 Result: $result");
-      print("🟢 Status Code: ${res.statusCode}");
-
-      if (res.statusCode == 201) {
-        print("✅ Login successful!");
-
-        token = result["token"];
-        // iosVersion = result["versionIOS"];
-        // androidVersion = result["versionAndroid"];
-        userEmail = email;
-
-        final storage = StorageService.instance;
-        await storage.setToken(token);
-        userController.updateEmail(email);
-        await storage.setUserEmail(userEmail);
-
-        print("🟢 Email stored in SharedPreferences.");
-
-        await userController.fetchUserByEmail();
-        print("🟢 User data fetched: ${userController.userModel.value.email}");
-
-        isSignedIn = true.obs;
-        print("🟢 isSignedIn set to true.");
-
-        print("✅ Navigating to HomePage...");
-        await Future.delayed(Duration(milliseconds: 300), () {
-          Get.offAll(() => HomePage(navIndex: 0));
-        });
-        print("✅ Navigation to HomePage complete!");
-
-        print("✅ Attempting to show modal...");
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          print("✅ Inside addPostFrameCallback!");
-          checkVersionAndShowModal(Get.context!);
-        });
-
-        return true;
-      } else {
-        print("🚨 Login failed: ${result['message']}");
-        ErrorSnackbar.show(context, result['message']);
-        log(result.toString());
-        log("Failed ${res.statusCode}");
-        return false;
-      }
-    } catch (e, s) {
-      print("🚨 Exception caught: $e $s");
-      log("SignIn Error=> $e");
-      return false;
-    }
+    return _loginWithCredentials(
+      email: email,
+      password: password,
+      context: context,
+      persistPassword: true,
+    );
   }
 
   void checkVersionAndShowModal(BuildContext context) async {
@@ -112,7 +55,7 @@ class SignInController extends GetxController {
       print("Version from User Model: $userVersion");
 
       // Calculate version differences
-      double versionDifference = compareVersions(userVersion, currentVersion);
+      double versionDifference = compareVersions(currentVersion, userVersion);
       bool requiresUpdate = versionDifference > 0;
       bool isForcedUpdate = versionDifference >= 0.05;
 
@@ -197,43 +140,88 @@ class SignInController extends GetxController {
     }
   }
 
-  Future<bool> signInWithBiometrics(String email, var context
-      //String accountType,
-      ) async {
-    var result;
+  Future<bool> signInWithBiometrics(String email, BuildContext context) async {
+    final storage = StorageService.instance;
+    final savedPassword = await storage.getPasswordForEmail(email);
+
+    if (savedPassword == null || savedPassword.isEmpty) {
+      ErrorSnackbar.show(
+        context,
+        'Biometric login unavailable. Please login with your password once to enable it.',
+      );
+      return false;
+    }
+
+    return _loginWithCredentials(
+      email: email,
+      password: savedPassword,
+      context: context,
+      persistPassword: false,
+    );
+  }
+
+  Future<bool> _loginWithCredentials({
+    required String email,
+    required String password,
+    required BuildContext context,
+    required bool persistPassword,
+  }) async {
     try {
-      var data = {'email': email, 'account_type': "FARMER"};
-      var res = await NetworkApi().getData("api/user/generate-token/$email");
-      result = jsonDecode(res.body);
-      print("Result = $result");
-      if (res.statusCode == 200) {
+      print("🔵 Authentication started...");
+
+      final data = {
+        'email': email,
+        'password': password,
+        'account_type': "FARMER"
+      };
+
+      print("🟡 Sending login request...");
+      final res = await apiRepository.post(data, ApiRoute.login);
+      print("🟡 Response received!");
+
+      final result = jsonDecode(res.body);
+      log("🟢 Result: $result");
+      print("🟢 Status Code: ${res.statusCode}");
+
+      if (res.statusCode == 201) {
+        print("✅ Login successful!");
+
         token = result["token"];
         userEmail = email;
+
         final storage = StorageService.instance;
         await storage.setToken(token);
         userController.updateEmail(email);
         await storage.setUserEmail(userEmail);
-        //print("Success $token");
-        print("Email: $userEmail");
+        if (persistPassword) {
+          await storage.savePasswordForEmail(email, password);
+          print("🟢 Password stored securely for biometrics.");
+        }
+
+        print("🟢 Session stored locally.");
+
         await userController.fetchUserByEmail();
-        print("model email: ${userController.userModel.value.email}");
-        print("email: ${userController.userModel.value.virtualAccountNumber}");
-        // SuccessSnackbar.show(context, result['message']);
-        // startLogoutTimer(context);
-        await Get.to(() => HomePage(navIndex: 0));
-        // log(jsonDecode(res.body));
-        // Version check and modal display
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          checkVersionAndShowModal(context);
+        print("🟢 User data fetched: ${userController.userModel.value.email}");
+
+        isSignedIn = true.obs;
+        print("🟢 isSignedIn set to true.");
+
+        print("✅ Navigating to HomePage...");
+        await Future.delayed(const Duration(milliseconds: 300), () {
+          Get.offAll(() => HomePage(navIndex: 0));
         });
+        print("✅ Navigation to HomePage complete!");
+
         return true;
       } else {
-        ErrorSnackbar.show(context, "User not found");
+        print("🚨 Login failed: ${result['message']}");
+        ErrorSnackbar.show(context, result['message']);
         log(result.toString());
         log("Failed ${res.statusCode}");
         return false;
       }
-    } catch (e) {
+    } catch (e, s) {
+      print("🚨 Exception caught: $e $s");
       log("SignIn Error=> $e");
       return false;
     }
@@ -296,10 +284,10 @@ class SignInController extends GetxController {
                   onPressed: () async {
                     // STEP 1: Close dialog FIRST using Navigator.pop with dialog's context
                     Navigator.of(dialogContext, rootNavigator: true).pop();
-                    
+
                     // STEP 2: Wait for dialog to fully close before proceeding
                     await Future.delayed(const Duration(milliseconds: 300));
-                    
+
                     // STEP 3: Now clear session data and navigate
                     try {
                       await storage.removeToken();
@@ -308,7 +296,7 @@ class SignInController extends GetxController {
                     } catch (e) {
                       log('Error clearing storage during logout: $e');
                     }
-                    
+
                     // STEP 4: Navigate to splash screen (dialog should be closed by now)
                     Get.offAll(() => const Splash4());
                   },

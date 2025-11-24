@@ -1,3 +1,4 @@
+import 'package:gonana/core/base/base_controller.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -8,12 +9,11 @@ import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import 'package:gonana/features/data/models/user_model.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../presentation/widgets/widgets.dart';
 
-class UserController extends GetxController {
+class UserController extends BaseController {
   // String token = '';
   String userId = "";
   RxString userEmail = "".obs;
@@ -41,7 +41,7 @@ class UserController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.contactUs);
+          await apiRepository.authPost(data, ApiRoute.contactUs);
       var response = jsonDecode(responseBody.body);
       log("complaint verification|| $response");
       if (responseBody.statusCode == 201 || responseBody.statusCode == 200) {
@@ -66,8 +66,8 @@ class UserController extends GetxController {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       var userEmailAdd = prefs.getString('userEmail');
       print("email addy ${userEmailAdd}");
-      var responseBody = await NetworkApi()
-          .authGetData("${ApiRoute.fetchUserByEmail}/$userEmailAdd");
+      var responseBody = await apiRepository
+          .authGet("${ApiRoute.fetchUserByEmail}/$userEmailAdd");
       print("GOT HERE");
       final response = jsonDecode(responseBody.body);
       print(response);
@@ -87,7 +87,7 @@ class UserController extends GetxController {
   Future<bool> fetchUserById() async {
     try {
       var responseBody =
-          await NetworkApi().authGetData("${ApiRoute.fetchUserById}/$userId");
+          await apiRepository.authGet("${ApiRoute.fetchUserById}/$userId");
       userModel.value = userModelFromJson(responseBody.body);
       log("user profile || ${responseBody.body}");
       return true;
@@ -113,8 +113,11 @@ class UserController extends GetxController {
     log("FD =>${formData.fields}");
     print("MultipartFile Info => ${productImage}");
     try {
-      var res = await NetworkApi()
-          .patchData(formData: formData, routeUrl: ApiRoute.uploadProfilePhoto);
+      var res = await apiRepository.authPatch(
+        {},
+        ApiRoute.uploadProfilePhoto,
+        formData: formData,
+      );
       // final response = jsonDecode(responseBody.body);
       log("image response || $res");
       print(res.statusCode);
@@ -143,7 +146,7 @@ class UserController extends GetxController {
       'account_type': "FARMER",
     };
     try {
-      var res = await NetworkApi().putData(data, ApiRoute.putUpdateProfile);
+      var res = await apiRepository.authPut(data, ApiRoute.putUpdateProfile);
       final response = jsonDecode(res.body);
       log("all cart items || ${res.body}");
       return true;

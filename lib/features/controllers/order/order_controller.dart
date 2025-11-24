@@ -14,7 +14,6 @@ import 'package:gonana/features/data/models/order_model.dart';
 
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 import 'package:gonana/core/services/cache_service.dart';
 import 'package:gonana/core/base/base_controller.dart';
 import 'dart:convert';
@@ -62,7 +61,7 @@ class OrderController extends BaseController {
 
       // Fetch from API
       setLoading(true);
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           '${ApiRoute.getIncomingOrders}?limit=$incomingLimit&page=$incomingPage');
       final response = jsonDecode(responseBody.body);
       
@@ -115,7 +114,7 @@ class OrderController extends BaseController {
 
       // Fetch from API
       setLoadingMore(true);
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           '${ApiRoute.getOutgoingOrders}?limit=$outgoingLimit&page=$outgoingPage');
       final response = jsonDecode(responseBody.body);
       
@@ -153,7 +152,7 @@ class OrderController extends BaseController {
     isFetchingIncoming = true;
     incomingPage++;
     try {
-      final responseBody = await NetworkApi().authGetData(
+      final responseBody = await apiRepository.authGet(
           '${ApiRoute.getIncomingOrders}?limit=$incomingLimit&page=$incomingPage');
       if (responseBody.statusCode == 200) {
         final parsedModel = getOrdersModelFromJson(responseBody.body);
@@ -184,7 +183,7 @@ class OrderController extends BaseController {
     isFetchingOutgoing = true;
     outgoingPage++;
     try {
-      final responseBody = await NetworkApi().authGetData(
+      final responseBody = await apiRepository.authGet(
           '${ApiRoute.getOutgoingOrders}?limit=$outgoingLimit&page=$outgoingPage');
       if (responseBody.statusCode == 200) {
         final parsedModel =
@@ -219,7 +218,7 @@ class OrderController extends BaseController {
         'orderId': productId,
       };
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.confirmSentOrder);
+          await apiRepository.authPost(data, ApiRoute.confirmSentOrder);
       response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("order || $response");
@@ -245,7 +244,7 @@ class OrderController extends BaseController {
       };
       print("data: $data");
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.confirmReceivedOrder);
+          await apiRepository.authPost(data, ApiRoute.confirmReceivedOrder);
       response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("order || $response");
@@ -269,7 +268,7 @@ class OrderController extends BaseController {
         'orderId': productId,
       };
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.confirmReceivedOrder);
+          await apiRepository.authPost(data, ApiRoute.confirmReceivedOrder);
       response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("order || $response");
@@ -358,7 +357,7 @@ class OrderController extends BaseController {
 //   Future<bool> order() async {
 //     try {
 //       var responseBody =
-//           await NetworkApi().authGetData("${ApiRoute.getOrders}/$item");
+//           await apiRepository.authGet("${ApiRoute.getOrders}/$item");
 //       final response = jsonDecode(responseBody.body);
 //       orderModel = orderModelFromJson(responseBody);
 //       log("item ordered || $responseBody");

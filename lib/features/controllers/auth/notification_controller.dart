@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:gonana/core/services/cache_service.dart';
 import 'package:gonana/core/base/base_controller.dart';
+import 'package:gonana/core/services/cache_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/notification_model.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
 class NotificationController extends BaseController {
   final _cacheService = CacheService();
@@ -17,8 +16,7 @@ class NotificationController extends BaseController {
   Future<bool> registerPlayerId(String id) async {
     try {
       var data = {'id': id};
-      var res =
-          await NetworkApi().authPostData(data, ApiRoute.registerPlayerId);
+      var res = await apiRepository.authPost(data, ApiRoute.registerPlayerId);
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log('$result');
@@ -38,7 +36,7 @@ class NotificationController extends BaseController {
   Rx<NotificationModel> notificationModel =
       Rx<NotificationModel>(NotificationModel());
   RxInt unopenedCount = 0.obs;
-      
+
   Future<bool> fetchNotification({bool forceRefresh = false}) async {
     try {
       // Check cache first if not forcing refresh
@@ -46,7 +44,8 @@ class NotificationController extends BaseController {
         final cachedData = await _cacheService.getCache(_cacheKey);
         if (cachedData != null) {
           try {
-            notificationModel.value = notificationModelFromJson(jsonEncode(cachedData));
+            notificationModel.value =
+                notificationModelFromJson(jsonEncode(cachedData));
             return true;
           } catch (e) {
             log('Error parsing cached notifications: $e');
@@ -56,19 +55,18 @@ class NotificationController extends BaseController {
 
       // Fetch from API
       setLoading(true);
-      var responseBody =
-          await NetworkApi().authGetData(ApiRoute.fetchNotifications);
+      var responseBody = await apiRepository.authGet(ApiRoute.fetchNotifications);
       final response = jsonDecode(responseBody.body);
-      
+
       if (responseBody.statusCode == 200) {
         notificationModel.value = notificationModelFromJson(responseBody.body);
-        
+
         // Save to cache
         await _cacheService.saveCache(_cacheKey, response);
-        
+
         // Update unopened count
         await _updateUnopenedCount();
-        
+
         setLoading(false);
         log("notifications fetched || $response");
         return true;
@@ -116,9 +114,12 @@ class NotificationController extends BaseController {
       if (notifications.isEmpty) return;
 
       final prefs = await SharedPreferences.getInstance();
-      final openedIds = notifications.map((n) => n.id ?? '').where((id) => id.isNotEmpty).toList();
+      final openedIds = notifications
+          .map((n) => n.id ?? '')
+          .where((id) => id.isNotEmpty)
+          .toList();
       await prefs.setStringList(_openedNotificationsKey, openedIds);
-      
+
       // Update unopened count
       await _updateUnopenedCount();
     } catch (e) {
@@ -129,14 +130,14 @@ class NotificationController extends BaseController {
   /// Mark a specific notification as opened
   Future<void> markAsOpened(String? notificationId) async {
     if (notificationId == null || notificationId.isEmpty) return;
-    
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final openedIds = prefs.getStringList(_openedNotificationsKey) ?? [];
       if (!openedIds.contains(notificationId)) {
         openedIds.add(notificationId);
         await prefs.setStringList(_openedNotificationsKey, openedIds);
-        
+
         // Update unopened count
         await _updateUnopenedCount();
       }

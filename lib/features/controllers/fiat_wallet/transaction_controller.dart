@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/data/models/get_balance_model.dart';
 import 'package:gonana/features/data/models/get_transaction_model.dart'
     as Transaction;
@@ -11,9 +12,8 @@ import '../../data/models/CryptoBalanceModel.dart';
 import '../../presentation/page/wallet/wallet_page.dart';
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
-class TransactionController extends GetxController {
+class TransactionController extends BaseController {
   Future<bool> verifyKYC(String dob, String bvn, var context) async {
     try {
       var data = {
@@ -22,7 +22,7 @@ class TransactionController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.verifyKyc);
+          await apiRepository.authPost(data, ApiRoute.verifyKyc);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("BVN verification|| $response");
@@ -50,7 +50,7 @@ class TransactionController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.verifyBVN);
+          await apiRepository.authPost(data, ApiRoute.verifyBVN);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("BVN verification|| $response");
@@ -77,7 +77,7 @@ class TransactionController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.recoverBvn);
+          await apiRepository.authPost(data, ApiRoute.recoverBvn);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("BVN verification|| $response");
@@ -102,7 +102,7 @@ class TransactionController extends GetxController {
         tokenType == Coin.ETH ? 'eth' : "ccd": token,
       };
       print(data);
-      var responseBody = await NetworkApi().authPostData(data,
+      var responseBody = await apiRepository.authPost(data,
           tokenType == Coin.ETH ? ApiRoute.ethToDolls : ApiRoute.ccdToDolls);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
@@ -126,7 +126,7 @@ class TransactionController extends GetxController {
         'ngn': coin == Coin.CCD ? ngn : int.tryParse(ngn),
       };
       print(data);
-      var responseBody = await NetworkApi().authPostData(
+      var responseBody = await apiRepository.authPost(
           data, coin == Coin.CCD ? ApiRoute.ngnToCCD : ApiRoute.ngnToETH);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
@@ -148,7 +148,7 @@ class TransactionController extends GetxController {
   Future<bool> fetchBalance() async {
     try {
       var responseBody =
-          await NetworkApi().authGetData(ApiRoute.getWalletBalance);
+          await apiRepository.authGet(ApiRoute.getWalletBalance);
       final response = jsonDecode(responseBody.body);
       print("wallet balance got here");
       if (responseBody.statusCode == 200) {
@@ -171,9 +171,9 @@ class TransactionController extends GetxController {
   Future<bool> fetchCryptoBalance() async {
     try {
       var responseBody1 =
-          await NetworkApi().authGetData(ApiRoute.getCcdWalletBalance);
+          await apiRepository.authGet(ApiRoute.getCcdWalletBalance);
       var responseBody2 =
-          await NetworkApi().authGetData(ApiRoute.getEthWalletBalance);
+          await apiRepository.authGet(ApiRoute.getEthWalletBalance);
       final response1 = jsonDecode(responseBody1.body);
       final response2 = jsonDecode(responseBody2.body);
       print("crypto wallet balance");
@@ -201,13 +201,13 @@ class TransactionController extends GetxController {
   int transactionLimit = 20; // Show 20 records per page
   int transactionPage = 1;
   bool hasMoreTransactions = true;
-  bool isLoadingMore = false;
+  bool isTransactionsLoadingMore = false;
   
   Future<bool> fetchTransactions() async {
     transactionPage = 1;
     hasMoreTransactions = true;
     try {
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/transaction/user-transactions?limit=$transactionLimit&page=$transactionPage");
       final response = jsonDecode(responseBody.body);
       print("Wallet transactions got here");
@@ -233,13 +233,13 @@ class TransactionController extends GetxController {
   }
 
   Future<bool> fetchMoreTransactions() async {
-    if (isLoadingMore || !hasMoreTransactions) return false;
+    if (isTransactionsLoadingMore || !hasMoreTransactions) return false;
     
-    isLoadingMore = true;
+    isTransactionsLoadingMore = true;
     transactionPage++;
     try {
       print("page test 1 $transactionPage");
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/transaction/user-transactions?limit=$transactionLimit&page=$transactionPage");
       var response = jsonDecode(responseBody.body);
       if (responseBody.statusCode == 200) {
@@ -263,17 +263,17 @@ class TransactionController extends GetxController {
           hasMoreTransactions = false;
         }
         print(response);
-        isLoadingMore = false;
+        isTransactionsLoadingMore = false;
         return true;
       } else {
-        isLoadingMore = false;
+        isTransactionsLoadingMore = false;
         hasMoreTransactions = false;
         return false;
       }
     } catch (e, s) {
       print(e);
       print(s);
-      isLoadingMore = false;
+      isTransactionsLoadingMore = false;
       return false;
     }
   }
@@ -290,7 +290,7 @@ class TransactionController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.transferFunds);
+          await apiRepository.authPost(data, ApiRoute.transferFunds);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("funds transfer || $response");
@@ -324,7 +324,7 @@ class TransactionController extends GetxController {
               'recipientId': walletAddress,
             };
       print(data);
-      var responseBody = await NetworkApi().authPostData(
+      var responseBody = await apiRepository.authPost(
           data,
           withdraw && coin == Coin.CCD
               ? ApiRoute.withdrawCCD
@@ -350,7 +350,7 @@ class TransactionController extends GetxController {
       String email, int amount, String narration) async {
     try {
       var data = {"email": email, "amount": amount, "narration": narration};
-      var res = await NetworkApi().authPostData(data, ApiRoute.gonanaTransfer);
+      var res = await apiRepository.authPost(data, ApiRoute.gonanaTransfer);
       var response = jsonDecode(res.body);
       log("data: $data || response: $response");
       if (res.statusCode == 200) {

@@ -1,3 +1,4 @@
+import 'package:gonana/core/base/base_controller.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -15,9 +16,8 @@ import '../../data/models/get_post_model.dart';
 import '../../utilities/api_routes.dart';
 import 'package:dio/dio.dart';
 
-import '../../utilities/network.dart';
 
-class PostController extends GetxController {
+class PostController extends BaseController {
   //List<PostModel> postModel = [];
   FeedsModel.FeedsModel? postModel;
   GetPostModel getPostModel = GetPostModel();
@@ -72,8 +72,8 @@ class PostController extends GetxController {
     });
     log("FD =>${formData.fields}");
     try {
-      var res = await NetworkApi()
-          .dioPost(formData: formData, routeUrl: ApiRoute.createPost);
+      var res = await apiRepository
+          .authPost({}, ApiRoute.createPost, formData: formData);
       final result = jsonDecode(res.body);
       log('MarketResult => $result');
       // log(res);
@@ -90,7 +90,7 @@ class PostController extends GetxController {
   Future<bool> getUserLikedFeeds(String postId) async {
     try {
       var res =
-          await NetworkApi().authGetData("api/catalog/posts/likes/$postId");
+          await apiRepository.authGet("api/catalog/posts/likes/$postId");
       final response = jsonDecode(res.body);
       if (res.statusCode == 200) {
         userLikedFeeds.value = userLikedFeedsFromJson(res.body);
@@ -112,7 +112,7 @@ class PostController extends GetxController {
     hasMorePosts.value = true;
     try {
       log("posts got");
-      var res = await NetworkApi().authGetData(
+      var res = await apiRepository.authGet(
           "api/catalog/posts?page=$postPage&limit=$postLimit&type=post");
       log("posts got hereeeeee");
       final decoded = jsonDecode(res.body);
@@ -139,7 +139,7 @@ class PostController extends GetxController {
     isFetchingMorePosts.value = true;
     postPage++;
     try {
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts?page=$postPage&limit=$postLimit&type=post");
       var response = jsonDecode(responseBody.body);
       if (response != null) {
@@ -168,7 +168,7 @@ class PostController extends GetxController {
   PostmodelById? idPostModel;
   Future<bool> getPostsById(var userId, var type) async {
     try {
-      var res = await NetworkApi().authGetData(
+      var res = await apiRepository.authGet(
           "api/catalog/posts/any-user-products?id=$userId&type=$type");
       final response = jsonDecode(res.body);
       idPostModel = postmodelByIdFromJson(res.body);
@@ -205,7 +205,7 @@ class PostController extends GetxController {
   Future<bool> fetchPostItem() async {
     try {
       var responseBody =
-          await NetworkApi().authGetData("${ApiRoute.getPostItem}/$postItem");
+          await apiRepository.authGet("${ApiRoute.getPostItem}/$postItem");
       final response = jsonDecode(responseBody.body);
       getPostModel = getPostModelFromJson(responseBody.body);
       print("post || ${responseBody.body}");
@@ -227,7 +227,7 @@ class PostController extends GetxController {
         'status': status,
       };
       var responseBody =
-          await NetworkApi().putData(data, "${ApiRoute.updatePost}/$postItem");
+          await apiRepository.authPut(data, "${ApiRoute.updatePost}/$postItem");
       var response = jsonDecode(responseBody.body);
       log("post updated || ${responseBody.body}");
       return true;
@@ -241,7 +241,7 @@ class PostController extends GetxController {
     log("called likepost");
     var data = {"postId": postId};
     try {
-      var res = await NetworkApi().authPostData(data, ApiRoute.likePost);
+      var res = await apiRepository.authPost(data, ApiRoute.likePost);
       var response = jsonDecode(res.body);
       log('LikeResponse: $response && ${res.statusCode}');
       if (res.statusCode == 201) {
@@ -260,7 +260,7 @@ class PostController extends GetxController {
     log("called unlikepost");
     var data = {"postId": postId};
     try {
-      var res = await NetworkApi().authPostData(data, ApiRoute.unlikePost);
+      var res = await apiRepository.authPost(data, ApiRoute.unlikePost);
       var response = jsonDecode(res.body);
       log('UnlikeResponse: $response && ${res.statusCode}');
       if (res.statusCode == 201) {
@@ -282,7 +282,7 @@ class PostController extends GetxController {
   ) async {
     var data = {"postId": postId, "comment": comment};
     try {
-      var res = await NetworkApi().authPostData(data, ApiRoute.comment);
+      var res = await apiRepository.authPost(data, ApiRoute.comment);
       var response = jsonDecode(res.body);
       log("CommentResponse: $response && statcode: ${res.statusCode}");
       if (res.statusCode == 201) {
@@ -304,7 +304,7 @@ class PostController extends GetxController {
   Future<bool> getCommentsForPost(String postId) async {
     try {
       var res =
-          await NetworkApi().authGetData("${ApiRoute.getComments}/$postId");
+          await apiRepository.authGet("${ApiRoute.getComments}/$postId");
       var response = jsonDecode(res.body);
       log("CommentResponse: $response && statcode: ${res.statusCode}");
       if (res.statusCode == 200) {

@@ -43,7 +43,7 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
       if (scrollController.position.pixels >=
           scrollController.position.maxScrollExtent - 200) {
         // Load more when 200px from bottom
-        if (!transactionController.isLoadingMore &&
+        if (!transactionController.isLoadingMore.value &&
             transactionController.hasMoreTransactions) {
           transactionController.fetchMoreTransactions();
         }
@@ -250,44 +250,44 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                             .contains("Nigeria"))
                 ? sizeVer(1)
                 : sizeVer(20),
-                                                                Obx(() {
+            Obx(() {
               final transactions =
                   transactionController.transactionModel.value.transactions;
               if (transactions == null || transactions.isEmpty) {
-                                      return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        sizeVer(MediaQuery.of(context).size.height * 0.05),
-                        SvgPicture.asset(
-                          "assets/svgs/empty_product.svg",
-                          width: 189.71,
-                          height: 156.03,
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      sizeVer(MediaQuery.of(context).size.height * 0.05),
+                      SvgPicture.asset(
+                        "assets/svgs/empty_product.svg",
+                        width: 189.71,
+                        height: 156.03,
+                      ),
+                      const Text(
+                        'Sorry! no transaction yet',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 24,
+                          fontFamily: 'Proxima Nova',
+                          fontWeight: FontWeight.w600,
                         ),
-                        const Text(
-                          'Sorry! no transaction yet',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 24,
-                            fontFamily: 'Proxima Nova',
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      sizeVer(10),
+                      const Text(
+                        'All transactions would show here',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontFamily: 'Proxima Nova',
+                          fontWeight: FontWeight.w400,
                         ),
-                        sizeVer(10),
-                        const Text(
-                          'All transactions would show here',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
-                            fontFamily: 'Proxima Nova',
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
                 );
               }
 
@@ -312,7 +312,7 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         itemCount: sortedTransactions.length +
-                            (transactionController.isLoadingMore ? 1 : 0),
+                            (transactionController.isLoadingMore.value ? 1 : 0),
                         itemBuilder: (context, index) {
                           if (index == sortedTransactions.length) {
                             // Loading indicator at the bottom
@@ -340,137 +340,139 @@ class _FiatWalletHomeState extends State<FiatWalletHome> {
                                   ));
                             },
                             child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: isDebit
-                                          ? redColor.withOpacity(0.1)
-                                          : greenColor.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Center(
-                                      child: isDebit
-                                          ? SvgPicture.asset(
-                                              'assets/svgs/credit_icon.svg',
-                                              color: redColor,
-                                              width: 24,
-                                              height: 24,
-                                            )
-                                          : SvgPicture.asset(
-                                              'assets/svgs/debit_icon.svg',
-                                              color: greenColor,
-                                              width: 24,
-                                              height: 24,
-                                            ),
-                                    ),
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
                                   ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          isDebit ? 'Debit' : 'Credit',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                            color:
-                                                isDebit ? redColor : greenColor,
-                                          ),
-                                        ),
-                                        if (narration.isNotEmpty) ...[
-                                          const SizedBox(height: 4),
+                                ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: isDebit
+                                            ? redColor.withOpacity(0.1)
+                                            : greenColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Center(
+                                        child: isDebit
+                                            ? SvgPicture.asset(
+                                                'assets/svgs/credit_icon.svg',
+                                                color: redColor,
+                                                width: 24,
+                                                height: 24,
+                                              )
+                                            : SvgPicture.asset(
+                                                'assets/svgs/debit_icon.svg',
+                                                color: greenColor,
+                                                width: 24,
+                                                height: 24,
+                                              ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
                                           Text(
-                                            narration,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                              color: Color(0xff5F5E5E),
+                                            isDebit ? 'Debit' : 'Credit',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: isDebit
+                                                  ? redColor
+                                                  : greenColor,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                        ],
-                                        const SizedBox(height: 4),
-                                        Row(
-                                          children: [
+                                          if (narration.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
                                             Text(
-                                              _formatDate(date),
+                                              narration,
                                               style: const TextStyle(
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w400,
                                                 color: Color(0xff5F5E5E),
                                               ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                            if (date != null) ...[
-                                              const Text(' • ',
-                                                  style: TextStyle(
-                                                      color:
-                                                          Color(0xff5F5E5E))),
+                                          ],
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
                                               Text(
-                                                _formatTime(date),
+                                                _formatDate(date),
                                                 style: const TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w400,
                                                   color: Color(0xff5F5E5E),
                                                 ),
                                               ),
+                                              if (date != null) ...[
+                                                const Text(' • ',
+                                                    style: TextStyle(
+                                                        color:
+                                                            Color(0xff5F5E5E))),
+                                                Text(
+                                                  _formatTime(date),
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w400,
+                                                    color: Color(0xff5F5E5E),
+                                                  ),
+                                                ),
+                                              ],
                                             ],
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        '${isDebit ? '-' : '+'}₦${amount.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color:
-                                              isDebit ? redColor : greenColor,
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                      if (tx?.amountSent != null &&
-                                          tx!.amountSent != amount) ...[
-                                        const SizedBox(height: 2),
+                                    ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
                                         Text(
-                                          '₦${tx.amountSent.toStringAsFixed(2)}',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w400,
-                                            color: Color(0xff5F5E5E),
-                                            decoration:
-                                                TextDecoration.lineThrough,
+                                          '${isDebit ? '-' : '+'}₦${amount.toStringAsFixed(2)}',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                            color:
+                                                isDebit ? redColor : greenColor,
                                           ),
                                         ),
+                                        if (tx?.amountSent != null &&
+                                            tx!.amountSent != amount) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '₦${tx.amountSent.toStringAsFixed(2)}',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w400,
+                                              color: Color(0xff5F5E5E),
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                            ),
+                                          ),
+                                        ],
                                       ],
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
                           );
                         },
                       ),

@@ -2,19 +2,19 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/data/models/bank_model.dart';
 import 'package:gonana/features/data/models/resolve_bank.dart';
 
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
-class BankController extends GetxController {
+class BankController extends BaseController {
   BankModel? bankModel;
 
   Future<bool> fetchBank() async {
     try {
-      var responseBody = await NetworkApi().authGetData(ApiRoute.fetchBanks);
+      var responseBody = await apiRepository.authGet(ApiRoute.fetchBanks);
       final response = jsonDecode(responseBody.body);
       print("Banks");
       bankModel = await bankModelFromJson(responseBody.body);
@@ -65,7 +65,7 @@ class BankController extends GetxController {
       String finalBankName = inputString.replaceAll(' ', '+');
       print(finalBankName);
 
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/transaction/resolve-account-number?account_number=$accountNumber&bank=$finalBankName");
       final response = jsonDecode(responseBody.body);
       resolveBankModel = resolveBankModelFromJson(responseBody.body);
@@ -90,7 +90,7 @@ class BankController extends GetxController {
       };
       print(data);
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.updateBankDetail);
+          await apiRepository.authPost(data, ApiRoute.updateBankDetail);
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("bank added|| $response");

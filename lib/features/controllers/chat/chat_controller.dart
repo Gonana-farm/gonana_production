@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/data/models/chat_model.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
-class ChatController extends GetxController {
+class ChatController extends BaseController {
   Future<ChatModel?> sendMessage({
     required String recipientId,
     required String channel,
@@ -24,7 +24,7 @@ class ChatController extends GetxController {
         'isUrl': isUrl,
       };
 
-      var res = await NetworkApi().authPostData(data, ApiRoute.sendMessage);
+      var res = await apiRepository.authPost(data, ApiRoute.sendMessage);
       final result = jsonDecode(res.body);
 
       if (res.statusCode == 201) {
@@ -66,7 +66,7 @@ class ChatController extends GetxController {
   Future<void> fetchMessages(String recipientId, String channelId) async {
     try {
       var res =
-          await NetworkApi().authGetData('api/message/$recipientId/$channelId');
+          await apiRepository.authGet('api/message/$recipientId/$channelId');
       var response = jsonDecode(res.body);
       log('MessageResponse: $response');
 
@@ -86,7 +86,7 @@ class ChatController extends GetxController {
       String recipientId, String channelId) async {
     try {
       var res =
-          await NetworkApi().authGetData('api/message/$recipientId/$channelId');
+          await apiRepository.authGet('api/message/$recipientId/$channelId');
 
       if (res.statusCode == 200) {
         final messages = chatModelFromJson(res.body);

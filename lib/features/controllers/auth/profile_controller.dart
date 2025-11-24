@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 
-class ProfileController extends GetxController {
+class ProfileController extends BaseController {
   // Future<bool> updateProfile(
   //   String? firstName,
   //   String? lastName,
@@ -23,7 +23,7 @@ class ProfileController extends GetxController {
   //     "coverPhoto": coverPhoto
   //   };
   //   try{
-  //     var res = await NetworkApi().putData(data, ApiRoute.updateProfile);
+  //     var res = await apiRepository.authPut(data, ApiRoute.updateProfile);
   //     final result = jsonDecode(res.body);
   //     log(result);
   //     if(res.statusCode == 200){

@@ -23,7 +23,6 @@ import '../../../consts.dart';
 import '../../utilities/api_routes.dart';
 import 'package:dio/dio.dart';
 
-import '../../utilities/network.dart';
 import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/core/services/cache_service.dart';
 // import 'package:cloudinary_flutter/cloudinary_context.dart';
@@ -210,8 +209,8 @@ class ProductController extends BaseController {
     });
 
     try {
-      var res = await NetworkApi()
-          .dioPost(formData: formData, routeUrl: ApiRoute.createPost);
+      var res = await apiRepository
+          .authPost({}, ApiRoute.createPost, formData: formData);
       print("here");
       final result = jsonDecode(res.body);
       log('MarketResult => $result');
@@ -268,7 +267,7 @@ class ProductController extends BaseController {
   Future<bool> _fetchProductFromApi() async {
     try {
       setLoading(true);
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts?page=$productPage&limit=$productLimit&type=product");
       final response = jsonDecode(responseBody.body);
       
@@ -301,8 +300,8 @@ class ProductController extends BaseController {
     
     try {
       setLoading(true);
-      var res = await NetworkApi()
-          .authGetData('api/catalog/posts?type=product&title=$product');
+      var res = await apiRepository
+          .authGet('api/catalog/posts?type=product&title=$product');
       var response = jsonDecode(res.body);
       log('SearchResponse: $response');
       
@@ -340,7 +339,7 @@ class ProductController extends BaseController {
     await productPage++;
     try {
       print("page test  $productPage");
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts?page=$productPage&limit=$productLimit&type=product");
       var response = jsonDecode(responseBody.body);
       if (response != null &&
@@ -370,8 +369,8 @@ class ProductController extends BaseController {
   // Future<bool> fetchMoreProducts() async {
   //   page++;
   //   try {
-  //     var responseBody = await NetworkApi()
-  //         .authGetData("api/catalog/posts?page=$page&$limit=1&type=product");
+  //     var responseBody = await apiRepository
+  //         .authGet("api/catalog/posts?page=$page&$limit=1&type=product");
   //     var response = jsonDecode(responseBody.body);
   //     print("products abeg $response");
   //     if (response != null) {
@@ -391,7 +390,7 @@ class ProductController extends BaseController {
   Future<bool> fetchUserProduct() async {
     userProductPage = 1;
     try {
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts/user-products?type=product&page=$userProductPage&limit=$userProductLimit");
       final response = jsonDecode(responseBody.body);
       //marketModel = marketModelFromJson(responseBody);
@@ -411,7 +410,7 @@ class ProductController extends BaseController {
     await userProductPage++;
     try {
       print("page test 1 $userProductPage");
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts/user-products?type=product&page=$userProductPage&limit=$userProductLimit");
       var response = jsonDecode(responseBody.body);
       if (response != null &&
@@ -445,8 +444,8 @@ class ProductController extends BaseController {
       var data = {
         'product_id': productId,
       };
-      var responseBody = await NetworkApi()
-          .deleteData(data, "${ApiRoute.deleteProduct}/$productId");
+      var responseBody = await apiRepository
+          .authDelete(data, "${ApiRoute.deleteProduct}/$productId");
       var response = jsonDecode(responseBody.body);
       // log("added cart items || $responseBody");
       log("deleted product || $response");
@@ -492,7 +491,7 @@ class ProductController extends BaseController {
   Future<bool> _fetchDiscountedProductsFromApi() async {
     try {
       setLoading(true);
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts/discounted-products?page=$discountedProductPage&limit=$discountedLimit");
       if (responseBody == null) {
         print("API response is null");
@@ -528,7 +527,7 @@ class ProductController extends BaseController {
     await discountedProductPage++;
     try {
       print("page test 1 $discountedProductPage");
-      var responseBody = await NetworkApi().authGetData(
+      var responseBody = await apiRepository.authGet(
           "api/catalog/posts/discounted-products?page=$discountedProductPage&limit=$discountedLimit");
       var response = jsonDecode(responseBody.body);
       if (response != null &&
@@ -569,7 +568,7 @@ class ProductController extends BaseController {
       //   'price': price,
       // });
       var responseBody =
-          await NetworkApi().patch(data, "${ApiRoute.updatePrice}");
+          await apiRepository.authPatch(data, "${ApiRoute.updatePrice}");
       var response = jsonDecode(responseBody.body);
       log("price updated || $response");
       SuccessSnackbar.show(context, "Successfully updated price");

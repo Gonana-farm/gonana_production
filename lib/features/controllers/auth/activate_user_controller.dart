@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:gonana/features/utilities/network.dart';
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 
-class ActivateUser extends GetxController {
+class ActivateUser extends BaseController {
   String activationToken = '';
   String userId = '';
   Future<bool> activateUser() async {
     try {
-      var res = await NetworkApi()
-          .getData('${ApiRoute.activate}/$userId/$activationToken');
+      var res = await apiRepository
+          .get('${ApiRoute.activate}/$userId/$activationToken');
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("Success");
@@ -29,7 +29,7 @@ class ActivateUser extends GetxController {
   Future<bool> resendActivationCredentials() async {
     try {
       var res =
-          await NetworkApi().postData({}, ApiRoute.resendActivationCredentials);
+          await apiRepository.post({}, ApiRoute.resendActivationCredentials);
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log("Success");

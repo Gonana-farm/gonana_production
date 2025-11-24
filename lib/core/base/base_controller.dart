@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 import 'package:gonana/core/errors/app_exceptions.dart';
 import 'package:gonana/core/errors/error_handler.dart';
+import 'package:gonana/features/data/repositories/api_repository.dart';
 import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 /// Base controller with common functionality for all controllers
 /// Provides loading state management, error handling, and standardized async operations
 abstract class BaseController extends GetxController {
+  final ApiRepository apiRepository = Get.find<ApiRepository>();
   // Loading states
   final RxBool isLoading = false.obs;
   final RxBool isSubmitting = false.obs;

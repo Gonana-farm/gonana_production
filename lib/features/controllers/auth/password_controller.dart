@@ -2,18 +2,18 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
-class ForgotPassWordController extends GetxController {
+class ForgotPassWordController extends BaseController {
   forgotPassword(String email) async {
     try {
       var data = {
         'email': email,
       };
-      var res = await NetworkApi().postData(data, ApiRoute.forgottenPassword);
+      var res = await apiRepository.post(data, ApiRoute.forgottenPassword);
       final result = jsonDecode(res.body);
       String mssg = result['message'];
       log(result.toString());
@@ -35,7 +35,7 @@ class ForgotPassWordController extends GetxController {
   Future<bool> resetPassword(String email, String password) async {
     try {
       var data = {'email': email, 'password': password};
-      var res = await NetworkApi().postData(data, ApiRoute.resetPassword);
+      var res = await apiRepository.post(data, ApiRoute.resetPassword);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log('$result');
@@ -55,7 +55,7 @@ class ForgotPassWordController extends GetxController {
   Future<bool> verifyOtp(String otp) async {
     try {
       var data = {'otp': otp};
-      var res = await NetworkApi().postData(data, ApiRoute.verifyPasswordotp);
+      var res = await apiRepository.post(data, ApiRoute.verifyPasswordotp);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("Success ${res.body}");
@@ -75,7 +75,7 @@ class ForgotPassWordController extends GetxController {
 
   Future<bool> initPasswordReset(var context) async {
     try {
-      var res = await NetworkApi().authPostData({}, ApiRoute.resetPassword);
+      var res = await apiRepository.authPost({}, ApiRoute.resetPassword);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("result: $result");
@@ -102,7 +102,7 @@ class ForgotPassWordController extends GetxController {
     };
     try {
       var res =
-          await NetworkApi().authPostData(data, ApiRoute.verifyPasswordotp);
+          await apiRepository.authPost(data, ApiRoute.verifyPasswordotp);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("result: $result");

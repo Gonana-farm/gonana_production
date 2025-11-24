@@ -16,7 +16,6 @@ import 'package:http/http.dart' as http;
 import '../../data/models/cart_model.dart';
 import '../../presentation/widgets/widgets.dart';
 import '../../utilities/api_routes.dart';
-import '../../utilities/network.dart';
 
 class CartController extends BaseController {
   final _cacheService = CacheService();
@@ -93,7 +92,7 @@ class CartController extends BaseController {
       http.Response responseBody;
       try {
         print('About to call authGetData...');
-        responseBody = await NetworkApi().authGetData(ApiRoute.fetchCart);
+        responseBody = await apiRepository.authGet(ApiRoute.fetchCart);
         print('authGetData completed!');
         
         print('fetchCart: API Response - Status: ${responseBody.statusCode}');
@@ -182,7 +181,7 @@ class CartController extends BaseController {
   // Future<bool> fetchCartItem() async {
   //   try {
   //     var responseBody =
-  //         await NetworkApi().authGetData("${ApiRoute.fetchCartItem}/$item");
+  //         await apiRepository.authGet("${ApiRoute.fetchCartItem}/$item");
   //     final response = jsonDecode(responseBody.body);
   //     cartModel = cartModelFromJson(responseBody);
   //     log("cart item || $responseBody");
@@ -221,7 +220,7 @@ class CartController extends BaseController {
       print('Route: ${ApiRoute.addToCart}');
       
       var responseBody =
-          await NetworkApi().authPostData(data, ApiRoute.addToCart);
+          await apiRepository.authPost(data, ApiRoute.addToCart);
       
       print('API call completed!');
       print("addToCart API Response - Status: ${responseBody.statusCode}");
@@ -309,7 +308,7 @@ class CartController extends BaseController {
         'product_id': productId,
       };
       var responseBody =
-          await NetworkApi().deleteData(data, ApiRoute.addToCart);
+          await apiRepository.authDelete(data, ApiRoute.addToCart);
       var response = jsonDecode(responseBody.body);
       log("remove cart items response || $response");
 
@@ -334,8 +333,8 @@ class CartController extends BaseController {
     int? quantity;
     try {
       var data = {'quantity': quantity};
-      var responseBody = await NetworkApi()
-          .putData(data, "${ApiRoute.updateCart}$item/update-price");
+      var responseBody = await apiRepository
+          .authPut(data, "${ApiRoute.updateCart}$item/update-price");
       var response = jsonDecode(responseBody.body);
       log("quantity updated || ${responseBody.body}");
       return true;
@@ -381,7 +380,7 @@ class CartController extends BaseController {
   //       );
   //
   //       formData = FormData.fromMap(data..addAll({"image": productImage}));
-  //       var responseBody = await NetworkApi().authPostData(
+  //       var responseBody = await apiRepository.authPost(
   //           data, ApiRoute.placeOrder,
   //           multimediaRequest: formData);
   //       var response = jsonDecode(responseBody);
@@ -403,7 +402,7 @@ class CartController extends BaseController {
   //         'updatedAt': updated_at,
   //       };
   //       var responseBody =
-  //           await NetworkApi().authPostData(data, ApiRoute.placeOrder);
+  //           await apiRepository.authPost(data, ApiRoute.placeOrder);
   //       var response = jsonDecode(responseBody);
   //       log("order placed || $responseBody");
   //       return true;
@@ -423,7 +422,7 @@ class CartController extends BaseController {
         print('Order ID: ${item.id}');
         print('Units: ${item.units}');
       }
-      var res = await NetworkApi().authPostData(data, ApiRoute.getRates);
+      var res = await apiRepository.authPost(data, ApiRoute.getRates);
       var response = jsonDecode(res.body);
       print("got here");
       // log('Message: $response');
@@ -454,7 +453,7 @@ class CartController extends BaseController {
         print('Order ID: ${item.id}');
         print('Units: ${item.units}');
       }
-      var res = await NetworkApi().authPostData(data, ApiRoute.placeOrder);
+      var res = await apiRepository.authPost(data, ApiRoute.placeOrder);
       var response = jsonDecode(res.body);
       print("got here");
       log('Message: $response');
@@ -477,7 +476,7 @@ class CartController extends BaseController {
     try {
       var data = {'address': address};
       var res =
-          await NetworkApi().authPostData(data, ApiRoute.validateUserAddress);
+          await apiRepository.authPost(data, ApiRoute.validateUserAddress);
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log('statcode: ${res.statusCode}');
@@ -498,7 +497,7 @@ class CartController extends BaseController {
   Future<bool> validateAddress(String address, var context) async {
     try {
       var data = {'address': address};
-      var res = await NetworkApi().authPostData(data, ApiRoute.validateAddress);
+      var res = await apiRepository.authPost(data, ApiRoute.validateAddress);
       final result = jsonDecode(res.body);
       if (res.statusCode == 201) {
         log('statcode: ${res.statusCode}');
@@ -519,7 +518,7 @@ class CartController extends BaseController {
   Future<bool> updateAddress(String address, var context) async {
     try {
       var data = {'address': address};
-      var res = await NetworkApi().patch(data, ApiRoute.updateAddress);
+      var res = await apiRepository.authPatch(data, ApiRoute.updateAddress);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log('statcode: ${res.statusCode}');
@@ -539,7 +538,7 @@ class CartController extends BaseController {
 
   Future<bool> fetchActiveCourier() async {
     try {
-      var res = await NetworkApi().authGetData(ApiRoute.fetchCourier);
+      var res = await apiRepository.authGet(ApiRoute.fetchCourier);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log("Couriers: $result");

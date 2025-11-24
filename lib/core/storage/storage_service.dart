@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Centralized storage service for managing local data
@@ -5,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class StorageService {
   static StorageService? _instance;
   SharedPreferences? _prefs;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  static const String _passwordKeyPrefix = 'password_';
 
   StorageService._();
 
@@ -21,6 +24,9 @@ class StorageService {
 
   /// Check if storage is initialized
   bool get isInitialized => _prefs != null;
+
+  String _passwordKey(String email) =>
+      '$_passwordKeyPrefix${email.toLowerCase()}';
 
   // ==================== String Operations ====================
   Future<bool> setString(String key, String value) async {
@@ -124,5 +130,25 @@ class StorageService {
   
   /// Set registration stage
   Future<bool> setRegistrationStage(int stage) => setInt('registrationStage', stage);
+
+  /// Securely store the password for biometric login
+  Future<void> savePasswordForEmail(String email, String password) async {
+    await _secureStorage.write(
+      key: _passwordKey(email),
+      value: password,
+    );
+  }
+
+  /// Retrieve the stored password for the provided email (if any)
+  Future<String?> getPasswordForEmail(String email) async {
+    return _secureStorage.read(
+      key: _passwordKey(email),
+    );
+  }
+
+  /// Remove the stored password for a specific email
+  Future<void> deletePasswordForEmail(String email) async {
+    await _secureStorage.delete(key: _passwordKey(email));
+  }
 }
 

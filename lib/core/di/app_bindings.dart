@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:gonana/core/storage/storage_service.dart';
 import 'package:gonana/core/services/cache_service.dart';
 import 'package:gonana/core/network/api_client.dart';
+import 'package:gonana/features/data/repositories/api_repository.dart';
 import 'package:gonana/features/controllers/auth/sign_in_controller.dart';
 import 'package:gonana/features/controllers/auth/sign_up_controller.dart';
 import 'package:gonana/features/controllers/auth/passcode_controller.dart';
@@ -41,6 +42,12 @@ class AppBindings extends Bindings {
 
     // API client (singleton)
     Get.lazyPut<ApiClient>(() => ApiClient(), fenix: true);
+
+    // Repository layer (depends on ApiClient)
+    Get.lazyPut<ApiRepository>(
+      () => ApiRepositoryImpl(Get.find<ApiClient>()),
+      fenix: true,
+    );
 
     // ==================== Auth Controllers ====================
     Get.lazyPut<SignInController>(() => SignInController(), fenix: true);

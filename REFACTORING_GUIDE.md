@@ -196,9 +196,17 @@ try {
 ### 4. Code Organization
 
 - Keep controllers focused on business logic
-- Move data access to repositories (future improvement)
+- Delegate all network/data access to repositories
 - Keep UI logic in presentation layer
 - Use mixins for reusable functionality
+
+## 🗂 Repository Layer
+
+- `ApiRepository` defines the contract for remote calls
+- `ApiRepositoryImpl` delegates to `ApiClient` and lives in `features/data/repositories`
+- `BaseController` now exposes `apiRepository`, so every controller can call `apiRepository.get(...)`
+- Bind `ApiRepository` in `AppBindings` to keep dependency injection consistent
+- When adding feature-specific repositories, inject `ApiRepository` there and expose higher-level methods to controllers
 
 ## 📚 Examples
 
@@ -206,11 +214,9 @@ try {
 
 ```dart
 class MyController extends BaseController {
-  final _apiClient = Get.find<ApiClient>();
-  
   Future<void> fetchData() async {
     await executeWithLoading(() async {
-      final response = await _apiClient.get('/data');
+      final response = await apiRepository.authGet('/data');
       // Process response
       return response;
     });
@@ -264,10 +270,9 @@ class DataController extends BaseController {
 
 ## 🔄 Next Steps (Future Improvements)
 
-1. **Repository Pattern** - Separate data access from controllers
-2. **Use Cases** - Business logic layer
-3. **Data Sources** - Remote and local data sources
-4. **Testing** - Unit and integration tests
+1. **Use Cases** - Business logic layer
+2. **Data Sources** - Remote and local data sources
+3. **Testing** - Unit and integration tests
 
 ## 📖 Resources
 

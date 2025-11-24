@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:get/get.dart';
+import 'package:gonana/core/base/base_controller.dart';
 import 'package:gonana/features/data/models/taxonomy_model.dart';
 import 'package:gonana/features/utilities/api_routes.dart';
 import 'dart:developer';
 
-import '../../utilities/network.dart';
 
-class TaxonomyController extends GetxController {
+class TaxonomyController extends BaseController {
   RxList<String> dropdownOptions = <String>[].obs;
   var taxonomies = <TaxonomyModel>[].obs;
   RxString id = ''.obs;
@@ -21,7 +21,7 @@ class TaxonomyController extends GetxController {
   TaxonomyModel taxonomyModel = TaxonomyModel();
   void getTaxonomy() async {
     try {
-      var res = await NetworkApi().authGetData(ApiRoute.getTaxonomy);
+      var res = await apiRepository.authGet(ApiRoute.getTaxonomy);
       final result = jsonDecode(res.body.toString());
       //taxonomyModel = taxonomyModelFromJson(res) as TaxonomyModel;
       if (res.statusCode == 200) {
@@ -51,7 +51,7 @@ class TaxonomyController extends GetxController {
       'image': image
     };
     try {
-      var res = await NetworkApi().authPostData(data, ApiRoute.postTaxonomy);
+      var res = await apiRepository.authPost(data, ApiRoute.postTaxonomy);
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log(result);
@@ -67,7 +67,7 @@ class TaxonomyController extends GetxController {
   // void deleteTaxonomy() async {
   //   try {
   //     var res =
-  //         await NetworkApi().deleteData('${ApiRoute.deleteTaxonomy}/$item}');
+  //         await apiRepository.authDelete('${ApiRoute.deleteTaxonomy}/$item}');
   //     final result = jsonDecode(res.body);
   //     if (res.statusCode == 200) {
   //       log(result);
@@ -82,7 +82,7 @@ class TaxonomyController extends GetxController {
   void getTaxonomyItem() async {
     try {
       var res =
-          await NetworkApi().authGetData('${ApiRoute.getTaxonomyItem}/$item');
+          await apiRepository.authGet('${ApiRoute.getTaxonomyItem}/$item');
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log(result);
@@ -98,7 +98,7 @@ class TaxonomyController extends GetxController {
     var data = {'name': name, 'description': description};
     try {
       var res =
-          await NetworkApi().putData(data, '${ApiRoute.putTaxonomyItem}/$item');
+          await apiRepository.authPut(data, '${ApiRoute.putTaxonomyItem}/$item');
       final result = jsonDecode(res.body);
       if (res.statusCode == 200) {
         log(result);

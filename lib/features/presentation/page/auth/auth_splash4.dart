@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:gonana/features/presentation/widgets/widgets.dart';
 
 import 'sign_in_page.dart';
 import 'sign_up_page.dart';
 
-class Splash4 extends StatelessWidget {
+class Splash4 extends StatefulWidget {
   const Splash4({super.key});
+
+  @override
+  State<Splash4> createState() => _Splash4State();
+}
+
+class _Splash4State extends State<Splash4> {
+  @override
+  void initState() {
+    super.initState();
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   print("✅ Attempting to show modal...");
+    //   final controller = Get.find<SignInController>();
+    //   controller.checkVersionAndShowModal(context);
+    // });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,20 +85,20 @@ class Splash4 extends StatelessWidget {
                             ],
                           ),
                           child: ElevatedButton(
-                        onPressed: () {
-                          Get.offAll(() => const Login());
-                        },
-                        style: ElevatedButton.styleFrom(
+                            onPressed: () {
+                              Get.offAll(() => const Login());
+                            },
+                            style: ElevatedButton.styleFrom(
                               elevation: 0,
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                            ),
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
+                              children: [
                                 Text(
                                   'Login',
                                   style: TextStyle(
@@ -94,9 +108,9 @@ class Splash4 extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 12.0),
-                            Icon(
+                                Icon(
                                   Icons.arrow_forward_rounded,
-                              color: Colors.black,
+                                  color: Colors.black,
                                   size: 20,
                                 ),
                               ],
@@ -119,9 +133,9 @@ class Splash4 extends StatelessWidget {
                             ),
                           ),
                           child: ElevatedButton(
-                          onPressed: () {
-                            Get.offAll(() => const SignUp());
-                          },
+                            onPressed: () {
+                              Get.offAll(() => const SignUp());
+                            },
                             style: ElevatedButton.styleFrom(
                               elevation: 0,
                               backgroundColor: Colors.transparent,

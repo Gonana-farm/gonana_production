@@ -38,7 +38,10 @@ class ApiClient {
   }
 
   /// POST request without authentication
-  Future<http.Response> post(String routeUrl, Map<String, dynamic> data) async {
+  Future<http.Response> post(
+    Map<String, dynamic> data,
+    String routeUrl,
+  ) async {
     try {
       final url = Uri.parse('$_baseUrl/$routeUrl');
       final response = await http.post(
@@ -55,8 +58,8 @@ class ApiClient {
 
   /// POST request with authentication
   Future<http.Response> authPost(
-    String routeUrl,
-    Map<String, dynamic> data, {
+    Map<String, dynamic> data,
+    String routeUrl, {
     FormData? formData,
   }) async {
     try {
@@ -132,8 +135,8 @@ class ApiClient {
 
   /// PUT request with authentication
   Future<http.Response> authPut(
-    String routeUrl,
-    Map<String, dynamic> data, {
+    Map<String, dynamic> data,
+    String routeUrl, {
     FormData? formData,
   }) async {
     try {
@@ -173,8 +176,8 @@ class ApiClient {
 
   /// PATCH request with authentication
   Future<http.Response> authPatch(
-    String routeUrl,
-    Map<String, dynamic> data, {
+    Map<String, dynamic> data,
+    String routeUrl, {
     FormData? formData,
   }) async {
     try {
@@ -214,7 +217,10 @@ class ApiClient {
   }
 
   /// DELETE request with authentication
-  Future<http.Response> authDelete(String routeUrl, Map<String, dynamic>? data) async {
+  Future<http.Response> authDelete(
+    Map<String, dynamic>? data,
+    String routeUrl,
+  ) async {
     try {
       final url = Uri.parse('$_baseUrl/$routeUrl');
       final response = await http.delete(
@@ -227,63 +233,6 @@ class ApiClient {
       log('Auth DELETE Error: $e');
       rethrow;
     }
-  }
-}
-
-/// Legacy NetworkApi class for backward compatibility
-/// This will be gradually replaced by ApiClient
-@Deprecated('Use ApiClient instead')
-class NetworkApi {
-  final _apiClient = ApiClient();
-
-  Future<http.Response> postData(Map<String, dynamic> formData, String routeUrl) {
-    return _apiClient.post(routeUrl, formData);
-  }
-
-  Future<dynamic> authPostData(
-    Map<String, dynamic> data,
-    String routeUrl, {
-    FormData? multimediaRequest,
-  }) {
-    return _apiClient.authPost(routeUrl, data, formData: multimediaRequest);
-  }
-
-  Future<http.Response> putData(
-    Map<String, dynamic> data,
-    String routeUrl, {
-    FormData? multimediaRequest,
-  }) {
-    return _apiClient.authPut(routeUrl, data, formData: multimediaRequest);
-  }
-
-  Future<dynamic> dioPost({FormData? formData, String? routeUrl}) {
-    if (routeUrl == null) throw ArgumentError('routeUrl is required');
-    return _apiClient.authPost(routeUrl, {}, formData: formData);
-  }
-
-  Future<http.Response> getData(String routeUrl) {
-    return _apiClient.get(routeUrl);
-  }
-
-  Future<http.Response> authGetData(String routeUrl) {
-    return _apiClient.authGet(routeUrl);
-  }
-
-  Future<http.Response> deleteData(Map<String, dynamic> data, String routeUrl) {
-    return _apiClient.authDelete(routeUrl, data);
-  }
-
-  Future<dynamic> patchData({FormData? formData, String? routeUrl}) {
-    if (routeUrl == null) throw ArgumentError('routeUrl is required');
-    return _apiClient.authPatch(routeUrl, {}, formData: formData);
-  }
-
-  Future<dynamic> patch(
-    Map<String, dynamic> data,
-    String routeUrl, {
-    FormData? multimediaRequest,
-  }) {
-    return _apiClient.authPatch(routeUrl, data, formData: multimediaRequest);
   }
 }
 
