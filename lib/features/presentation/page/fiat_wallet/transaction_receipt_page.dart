@@ -153,6 +153,12 @@ class _TransactionReceiptPageState extends State<TransactionReceiptPage> {
                     Center(
                       child: Column(
                         children: [
+                          Image.asset(
+                            'assets/images/whit1.png',
+                            height: 70,
+                            color: greenColor,
+                          ),
+                          const SizedBox(height: 20),
                           Icon(
                             type == 'DEBIT'
                                 ? Icons.south_east_rounded

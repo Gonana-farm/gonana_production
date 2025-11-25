@@ -239,10 +239,10 @@ class _MarketPageState extends State<MarketPage> {
                                   ),
                                   badgeCount: count,
                                   onTap: () {
-                                  Get.to(() => const Notifications());
-                                },
-                                              );
-                                            }),
+                                    Get.to(() => const Notifications());
+                                  },
+                                );
+                              }),
                               sizeHor(10),
                               Obx(() {
                                 final orderCount =
@@ -257,17 +257,17 @@ class _MarketPageState extends State<MarketPage> {
                                     size: 26,
                                   ),
                                   badgeCount: total,
-                                onTap: () async {
-                                  await orderController.markAllAsOpened();
-                                  Get.to(() => const Orders());
-                                },
-                                              );
-                                            }),
+                                  onTap: () async {
+                                    await orderController.markAllAsOpened();
+                                    Get.to(() => const Orders());
+                                  },
+                                );
+                              }),
                               sizeHor(10),
                               Obx(() {
-                                final products = cartController
-                                        .cartModel.value.products ??
-                                    [];
+                                final products =
+                                    cartController.cartModel.value.products ??
+                                        [];
                                 final count = products.length;
                                 return _ActionIcon(
                                   icon: const Icon(
@@ -276,7 +276,7 @@ class _MarketPageState extends State<MarketPage> {
                                     size: 26,
                                   ),
                                   badgeCount: count,
-                                onTap: () => Get.to(() => CartPage()),
+                                  onTap: () => Get.to(() => CartPage()),
                                 );
                               }),
                             ],
@@ -311,57 +311,59 @@ class _MarketPageState extends State<MarketPage> {
                         sizeVer(10.0),
                         marketController.discountMarketModel?.data!.length == 0
                             ? sizeVer(10)
-                            : InkWell(
-                                onTap: () {
-                                  Get.to(() => const HotDealsPage());
-                                },
-                                child: Row(
-                                  children: [
-                                    const Text(
-                                      "Hot Deals",
-                                      style: TextStyle(
-                                          fontSize: 25.0,
-                                          fontWeight: FontWeight.bold,
-                                          color: secondaryColor),
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      Get.to(() => const HotDealsPage());
+                                    },
+                                    child: Row(
+                                      children: [
+                                        const Text(
+                                          "Hot Deals",
+                                          style: TextStyle(
+                                              fontSize: 25.0,
+                                              fontWeight: FontWeight.bold,
+                                              color: secondaryColor),
+                                        ),
+                                        sizeHor(10.0),
+                                        const Icon(
+                                          Icons.arrow_forward,
+                                          color: greenColor,
+                                          size: 32,
+                                        )
+                                      ],
                                     ),
-                                    sizeHor(10.0),
-                                    const Icon(
-                                      Icons.arrow_forward,
-                                      color: greenColor,
-                                      size: 32,
-                                    )
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SizedBox(
+                                    height: 220,
+                                    child: ListView.separated(
+                                      scrollDirection: Axis.horizontal,
+                                      itemCount: marketController
+                                              .discountMarketModel
+                                              ?.data
+                                              ?.length ??
+                                          0,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(width: 8),
+                                      itemBuilder: (context, index) {
+                                        return SizedBox(
+                                          width: (MediaQuery.of(context)
+                                                      .size
+                                                      .width /
+                                                  3.2)
+                                              .clamp(0, 220),
+                                          child: HotDealsCard(
+                                            index: index,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
-                        SizedBox(
-                          height: marketController
-                                      .discountMarketModel?.data!.length ==
-                                  0
-                              ? 0
-                              : 190,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: marketController
-                                        .discountMarketModel?.data?.length ==
-                                    7
-                                ? 6
-                                : marketController
-                                        .discountMarketModel?.data?.length ??
-                                    0,
-                            itemBuilder: (context, index) {
-                              final reversedIndex = (marketController
-                                          .discountMarketModel!.data!.length -
-                                      1) -
-                                  index;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 10.0),
-                                child: HotDealsCard(
-                                  index: index,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
                         ((BVNisSubmited != null && BVNisSubmited!) ||
                                     (userController.userModel != null &&
                                         userController.userModel.value
@@ -472,12 +474,11 @@ class _MarketPageState extends State<MarketPage> {
                                   },
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3, // Number of columns
-                                    mainAxisExtent:
-                                        140, // Maximum width of each item
-                                    mainAxisSpacing: 30,
-                                    childAspectRatio: 11 /
-                                        13, // Width-to-height ratio of each item
+                                    crossAxisCount: 3,
+                                    mainAxisExtent: 180,
+                                    mainAxisSpacing: 20,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: 3 / 4.3,
                                   ),
                                 ),
                               ),
@@ -558,8 +559,7 @@ class _ActionIcon extends StatelessWidget {
               top: -4,
               right: -4,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.red[500],
                   borderRadius: BorderRadius.circular(12),

@@ -138,46 +138,38 @@ class _LoginState extends State<Login> {
     SignInController signInController = Get.put(SignInController());
     return Scaffold(
         backgroundColor: const Color(0xffF1F1F1),
-        // appBar: AppBar(
-        //   backgroundColor: Colors.transparent,
-        //   elevation: 0,
-        //   leading: IconButton(
-        //       onPressed: () {
-        //         Navigator.pop(context);
-        //       },
-        //       icon: const Icon(
-        //         Icons.arrow_back,
-        //         color: Colors.black,
-        //       )),
-        // ),
         body: SafeArea(
           child: Center(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 50, 20, 10),
               child: ListView(children: [
-                Container(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Hey There,',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1A1A1A),
-                        ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/images/whit1.png',
+                      height: 70,
+                      color: greenColor,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Hey There,',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1A1A1A),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'The Gonana universe is here.',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF444444),
-                        ),
-                      )
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'The Gonana universe is here.',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF444444),
+                      ),
+                    )
+                  ],
                 ),
                 const SizedBox(height: 50),
                 SizedBox(
@@ -188,14 +180,9 @@ class _LoginState extends State<Login> {
                           padding: const EdgeInsets.symmetric(horizontal: 15.0),
                           child: Form(
                             key: _signInkey,
-                            //autovalidateMode: AutovalidateMode.onUserInteraction,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // const Text(
-                                //   'Email',
-                                //   textAlign: TextAlign.left,
-                                // ),
                                 EnterFormText(
                                     controller: _email,
                                     validator: emailValidator,
@@ -316,7 +303,6 @@ class _LoginState extends State<Login> {
                                             .signInWithBiometrics(
                                                 userEmail, context);
                                         if (isSuccess) {
-                                          // Navigation happens in controller, loading will stop when widget unmounts
                                           if (mounted) {
                                             setState(() {
                                               isLoading = false;
@@ -330,7 +316,6 @@ class _LoginState extends State<Login> {
                                           }
                                         }
                                       } else {
-                                        // User cancelled biometric authentication
                                         if (mounted) {
                                           setState(() {
                                             isLoading = false;
@@ -395,7 +380,6 @@ class _LoginState extends State<Login> {
                                           .signIn(email, password, context);
                                       log('isSuccess: $isSuccess');
                                       if (isSuccess == true) {
-                                        // Navigation happens in controller, loading will stop when widget unmounts
                                         if (mounted) {
                                           setState(() {
                                             isLoading = false;
